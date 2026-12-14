@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=16">
+<style>
+body.hra{background:#f6dfbd}
+.hraci{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(16rem,1fr);gap:1rem;padding:1rem;align-items:center;justify-items:center}
+#pokoj{position:relative;width:min(100%,calc((100vh - 7rem)*1.5));aspect-ratio:3/2;border-radius:1.6rem;overflow:hidden;background:#cfe6ee}
+#pokoj>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#pokoj>svg.vpredu{z-index:2}
+.misto{position:absolute;translate:-50% -100%;border-radius:.8rem;border:3px dashed #12343a66;background:#ffffff40;z-index:1}.misto.ma{border-color:transparent;background:none}.misto.vpredu{z-index:3}
+.vec{border:0;background:none;padding:0;touch-action:none;display:block;cursor:grab}.vec img{display:block;width:100%;pointer-events:none}.misto .vec{position:absolute;left:0;right:0;bottom:0;width:100%}.vec.spatne img{filter:var(--f,none) drop-shadow(0 0 .35rem #ff5a1f) drop-shadow(0 0 .2rem #ff5a1f);animation:zatres .4s 2}.vec img{filter:var(--f,none)}
+.strana{background:#fff;border-radius:1.6rem;padding:1.1rem 1.2rem;display:grid;gap:.9rem;width:100%;max-height:100%;overflow:auto}
+#text{font:600 clamp(1.25rem,2vw,1.9rem)/1.45 var(--text);color:var(--ink);margin:0}#zprava{margin:0;font:700 1.1rem/1.3 var(--text);color:#a63d00;min-height:1.3em}
+#bedna{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.5rem;background:#f1e3cd;border-radius:1.1rem;padding:.6rem;min-height:5rem;align-items:center}
+@media(max-aspect-ratio:1/1){.hraci{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);align-items:start;padding:.6rem;gap:.6rem}#pokoj{width:min(100%,60vh)}.strana{gap:.6rem;padding:.8rem 1rem}}
+@media(max-height:500px){.strana{padding:.6rem .9rem;gap:.4rem}#text{font-size:1.15rem;line-height:1.35}#zprava{font-size:1rem}#bedna{min-height:3.4rem;padding:.35rem}.hraci{padding:.6rem;gap:.6rem}#pokoj{width:min(100%,calc((100vh - 5rem)*1.5))}.strana .velke{min-height:44px;padding-block:.3rem}}
+</style></head><body><main class="hraci"><div id="pokoj"></div><section class="strana"><p id="text"></p><div id="bedna"></div><p id="zprava" aria-live="polite"></p><button class="velke" id="ok" type="button">Hotovo</button></section></main>
+<script src="../../js/kapi.js?v=16"></script>
+<script>
+const $ = s => document.querySelector(s);
+/* věc: [obrázek, 4. pád, 1. pád, posun barvy] */
+const VECI = {
+  knihaC: ['zbozi/kniha', 'červenou knihu', 'červená kniha'], knihaM: ['zbozi/kniha', 'modrou knihu', 'modrá kniha', 215], autoC: ['zbozi/auticko', 'červené auto', 'červené auto'], autoM: ['zbozi/auticko', 'modré auto', 'modré auto', 215],
+  micM: ['ball-blue', 'modrý míč', 'modrý míč'], micF: ['ball-purple', 'fialový míč', 'fialový míč'], jabC: ['apple-red', 'červené jablko', 'červené jablko'], jabZ: ['apple-green', 'zelené jablko', 'zelené jablko'], medved: ['zbozi/medved', 'medvěda', 'medvěd'], batoh: ['zbozi/batoh', 'batoh', 'batoh']
+};
+/* místo: [x, y spodku, šířka, kam, kde] v obrázku 600 × 400 */
+const MISTA = {police: [108, 128, 74, 'na polici', 'na polici'], okno: [486, 170, 68, 'na okno', 'na okně'], stul: [286, 216, 74, 'na stůl', 'na stole'], pod: [286, 336, 74, 'pod stůl', 'pod stolem'], koberec: [96, 366, 78, 'na koberec', 'na koberci'], krabice: [488, 322, 76, 'do krabice', 'v krabici']};
+/* odstavce: postav věci tak, jak jsou NA KONCI příběhu */
+const PRIBEHY = [
+  ['Eliška si četla na koberci. Když šla spát, červenou knihu položila na okno. Medvěda si chtěla vzít do postele, ale zapomněla ho pod stolem. Modrý míč uklidila do krabice.', {knihaC: 'okno', medved: 'pod', micM: 'krabice'}],
+  ['Ráno seděl medvěd na stole. Potom ho Tomáš přenesl na polici, protože na stole chtěl mít místo na modrou knihu. Tu tam taky hned položil. Červené auto zajelo pod stůl a tam zůstalo.', {medved: 'police', knihaM: 'stul', autoC: 'pod'}],
+  ['Buřtík schoval tři věci. Zelené jablko není na stole, ale pod ním. Modré auto stojí tam, odkud je vidět ven. V krabici je něco, co se dá číst a má to červenou barvu.', {jabZ: 'pod', autoM: 'okno', knihaC: 'krabice'}],
+  ['Zítra jede třída na výlet. Batoh už čeká na koberci. Na stole leží svačina, zelené jablko. Fialový míč s sebou nebereme, ten patří do krabice.', {batoh: 'koberec', jabZ: 'stul', micF: 'krabice'}],
+  ['Kočka shodila z police modrou knihu. Spadla rovnou na koberec a nikdo ji ještě nezvedl. Medvěd se lekl a schoval se pod stůl. Červené jablko na stole se ani nepohnulo.', {knihaM: 'koberec', medved: 'pod', jabC: 'stul'}],
+  ['Anička měla červené auto a Vojta modré. Anička svoje auto zaparkovala na polici. Vojta s tím svým dojel až pod stůl. Medvěd se na ně celou dobu díval z okna.', {autoC: 'police', autoM: 'pod', medved: 'okno'}],
+  ['Batoh, modrý míč i červená kniha byly nejdřív na stole. Potom jsme batoh sundali na koberec a míč jsme dali do krabice. Kniha zůstala tam, kde byla.', {batoh: 'koberec', micM: 'krabice', knihaC: 'stul'}],
+  ['Babička hledá zelené jablko. V krabici není, tam leží jen modrá kniha. Pod stolem také není, tam se schovalo červené auto. Nakonec ho našla na polici.', {knihaM: 'krabice', autoC: 'pod', jabZ: 'police'}]
+];
+let G, cil, stoji, poradi = [], minula = '';
+const velke = t => t[0].toLocaleUpperCase('cs') + t.slice(1);
+const POKOJ = '<rect width="600" height="256" fill="#d5ebf1"/><rect y="256" width="600" height="144" fill="#e3b67c"/><path d="M0 296h600M0 344h600" stroke="#d09f63" stroke-width="3"/><rect y="250" width="600" height="9" fill="#fff"/><path d="M28 128h160v13H28z" fill="#b9773f"/><path d="M48 141v18M168 141v18" stroke="#8a5a30" stroke-width="8"/><rect x="408" y="30" width="156" height="140" rx="6" fill="#8fd0f2"/><circle cx="534" cy="62" r="17" fill="#ffd23f"/><path d="M408 142q40-30 80-8q40-24 76 2v34H408z" fill="#7cc46a"/><path d="M486 30v140M408 98h156" stroke="#fff" stroke-width="7"/><rect x="408" y="30" width="156" height="140" rx="6" fill="none" stroke="#fff" stroke-width="11"/><path d="M394 170h184v13H394z" fill="#f4f7f8"/><path d="M394 183h184v4H394z" fill="#b6c6cc"/><ellipse cx="96" cy="362" rx="92" ry="27" fill="#e2574c"/><ellipse cx="96" cy="362" rx="70" ry="19" fill="#ffd9a8"/><ellipse cx="96" cy="362" rx="48" ry="12" fill="#e2574c"/><ellipse cx="286" cy="340" rx="104" ry="13" fill="#12343a22"/><path d="M204 226h13v94h-13zM355 226h13v94h-13z" fill="#7d5029"/><path d="M204 202h164l28 26H176z" fill="#eec08a"/><ellipse cx="490" cy="366" rx="78" ry="11" fill="#12343a22"/><path d="M430 296l14-26h92l14 26z" fill="#6d4423"/>';
+const PREDEK = '<path d="M176 228h220v13H176z" fill="#b9773f"/><path d="M184 241h14v106h-14zM374 241h14v106h-14z" fill="#b9773f"/><path d="M426 294h128v72H426z" fill="#d69c62"/><path d="M478 294h24v30h-24z" fill="#f2cf9d"/><path d="M426 294l-20 14v-11l36-27zM554 294l20 14v-11l-36-27z" fill="#eec08a"/><path d="M426 294h128" stroke="#8a5a30" stroke-width="3"/>';
+function nove() {
+  stoji = false; const L = G.uroven; let text, navic; $('#zprava').textContent = '';
+  if (L < 2) {
+    const V = Kapi.zamichej(Object.keys(VECI)), M = Kapi.zamichej(Object.keys(MISTA)), n = L ? Kapi.nahodne(2, 3) : 1; if (V[0] === minula) V.reverse(); minula = V[0];
+    cil = Object.fromEntries(V.slice(0, n).map((v, i) => [v, M[i]])); navic = V.slice(n, 5);
+    if (!L) { const dvojce = {knihaC: 'knihaM', knihaM: 'knihaC', autoC: 'autoM', autoM: 'autoC', micM: 'micF', micF: 'micM', jabC: 'jabZ', jabZ: 'jabC'}[V[0]]; if (dvojce && !navic.includes(dvojce)) navic[0] = dvojce; }
+    const VZORY = [(v, m) => `Dej ${VECI[v][1]} ${MISTA[m][3]}.`, (v, m) => `${velke(MISTA[m][3])} patří ${VECI[v][2]}.`, (v, m) => `${velke(VECI[v][1])} polož ${MISTA[m][3]}.`];
+    text = V.slice(0, n).map((v, i) => VZORY[i](v, M[i])).join(' '); if (L) text += ` ${velke(VECI[navic[0]][1])} nech být.`;
+  } else { if (!poradi.length) poradi = Kapi.zamichej(PRIBEHY); [text, cil] = poradi.pop(); navic = Kapi.zamichej(Object.keys(VECI).filter(v => !cil[v])).slice(0, 2); }
+  $('#text').textContent = text; $('#pokoj').innerHTML = `<svg viewBox="0 0 600 400">${POKOJ}</svg>${Object.entries(MISTA).map(([m, [x, y, w]]) => `<div class="misto cil ${m === 'krabice' ? '' : m === 'stul' || m === 'koberec' ? 'vpredu' : ''}" data-m="${m}" style="left:${x / 6}%;top:${y / 4}%;width:${w / 6}%;height:${w / 4}%"></div>`).join('')}<svg class="vpredu" viewBox="0 0 600 400">${PREDEK}</svg>`;
+  $('#bedna').innerHTML = Kapi.zamichej([...Object.keys(cil), ...navic]).map(v => `<button type="button" class="vec" data-tah="${v}" aria-label="${velke(VECI[v][2])}" ${VECI[v][3] ? `style="--f:hue-rotate(${VECI[v][3]}deg)"` : ''}><img src="../../img/${VECI[v][0]}.webp" alt="" draggable="false"></button>`).join(''); $('#ok').disabled = true;
+  Kapi.rekni(L < 2 ? 'Přečti si, co máš udělat.' : 'Přečti si příběh a postav věci tak, jak jsou na konci.');
+}
+function pust(el, kam) {
+  if (stoji || kam.contains(el) || kam.id !== 'bedna' && kam.querySelector('.vec')) return false;
+  const byl = el.parentNode; kam.append(el); byl.classList.remove('ma'); if (kam.id !== 'bedna') kam.classList.add('ma'); document.querySelectorAll('.spatne').forEach(x => x.classList.remove('spatne')); $('#zprava').textContent = ''; Kapi.zvuk('plop'); $('#ok').disabled = !$('.misto .vec'); return true;
+}
+Kapi.tazeni({cil: '.cil,#bedna', smi: () => !stoji, pust});
+$('#ok').onclick = async () => {
+  if (stoji) return; const beh = G.beh, kde = v => $(`[data-tah="${v}"]`).closest('.misto')?.dataset.m;
+  const zle = Object.keys(VECI).filter(v => $(`[data-tah="${v}"]`) && kde(v) && kde(v) !== cil[v]), chybi = Object.keys(cil).filter(v => !kde(v));
+  if (zle.length || chybi.length) { Kapi.zvuk('ne'); zle.forEach(v => $(`[data-tah="${v}"]`).classList.add('spatne')); const t = zle.length ? 'Něco tu nesedí. Přečti si to ještě jednou.' : 'Ještě něco chybí. Přečti si to ještě jednou.'; $('#zprava').textContent = t; Kapi.rekni(t); return; }
+  stoji = true; $('#zprava').textContent = ''; Kapi.rekni('Přesně tak to má být!'); if (!G.bod()) { await Kapi.pockej(1700); await Kapi.domluv(); if (beh === G.beh) nove(); }
+};
+Kapi.hra({id: 'ctu-a-delam', nazev: 'Čtu a dělám', svet: 'skola', kol: [6, 6, 5], urovne: ['věta', 'víc vět', 'příběh'], start(g) { G = g; nove(); }});
+</script></body></html>

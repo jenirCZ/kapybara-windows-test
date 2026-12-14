@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=16">
+<style>
+body.hra{background:linear-gradient(#cfeaff,#e9f7d8)}
+.hraci{display:grid;grid-template-rows:auto minmax(0,1fr);gap:.6rem;padding:.75rem 1rem 1rem;justify-items:center}
+#zadani{border:0;background:#fff;border-radius:1.4rem;padding:.5rem 1.25rem;font:800 clamp(1.2rem,2.5vw,2rem)/1.2 var(--nadpis);display:flex;gap:.75rem;align-items:center;justify-content:center;color:var(--ink);text-wrap:balance}#zadani .ik{flex:none}#zadani svg.vzor{height:1.6em;width:1.6em;flex:none}
+#obr{width:100%;height:100%;min-height:0;display:block}.t{cursor:pointer;stroke:#fff;stroke-width:3;stroke-linejoin:round;transition:filter .2s}
+.t.ma{stroke:#12343a;stroke-width:5;animation:tuk .4s}@keyframes tuk{40%{transform:scale(1.12)}}.t{transform-box:fill-box;transform-origin:50% 50%}.t.zatres{animation:zatres .35s}.t.zbyva{animation:blik 1s 3}@keyframes blik{50%{filter:brightness(1.25) drop-shadow(0 0 6px #fff)}}
+#police{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem 1.2rem;width:100%;height:100%;min-height:0;align-content:center;justify-items:center;--v:min(calc((100vh - 13rem)/2),21vw)}
+.vec{border:0;background:none;padding:0;width:var(--v);height:var(--v);position:relative;display:grid;place-items:center;border-bottom:.8rem solid #b9773f;border-radius:.4rem}.vec img,.vec svg{width:82%;height:82%;object-fit:contain;display:block}.vec.ma{background:#e2f7d8;border-radius:1.6rem;border-color:var(--list);pointer-events:none}
+@media(max-aspect-ratio:1/1){#police{grid-template-columns:1fr 1fr;--v:min(calc((100vh - 18rem)/4),42vw)}}
+</style></head><body><main class="hraci"><button id="zadani" type="button"></button><div id="plocha" style="width:100%;height:100%;min-height:0;display:grid;place-items:center"></div></main>
+<script src="../../js/kapi.js?v=16"></script>
+<script>
+const $ = s => document.querySelector(s);
+/* názvy: [najdi všechny…, to je…] */
+const NAZVY = {kruh: ['kruhy', 'kruh'], ctverec: ['čtverce', 'čtverec'], troj: ['trojúhelníky', 'trojúhelník'], obd: ['obdélníky', 'obdélník'], koule: ['věci, které mají tvar koule', 'koule'], krychle: ['věci, které mají tvar krychle', 'krychle'], valec: ['věci, které mají tvar válce', 'válec'], kuzel: ['věci, které mají tvar kužele', 'kužel']};
+const R = '#f0564a', M = '#2f8fe0', Z = '#ffc91f', L = '#4fae55', O = '#ff8a1f', F = '#9b6ae0', H = '#b9773f', S = '#8fd3f5';
+/* tvar: [druh, x, y, šířka, výška, barva]; u kruhu x a y je střed a šířka průměr */
+const OBRAZKY = {
+  dum: [['ctverec', 110, 120, 170, 170, Z], ['troj', 90, 30, 210, 92, R], ['obd', 170, 200, 50, 90, H], ['ctverec', 126, 142, 46, 46, S], ['ctverec', 218, 142, 46, 46, S], ['kruh', 195, 84, 34, 0, S], ['kruh', 350, 52, 60, 0, Z], ['obd', 340, 200, 20, 90, H], ['troj', 302, 92, 96, 70, L], ['troj', 302, 140, 96, 78, L], ['kruh', 208, 246, 10, 0, Z]],
+  vlak: [['obd', 46, 130, 150, 92, R], ['ctverec', 46, 46, 84, 84, M], ['ctverec', 64, 62, 46, 46, S], ['obd', 150, 78, 26, 52, F], ['troj', 136, 40, 54, 40, Z], ['troj', 196, 160, 46, 62, O], ['kruh', 78, 238, 54, 0, L], ['kruh', 164, 238, 54, 0, L], ['ctverec', 262, 122, 100, 100, Z], ['kruh', 288, 238, 44, 0, L], ['kruh', 338, 238, 44, 0, L], ['kruh', 312, 172, 46, 0, R]],
+  raketa: [['obd', 160, 92, 80, 140, M], ['troj', 150, 12, 100, 80, R], ['kruh', 200, 132, 46, 0, S], ['kruh', 200, 190, 30, 0, Z], ['troj', 108, 172, 52, 74, O], ['troj', 240, 172, 52, 74, O], ['ctverec', 176, 234, 48, 48, Z], ['kruh', 60, 66, 50, 0, Z], ['kruh', 344, 110, 66, 0, F], ['ctverec', 316, 220, 34, 34, L], ['ctverec', 50, 206, 34, 34, L]],
+  robot: [['ctverec', 140, 118, 120, 120, M], ['ctverec', 158, 30, 84, 84, S], ['kruh', 180, 62, 22, 0, R], ['kruh', 220, 62, 22, 0, R], ['obd', 174, 88, 52, 14, Z], ['troj', 184, 2, 32, 28, O], ['obd', 76, 130, 64, 26, F], ['obd', 260, 130, 64, 26, F], ['kruh', 64, 143, 32, 0, Z], ['kruh', 336, 143, 32, 0, Z], ['obd', 156, 238, 30, 48, L], ['obd', 214, 238, 30, 48, L], ['troj', 176, 148, 48, 44, Z], ['kruh', 200, 214, 24, 0, R]],
+  lod: [['obd', 90, 196, 220, 60, R], ['troj', 60, 196, 30, 60, R, 'l'], ['troj', 310, 196, 30, 60, R, 'p'], ['obd', 192, 40, 14, 156, H], ['troj', 212, 46, 96, 138, Z], ['troj', 100, 74, 88, 110, M], ['kruh', 136, 226, 30, 0, S], ['kruh', 200, 226, 30, 0, S], ['kruh', 264, 226, 30, 0, S], ['kruh', 356, 52, 58, 0, Z], ['ctverec', 206, 16, 30, 30, L]],
+  hrad: [['ctverec', 130, 110, 140, 140, F], ['obd', 70, 90, 60, 160, M], ['obd', 270, 90, 60, 160, M], ['troj', 58, 22, 84, 68, R], ['troj', 258, 22, 84, 68, R], ['ctverec', 130, 84, 26, 26, F], ['ctverec', 187, 84, 26, 26, F], ['ctverec', 244, 84, 26, 26, F], ['kruh', 200, 150, 40, 0, Z], ['obd', 178, 190, 44, 60, H], ['kruh', 100, 130, 26, 0, S], ['kruh', 300, 130, 26, 0, S]]
+};
+const KR = {
+  kostka: '<path d="M50 10L92 28V74L50 94L8 74V28z" fill="#fff" stroke="#b8c4ca" stroke-width="2"/><path d="M50 48V94L92 74V28z" fill="#dfe7ea"/><path d="M8 28L50 48L92 28L50 10z" fill="#f7fafb"/><g fill="#e2372b"><ellipse cx="50" cy="29" rx="8" ry="4.500"/><ellipse cx="20" cy="46" rx="4" ry="5.500"/><ellipse cx="38" cy="76" rx="4" ry="5.500"/><ellipse cx="62" cy="76" rx="4" ry="5.500"/><ellipse cx="71" cy="61" rx="4" ry="5.500"/><ellipse cx="80" cy="46" rx="4" ry="5.500"/></g>',
+  plechovka: '<path d="M20 18v62q0 14 30 14t30-14V18z" fill="#e2372b"/><path d="M20 38q0 12 30 12t30-12v26q0 12-30 12T20 64z" fill="#fff"/><path d="M62 47q10-2 18-9v26q-6 7-18 10z" fill="#dfe7ea"/><ellipse cx="50" cy="18" rx="30" ry="11" fill="#cfd6dc" stroke="#9aa7ae" stroke-width="2"/><circle cx="50" cy="60" r="7" fill="#ffc91f"/>',
+  svicka: '<path d="M30 34v50q0 10 20 10t20-10V34z" fill="#9b6ae0"/><path d="M56 36h14v48q0 6-14 9z" fill="#7a48c4"/><ellipse cx="50" cy="34" rx="20" ry="7" fill="#c9a8f5"/><path d="M50 34V24" stroke="#12343a" stroke-width="2.500"/><path d="M50 2q12 14 0 24q-12-10 0-24z" fill="#ff8a1f"/><path d="M50 12q6 8 0 13q-6-5 0-13z" fill="#ffd23f"/>',
+  cepicka: '<path d="M50 8L86 82q-36 18-72 0z" fill="#2f8fe0"/><path d="M50 8L86 82q-10 6-22 8z" fill="#1a6fb0"/><circle cx="50" cy="9" r="7" fill="#ff5a6e"/><g fill="#ffd23f"><circle cx="46" cy="40" r="5"/><circle cx="36" cy="66" r="6"/><circle cx="60" cy="62" r="6"/></g>',
+  kornout: '<path d="M24 18q26-12 52 0L50 96z" fill="#e0a55c"/><path d="M34 22l24 50M48 20l16 34M66 22L42 72M52 20L36 54" stroke="#b9773f" stroke-width="2.500"/><ellipse cx="50" cy="17" rx="26" ry="8" fill="#b9773f"/>'
+};
+const TELESA = {koule: ['sphere', 'basketball', 'tennis', 'zbozi/mic', 'earth', 'zbozi/pomeranc'], krychle: ['cube', 'ice', '#kostka'], valec: ['cylinder', '#plechovka', '#svicka'], kuzel: ['cone', '#cepicka', '#kornout']};
+let G, co, stoji, minule = '', napoveda, poradi = [];
+const VZOR = {kruh: '<circle cx="50" cy="50" r="42"/>', ctverec: '<path d="M12 12h76v76H12z"/>', troj: '<path d="M50 10L92 86H8z"/>', obd: '<path d="M4 26h92v48H4z"/>'};
+const VZORT = {koule: 'sphere', krychle: 'cube', valec: 'cylinder', kuzel: 'cone'};
+const prvek = ([d, x, y, w, h, b, smer], i) => { const s = `class="t" data-d="${d}" data-i="${i}" fill="${b}"`; return d === 'kruh' ? `<circle ${s} cx="${x}" cy="${y}" r="${w / 2}"/>` : d === 'troj' ? `<path ${s} d="${smer === 'l' ? `M${x} ${y}h${w}v${h}z` : smer === 'p' ? `M${x} ${y}h${w}l${-w} ${h}z` : `M${x + w / 2} ${y}L${x + w} ${y + h}H${x}z`}"/>` : `<rect ${s} x="${x}" y="${y}" width="${w}" height="${h}"/>`; };
+const zadani = () => `Najdi všechny ${NAZVY[co][0]}.`;
+function nove() {
+  const L = G.uroven; stoji = false; let klic;
+  if (L < 2) {
+    if (!poradi.length) poradi = Kapi.zamichej(Object.keys(OBRAZKY)); const o = poradi.pop(), T = OBRAZKY[o]; const druhy = (L ? ['kruh', 'ctverec', 'troj', 'obd'] : ['kruh', 'ctverec', 'troj']).filter(d => T.filter(t => t[0] === d).length > 1 && d !== minule); co = Kapi.vyber(druhy); minule = co;
+    $('#plocha').innerHTML = `<svg id="obr" viewBox="20 -8 360 304">${T.map(prvek).join('')}</svg>`;
+  } else {
+    co = Kapi.vyber(Object.keys(TELESA).filter(d => d !== minule)); minule = co; const n = Kapi.nahodne(2, 3), V = Kapi.zamichej([...Kapi.zamichej(TELESA[co]).slice(0, n).map(v => [co, v]), ...Kapi.zamichej(Object.keys(TELESA).filter(d => d !== co).flatMap(d => TELESA[d].map(v => [d, v]))).slice(0, 8 - n)]);
+    $('#plocha').innerHTML = `<div id="police">${V.map(([d, v], i) => `<button type="button" class="vec" data-d="${d}" data-i="${i}" aria-label="Věc ${i + 1}">${v[0] === '#' ? `<svg viewBox="0 0 100 100">${KR[v.slice(1)]}</svg>` : `<img src="../../img/${v}.webp" alt="" draggable="false">`}</button>`).join('')}</div>`;
+  }
+  $('#zadani').innerHTML = `<span>${zadani()}</span>${L < 2 ? `<svg class="vzor" viewBox="0 0 100 100" fill="#12343a">${VZOR[co]}</svg>` : `<img src="../../img/${VZORT[co]}.webp" alt="" style="height:2em;width:2em;flex:none;object-fit:contain">`}${Kapi.ikona('zvuk')}`; Kapi.rekni(zadani()); pomoz();
+}
+$('#zadani').onclick = () => Kapi.rekni(zadani());
+$('#plocha').onclick = async e => {
+  const b = e.target.closest('[data-d]'); if (!b || stoji || b.classList.contains('ma')) return; pomoz();
+  if (b.dataset.d !== co) { Kapi.zvuk('ne'); b.classList.add('zatres'); setTimeout(() => b.classList.remove('zatres'), 400); const j = NAZVY[b.dataset.d][1]; Kapi.rekni(`Tohle je ${j}.`); return; }
+  b.classList.add('ma'); Kapi.zvuk('plop'); if (document.querySelector(`#plocha [data-d="${co}"]:not(.ma)`)) return;
+  stoji = true; clearTimeout(napoveda); const beh = G.beh; Kapi.rekni('Výborně, máš je všechny!'); if (!G.bod()) { await Kapi.pockej(1800); await Kapi.domluv(); if (beh === G.beh) nove(); }
+};
+/* když se dlouho nic neděje, zbylé hledané tvary zablikají */
+function pomoz() { clearTimeout(napoveda); napoveda = setTimeout(() => { document.querySelectorAll(`#plocha .t[data-d="${co}"]:not(.ma)`).forEach(x => { x.classList.add('zbyva'); setTimeout(() => x.classList.remove('zbyva'), 3000); }); pomoz(); }, 14000); }
+Kapi.hra({id: 'tvary', nazev: 'Lovci tvarů', svet: 'skolka', kol: 6, urovne: ['3 tvary', '4 tvary', 'tělesa'], start(g) { G = g; nove(); }});
+</script></body></html>

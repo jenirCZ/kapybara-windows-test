@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=16">
+<style>
+body.hra{background:linear-gradient(#bfe8fb 0 42%,#3fb9b4 42%)}
+.hraci{display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:.5rem;padding:.75rem 1rem 1rem;justify-items:center}
+#karta{border:0;background:#fff;border-radius:2rem;padding:.75rem 1.5rem .6rem;display:grid;justify-items:center;align-content:center;gap:.3rem;min-height:0;max-height:100%;align-self:center;box-shadow:0 .4rem 0 #0c5a6040;color:var(--ink);position:relative}#karta img{height:min(17rem,23vh,50vw);display:block}#karta .ik{width:2rem;height:2rem;color:var(--hlubina)}#karta b{font:800 clamp(1.5rem,3.2vw,2.6rem)/1.1 var(--nadpis);min-height:1.1em}
+#cesta{--k:min(9rem,15vw,20vh);position:relative;height:calc(var(--k)*1.75);width:calc(var(--k)*6)}
+.kamen{position:absolute;bottom:0;left:calc(var(--k)*(var(--i) + .04));width:calc(var(--k)*.92);height:calc(var(--k)*.36);border-radius:50%;background:#a9b6ba;box-shadow:inset 0 .4rem 0 #c9d4d7,0 .3rem 0 #6b7d83}.kamen:first-child{background:#6fc35a;box-shadow:inset 0 .4rem 0 #8fd67a,0 .3rem 0 #2c8a4c}.kamen.ma{background:#ffd23f;box-shadow:inset 0 .4rem 0 #ffe58a,0 .3rem 0 #c98f1d}.kamen.ano{background:#8fd67a;box-shadow:inset 0 .4rem 0 #c5efb5,0 .3rem 0 #2c8a4c}
+#kapi{position:absolute;bottom:calc(var(--k)*.17);left:0;width:calc(var(--k)*1.02);transition:left .28s}#kapi img{display:block;width:100%;transform-origin:50% 100%}#kapi.hop img{animation:hop .3s}@keyframes hop{50%{transform:translateY(-38%) scale(.96,1.06)}}
+#dole .velke{padding-inline:min(1.6rem,3.5vw);font-size:clamp(1.05rem,4vw,1.6rem)}#dole{display:flex;gap:min(1.5rem,2vw);align-items:center;justify-content:center}#buben{border:0;background:none;padding:0;width:min(13rem,24vh,34vw);display:block}#buben svg{display:block;width:100%}#buben:active svg{transform:translateY(.25rem) scale(.97)}#ok:disabled{visibility:hidden}
+@media(max-height:500px){#karta{display:flex;gap:1rem;padding:.3rem 1.2rem}#karta img{height:24vh}#cesta{--k:min(19vh,13vw);height:calc(var(--k)*1.35)}#buben{width:25vh}.hraci{padding:.4rem 1rem .5rem;gap:.25rem}}
+</style></head><body><main class="hraci"><button id="karta" type="button"></button><div id="cesta"></div><div id="dole"><button class="velke svetle" id="znovu" type="button">Od začátku</button><button id="buben" type="button" aria-label="Tleskni slabiku"><svg viewBox="0 0 200 130"><path d="M14 46v44q0 36 86 36t86-36V46z" fill="#e2372b"/><path d="M14 58l29 54l29-46l28 60l28-60l29 46l29-54" fill="none" stroke="#ffd23f" stroke-width="7" stroke-linejoin="round"/><ellipse cx="100" cy="46" rx="86" ry="38" fill="#fff6e0" stroke="#b3271d" stroke-width="8"/><ellipse cx="100" cy="46" rx="46" ry="18" fill="#ffe3b0"/></svg></button><button class="velke" id="ok" type="button">Hotovo</button></div></main>
+<script src="../../js/kapi.js?v=16"></script>
+<script>
+const $ = s => document.querySelector(s);
+/* slova rozdělená na slabiky; název obrázku a slovo */
+const SLOVA = [
+  ['zvirata/pes', 'pes'], ['vlacek/lev', 'lev'], ['vlacek/slon', 'slon'], ['vlacek/vlk', 'vlk'], ['zbozi/syr', 'sýr'], ['doprava/vlak', 'vlak'], ['vlacek/dum', 'dům'], ['zbozi/mic', 'míč'], ['zvirata/kun', 'kůň'],
+  ['zvirata/zaba', 'žá-ba'], ['zvirata/kocka', 'koč-ka'], ['zvirata/liska', 'liš-ka'], ['zvirata/ryba', 'ry-ba'], ['zvirata/koza', 'ko-za'], ['zvirata/sova', 'so-va'], ['zbozi/banan', 'ba-nán'], ['zbozi/meloun', 'me-loun'], ['zbozi/hruska', 'hruš-ka'], ['doprava/kolo', 'ko-lo'], ['doprava/traktor', 'trak-tor'], ['zvirata/motyl', 'mo-týl'], ['zvirata/jezek', 'je-žek'],
+  ['vlacek/opice', 'o-pi-ce'], ['doprava/raketa', 'ra-ke-ta'], ['doprava/letadlo', 'le-ta-dlo'], ['zbozi/pomeranc', 'po-me-ranč'], ['zbozi/lizatko', 'lí-zát-ko'], ['zbozi/zmrzlina', 'zmr-zli-na'], ['doprava/autobus', 'au-to-bus'], ['satnik/cepice', 'če-pi-ce'], ['zvirata/slepice', 'sle-pi-ce'], ['zbozi/paprika', 'pap-ri-ka'], ['doprava/motorka', 'mo-tor-ka'],
+  ['zbozi/cokolada', 'čo-ko-lá-da'], ['doprava/kolobezka', 'ko-lo-běž-ka'], ['satnik/rukavice', 'ru-ka-vi-ce'], ['nakup/penezenka', 'pe-ně-žen-ka'], ['karty/klid', 'ka-py-ba-ra']
+].map(([o, s]) => ({o, s, n: s.split('-').length, t: s.replaceAll('-', '')}));
+const POCTY = ['', 'jedna slabika', 'dvě slabiky', 'tři slabiky', 'čtyři slabiky'];
+let G, s, skok, stoji, minule = [];
+const velke = t => t[0].toLocaleUpperCase('cs') + t.slice(1);
+function nove() {
+  const L = G.uroven, n = [[1, 2], [1, 2, 3], [2, 3, 4]][L][G.hotovo % [2, 3, 3][L]] , moz = G.hotovo ? Kapi.vyber([[1, 2], [1, 2, 3], [2, 3, 4]][L]) : n;
+  const V = SLOVA.filter(x => x.n === moz && !minule.includes(x)); s = Kapi.vyber(V.length ? V : SLOVA.filter(x => x.n === moz)); minule = [...minule, s].slice(-6);
+  stoji = false; $('#karta').innerHTML = `<img src="../../img/${s.o}.webp" alt="">${Kapi.ikona('zvuk')}<b></b>`; $('#cesta').innerHTML = Array.from({length: 6}, (_, i) => `<i class="kamen" style="--i:${i}"></i>`).join('') + '<div id="kapi"><img src="../../img/kapi/klid.webp" alt="Buřtík" draggable="false"></div>'; zpatky(); cti();
+}
+const cti = () => Kapi.rekni(`${velke(s.t)}. Kolikrát skočím?`); $('#karta').onclick = cti;
+function kresli() { $('#kapi').style.left = `calc(var(--k)*${skok})`; document.querySelectorAll('.kamen').forEach((k, i) => k.classList.toggle('ma', i > 0 && i <= skok)); $('#ok').disabled = !skok; $('#znovu').style.visibility = skok ? '' : 'hidden'; }
+function zpatky() { skok = 0; kresli(); }
+function hop() { skok++; $('#kapi').classList.remove('hop'); $('#kapi').offsetWidth; $('#kapi').classList.add('hop'); Kapi.zvuk('plop'); kresli(); }
+$('#buben').onclick = () => { if (!stoji && skok < 5) hop(); };
+$('#znovu').onclick = () => { if (!stoji) { Kapi.zvuk('klik'); zpatky(); } };
+$('#ok').onclick = async () => {
+  if (stoji || !skok) return; const beh = G.beh; stoji = true;
+  if (skok !== s.n) { Kapi.zvuk('ne'); Kapi.rekni(`${skok > s.n ? 'To bylo moc skoků.' : 'To bylo málo skoků.'} Poslechni si slovo znovu. ${velke(s.t)}.`); await Kapi.pockej(900); if (beh !== G.beh) return; zpatky(); stoji = false; return; }
+  document.querySelectorAll('.kamen.ma').forEach(k => k.classList.add('ano')); $('#karta b').textContent = s.s.replaceAll('-', ' - '); Kapi.rekni(`Ano! ${velke(s.t)}. ${velke(POCTY[s.n])}.`);
+  if (!G.bod()) { await Kapi.pockej(2000); await Kapi.domluv(); if (beh === G.beh) nove(); }
+};
+Kapi.hra({id: 'slabiky', nazev: 'Skákej po slabikách', svet: 'skolka', kol: 6, urovne: ['1 a 2', '1 až 3', '2 až 4'], start(g) { G = g; nove(); }});
+</script></body></html>

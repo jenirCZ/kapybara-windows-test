@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=16">
+<style>
+body.hra{background:#1f9aa0}
+.hraci{display:grid;padding:.8rem 1rem 1rem;gap:1rem;overflow:hidden}.dva{grid-template-columns:1fr 1fr}
+#uvod{display:grid;gap:1rem;justify-items:center;align-content:center;text-align:center;color:#fff}#uvod img{height:min(16rem,32vh)}#uvod p{font:800 clamp(1.3rem,3vw,2.3rem)/1.25 var(--nadpis);margin:0;max-width:24em}#uvod div{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center}
+.hrac{display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:.8rem;min-height:0;justify-items:center;align-content:center;width:100%}
+.draha{position:relative;width:100%;height:min(9.5rem,20vh);background:linear-gradient(#49c1c9,#2aa6b0);border-radius:1.4rem;overflow:hidden;border:.35rem solid #ffffff50}.draha:after{content:"";position:absolute;right:3.4%;top:0;bottom:0;width:1.1rem;background:repeating-conic-gradient(#fff 0 25%,#12343a 0 50%) 0 0/1.1rem 1.1rem}
+.draha i{position:absolute;top:50%;left:0;right:0;border-top:.2rem dashed #ffffff60}
+.zelva{position:absolute;width:min(7.5rem,24%);left:calc((100% - min(7.5rem,24%))*var(--p,0));transition:left .6s;z-index:1}.zelva svg{display:block;width:100%;max-height:min(4.6rem,9.6vh)}.zelva.ja{top:2%}.zelva.stin{bottom:2%;opacity:.55;filter:grayscale(.6) brightness(1.3);transition:left .25s linear}
+.priklad{font:800 clamp(1.9rem,min(7.5vh,9.5vw),5rem)/1 var(--nadpis);color:#fff;display:flex;gap:.3em;align-items:center;white-space:nowrap}.priklad b{display:inline-grid;place-items:center;min-width:2.2em;height:1.35em;border-radius:.3em;background:#fff;color:var(--ink);padding:.06em .2em 0}.priklad.zle b{background:#ffc3b0;animation:zatres .35s}.priklad.dobre b{background:#c9f2b4}
+.cisla{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;width:min(26rem,100%);align-content:start;min-height:0}.cisla button{border:0;border-radius:1.1rem;background:#fff;color:var(--ink);font:800 clamp(1.5rem,4vh,2.4rem)/1 var(--nadpis);height:min(5rem,calc((100vh - 27rem)/4));min-height:2.75rem;padding:.2rem 0 0;box-shadow:0 .3rem 0 #0c5a6050;touch-action:manipulation}.cisla button:active{transform:translateY(.2rem)}.cisla .ok{background:var(--mandarinka)}.cisla .ik{width:1.5em;height:1.5em;margin:-.15em auto 0;display:block}
+.hrac.vitez .draha{border-color:var(--citron)}.dva .priklad{font-size:clamp(1.9rem,4.4vw,4.4rem)}
+@media(max-aspect-ratio:1/1){.dva{grid-template-columns:1fr;grid-template-rows:1fr 1fr;gap:.4rem}.dva .hrac{gap:.4rem}.dva .hrac:first-child{rotate:180deg}.dva .draha{height:11vh}.dva .zelva svg{max-height:9vh}.dva .cisla{grid-template-columns:repeat(6,minmax(0,1fr));gap:.4rem;width:100%}.dva .cisla button{height:min(4.5rem,6.5vh)}}
+@media(max-height:500px){.hraci{padding:.5rem .8rem;gap:.8rem}.hrac{gap:.4rem}.draha{height:19vh;border-width:.2rem}.zelva svg{max-height:8.6vh}.priklad{font-size:2.1rem}.cisla{grid-template-columns:repeat(6,minmax(0,1fr));gap:.4rem;width:100%}.cisla button{height:min(3.4rem,17vh);font-size:1.5rem}}
+</style></head><body><main class="hraci"></main>
+<script src="../../js/kapi.js?v=16"></script>
+<script>
+const $ = s => document.querySelector(s);
+/* Závod proti svému minulému času. Příklad, který nešel, se vrátí o dva příklady později a v dalších závodech přijde častěji. */
+const ZELVA = b => `<svg viewBox="0 0 140 84" aria-hidden="true"><g fill="#8fd16a"><path d="M34 62q-14 2-20 14q14 6 30-4zM92 62q4 14 18 14q4-10-8-20z"/><path d="M20 46L4 40l14 14z"/><circle cx="118" cy="40" r="18"/></g><path d="M16 54Q22 8 64 8t46 46q-46 12-94 0z" fill="${b}"/><path d="M16 54q48 12 94 0q0 8-8 10q-40 8-78 0q-8-2-8-10z" fill="#f4dc9a"/><path d="M50 16l26 0l10 18l-12 18H48L38 34zM38 34H20M86 34h20M50 16l-8-4M76 16l10-3" fill="#ffffff30" stroke="#ffffff70" stroke-width="3"/><circle cx="123" cy="36" r="3.800" fill="#12343a"/><path d="M118 48q6 5 12 0" stroke="#12343a" stroke-width="2.800" fill="none" stroke-linecap="round"/></svg>`;
+const KOL = 10, ROZSAH = [20, 100, 1000];
+let G, hraci = [], start, tik, minule, dva = false, konec;
+const R = Kapi.nahodne;
+function priklad(L) {
+  for (;;) { let a, b, op = Math.random() < .5 ? '+' : '−';
+    if (L === 0) { a = R(2, 19); b = R(2, 9); } else if (L === 1) { a = R(11, 98); b = Math.random() < .5 ? R(3, 9) : R(11, 59); } else { a = R(11, 98) * 10; b = Math.random() < .5 ? R(2, 9) * 100 : R(3, 45) * 10; if (Math.random() < .25) a += R(1, 9); }
+    const v = op === '+' ? a + b : a - b; if (v >= (L ? 1 : 0) && v <= ROZSAH[L]) return {a, b, op, v}; }
+}
+const klic = p => `${p.a}${p.op}${p.b}`, pamatuj = k => `zavod:${k}:${G.uroven}`;
+function sada(sam) { const S = []; if (sam) Object.entries(Kapi.pamet.cti(pamatuj('tezke'), {})).sort((a, b) => b[1] - a[1]).slice(0, 4).forEach(([k]) => { const m = k.match(/(\d+)(.)(\d+)/); if (m) S.push({a: +m[1], op: m[2], b: +m[3], v: m[2] === '+' ? +m[1] + +m[3] : m[1] - m[3]}); }); while (S.length < KOL) { const p = priklad(G.uroven); if (!S.some(x => klic(x) === klic(p))) S.push(p); } return Kapi.zamichej(S); }
+const tezky = (p, o) => { if (dva) return; const T = Kapi.pamet.cti(pamatuj('tezke'), {}), k = klic(p); T[k] = Math.min(4, (T[k] || 0) + o); if (T[k] <= 0) delete T[k]; Kapi.pamet.uloz(pamatuj('tezke'), T); };
+function uvod() {
+  clearInterval(tik); konec = true; minule = Kapi.pamet.cti(pamatuj('casy'), null); $('.hraci').classList.remove('dva');
+  const t = minule ? 'Světlá želva popluje tak rychle jako ty minule.' : 'Deset příkladů. Kdo dobře počítá, rychle plave.';
+  $('.hraci').innerHTML = `<section id="uvod"><img src="../../img/kapi/plave.webp" alt="Buřtík plave"><p>${t}</p><div><button class="velke" id="jeden" type="button">Jeden hráč</button><button class="velke svetle" id="dvaH" type="button">Dva hráči</button></div></section>`; Kapi.rekni(t);
+  $('#jeden').onclick = () => zavod(false); $('#dvaH').onclick = () => zavod(true);
+}
+function zavod(d) {
+  dva = d; konec = false; if (d) G.kol = 1; $('.hraci').classList.toggle('dva', d); const S = sada(!d); hraci = (d ? [0, 1] : [0]).map(i => ({i, S: S.map(p => ({...p})), n: 0, zapis: '', casy: [], zle: 0, ceka: false}));
+  $('.hraci').innerHTML = hraci.map(h => `<section class="hrac" data-h="${h.i}"><div class="draha"><i></i><div class="zelva ja">${ZELVA(h.i ? '#e8622a' : '#2c8a4c')}</div>${!d && minule ? `<div class="zelva stin">${ZELVA('#2c8a4c')}</div>` : ''}</div><div class="priklad" aria-live="polite"></div><div class="cisla">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 'z', 0, 'ok'].map(c => `<button type="button" data-c="${c}" class="${c}" aria-label="${c === 'z' ? 'Smazat' : c === 'ok' ? 'Potvrdit' : c}">${c === 'z' ? '<svg class="ik" viewBox="0 0 24 24"><path d="M9 5h11v14H9l-6-7zM12 9.500l5 5M17 9.500l-5 5"/></svg>' : c === 'ok' ? '<svg class="ik" viewBox="0 0 24 24"><path d="M5 13l5 5L20 7"/></svg>' : c}</button>`).join('')}</div></section>`).join('');
+  hraci.forEach(h => { h.el = $(`[data-h="${h.i}"]`); kresli(h); }); start = performance.now(); clearInterval(tik); if (!d && minule) tik = setInterval(stin, 250);
+}
+/* světlá želva jede podle časů z minulého závodu */
+function stin() { const t = (performance.now() - start) / 1000, e = $('.zelva.stin'); if (!e || konec) return clearInterval(tik); const i = minule.findIndex(c => c > t), od = i > 0 ? minule[i - 1] : 0; e.style.setProperty('--p', i < 0 ? 1 : (i + (t - od) / (minule[i] - od)) / KOL); }
+function kresli(h, stav = '') { const p = h.S[h.n]; if (p) { const e = h.el.querySelector('.priklad'); e.className = 'priklad ' + stav; e.innerHTML = `<span>${p.a} ${p.op} ${p.b} =</span><b>${h.zapis || '&nbsp;'}</b>`; } h.el.querySelector('.zelva.ja').style.setProperty('--p', h.n / KOL); }
+async function znak(h, c) {
+  if (h.ceka || konec) return; if (c === 'z') { h.zapis = h.zapis.slice(0, -1); return kresli(h); } if (c !== 'ok') { if (h.zapis.length < 4) h.zapis = h.zapis === '0' ? c : h.zapis + c; return kresli(h); }
+  if (!h.zapis) return; const p = h.S[h.n], beh = G.beh;
+  if (+h.zapis !== p.v) { Kapi.zvuk('ne'); h.zle++; h.ceka = true; kresli(h, 'zle'); await Kapi.pockej(600); if (beh !== G.beh) return;
+    if (h.zle > 1) { h.zapis = String(p.v); kresli(h, 'dobre'); await Kapi.pockej(1900); if (beh !== G.beh) return; tezky(p, 2); h.S.splice(h.n, 1); h.S.splice(Math.min(h.n + 2, h.S.length), 0, p); h.zle = 0; p.znovu = true; }
+    h.zapis = ''; h.ceka = false; return kresli(h); }
+  h.ceka = true; tezky(p, h.zle ? 1 : p.znovu ? 0 : -1); h.casy.push(Math.round((performance.now() - start) / 100) / 10); kresli(h, 'dobre'); const posledni = h.n === KOL - 1;
+  if (dva ? posledni : true) { if (posledni) { konec = true; h.n++; kresli(h); h.el.classList.add('vitez'); if (dva) { Kapi.zvuk('ok'); Kapi.rekni(h.i ? 'Vyhrála oranžová želva!' : 'Vyhrála zelená želva!'); h.el.querySelector('.priklad').innerHTML = '<span>Vítěz!</span>'; await Kapi.pockej(2200); if (beh !== G.beh) return; } else vysledek(h); } if (G.bod()) return; } else Kapi.zvuk('plop');
+  await Kapi.pockej(280); if (beh !== G.beh || konec) return; h.n++; h.zapis = ''; h.zle = 0; h.ceka = false; kresli(h);
+}
+function vysledek(h) { const ted = h.casy[KOL - 1], rozdil = minule ? Math.round(minule[KOL - 1] - ted) : 0; Kapi.pamet.uloz(pamatuj('casy'), h.casy); const t = !minule ? 'Máš první čas! Příště popluješ proti němu.' : rozdil > 0 ? 'Teď to bylo rychlejší než minule!' : 'Doplaváno! Příště to zkus znovu.'; h.el.querySelector('.priklad').innerHTML = `<span style="white-space:normal;font-size:.55em;text-align:center">${t}</span>`; Kapi.rekni(t); }
+$('.hraci').addEventListener('pointerdown', e => { const b = e.target.closest('[data-c]'); if (!b) return; b.dataset.hned = 1; znak(hraci[b.closest('[data-h]').dataset.h], b.dataset.c); });
+$('.hraci').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return; if (b.dataset.hned) return delete b.dataset.hned; znak(hraci[b.closest('[data-h]').dataset.h], b.dataset.c); });
+addEventListener('keydown', e => { if (dva || konec || !hraci[0] || e.ctrlKey || e.metaKey) return; const c = /^\d$/.test(e.key) ? e.key : e.key === 'Enter' ? 'ok' : e.key === 'Backspace' ? 'z' : ''; if (c) { e.preventDefault(); znak(hraci[0], c); } });
+Kapi.hra({id: 'zelvi-zavod', nazev: 'Želví závod', svet: 'skola', kol: KOL, urovne: ['do 20', 'do 100', 'do 1000'], start(g) { G = g; uvod(); }});
+</script></body></html>

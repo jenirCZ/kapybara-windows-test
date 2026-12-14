@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=16">
+<style>
+body.hra{background:linear-gradient(#bfe6fa 0 46%,#8fcf74 46%)}
+.hraci{display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:min(1.2rem,2.4vh);padding:.8rem 1rem 1rem;justify-items:center;overflow:hidden}
+#zadani{border:0;background:#fff;border-radius:1.4rem;padding:.5rem 1.25rem;font:800 clamp(1.2rem,2.5vw,2rem)/1.2 var(--nadpis);display:flex;gap:.75rem;align-items:center;justify-content:center;color:var(--ink);text-wrap:balance}#zadani .ik{flex:none}
+#vlak{--w:min(11.5rem,16vh,calc((100vw - 2rem)/6.15));display:flex;align-items:flex-end;position:relative;padding-bottom:calc(var(--w)*.09);width:max-content}#vlak:after{content:"";position:absolute;left:-50vw;right:-50vw;bottom:0;height:calc(var(--w)*.1);background:linear-gradient(#6b7d83 0 45%,transparent 0),repeating-linear-gradient(90deg,#8a5a30 0 1rem,transparent 0 2.2rem);z-index:0}
+#vlak img{display:block;width:100%;position:relative;z-index:1;pointer-events:none}.loko{width:calc(var(--w)*1.12);flex:none}.vagon{width:var(--w);flex:none;position:relative;border:0;background:none;padding:calc(var(--w)*.5) 0 0}.vagon>img{margin:-34% 0 -20%}.loko img{margin-bottom:-10%}
+.vagon b{position:absolute;z-index:0;left:9%;right:9%;top:0;height:calc(var(--w)*.62);border-radius:.6rem;background:#fff;border:.22rem solid #1a5fa8;display:grid;place-items:center;font:800 calc(var(--w)*.36)/1 var(--nadpis);color:var(--ink);padding-top:.06em}.vagon.prazdny b{background:#fff2bf;border-style:dashed;color:#b0700a}.vagon.vyb b{box-shadow:0 0 0 .35rem var(--mandarinka)}.vagon.ok b{background:#c9f2b4}.vagon.zle b{background:#ffc3b0}.vagon.dlouhe b{font-size:calc(var(--w)*.28)}
+#vlak.jede{animation:jede 2.2s ease-in forwards}@keyframes jede{to{transform:translateX(-130vw)}}#vlak.prijel{animation:prijel .9s ease-out}@keyframes prijel{from{transform:translateX(110vw)}}
+#deska{background:#fff;border-radius:1.6rem;padding:min(1.1rem,2vh) 1.2rem;display:grid;gap:min(.9rem,1.7vh);justify-items:center;align-content:center;align-self:center;max-height:100%;max-width:100%;overflow:auto}
+.radek{display:flex;gap:.5rem;align-items:center;justify-content:center;flex-wrap:wrap}.radek>span{font:800 1.2rem/1.2 var(--nadpis)}
+.k{border:0;border-radius:1rem;background:#ffe3c4;color:var(--ink);min-width:min(4rem,12.5vw);height:min(3.9rem,9.5vh);min-height:2.75rem;padding:.25rem .5rem 0;font:800 clamp(1.4rem,3.6vh,2rem)/1 var(--nadpis);touch-action:manipulation}.k.op{background:#cfe9ff}.k[aria-pressed=true]{background:var(--mandarinka)}.k.volba{min-width:min(8rem,19vw);height:min(5.5rem,14vh);font-size:clamp(1.6rem,5vh,2.8rem)}
+@media(max-height:500px){.hraci{padding:.4rem .8rem .5rem;gap:.4rem}#vlak{--w:min(17vh,9rem)}#deska{padding:.5rem .9rem;gap:.35rem}.radek{flex-wrap:nowrap;gap:.35rem}.k{height:2.75rem;min-width:2.75rem}.radek .velke{min-height:2.75rem;padding-block:.2rem}}
+@media(max-width:600px){.vagon b{border-width:2px;left:5%;right:5%}#deska{padding:.8rem .6rem}.radek{gap:.35rem}}
+</style></head><body><main class="hraci"><button id="zadani" type="button"></button><div id="vlak"></div><section id="deska"></section></main>
+<script src="../../js/kapi.js?v=16"></script>
+<script>
+const $ = s => document.querySelector(s);
+let G, rada, skryte, pravidlo, spr, stoji, faze, vybrany, minule = '';
+const R = Kapi.nahodne, SLOVA = {'+': 'plus', '−': 'minus', '×': 'krát'};
+const krok = (x, p) => p.reduce((v, [op, n]) => op === '+' ? v + n : op === '−' ? v - n : v * n, x);
+const postav = (a, p) => { const r = [a]; while (r.length < 5) r.push(krok(r.at(-1), p)); return r; };
+const textP = p => p.map(([o, n]) => `${o} ${n}`).join(', potom ');
+const dobra = (r, max) => r.every(x => Number.isInteger(x) && x >= 0 && x <= max) && new Set(r).size === 5;
+function rekni(t, cti = t) { $('#zadani').innerHTML = `<span>${t}</span>${Kapi.ikona('zvuk')}`; $('#zadani').onclick = () => Kapi.rekni(cti); Kapi.rekni(cti); }
+function kresliVlak(stav = {}) {
+  $('#vlak').innerHTML = `<div class="loko"><img src="../../img/vlacek/lokomotiva.webp" alt="" draggable="false"></div>` + rada.map((c, i) => { const t = stav[i]?.t ?? (skryte.includes(i) ? (faze === 'hadej' && zapisy[i]) || '?' : c); return `<button type="button" class="vagon ${skryte.includes(i) && !stav[i] ? 'prazdny' : ''} ${stav[i]?.c || ''} ${faze === 'hadej' && vybrany === i ? 'vyb' : ''} ${String(t).length > 3 ? 'dlouhe' : ''}" data-v="${i}" aria-label="Vagon ${i + 1}: ${t}"><b>${t}</b><img src="../../img/vlacek/vagon.webp" alt="" draggable="false"></button>`; }).join('');
+}
+let zapisy = {};
+function prijed() { const v = $('#vlak'); v.className = ''; v.offsetWidth; v.classList.add('prijel'); }
+function nove() {
+  const L = G.uroven; stoji = false; spr = [null, null]; zapisy = {}; faze = ''; let a;
+  if (L === 3) return vlastni();
+  do {
+    if (L === 2) { pravidlo = [['×', R(2, 3)], [R(0, 1) ? '+' : '−', R(1, 5)]]; a = R(1, 8); }
+    else { const op = L ? Kapi.vyber(['+', '−', '×']) : Kapi.vyber(['+', '+', '−']); pravidlo = [[op, op === '×' ? R(2, 3) : L ? R(3, 10) : Kapi.vyber([1, 2, 3, 4, 5, 10])]]; a = op === '×' ? R(1, 6) : R(1, 60); }
+    rada = postav(a, pravidlo);
+  } while (!dobra(rada, L === 2 ? 999 : L ? 500 : 100) || textP(pravidlo) === minule || L === 2 && rada[1] <= rada[0]);
+  minule = textP(pravidlo); skryte = [L ? 4 : R(1, 4)]; kresliVlak(); prijed();
+  if (!L) {
+    const spravne = rada[skryte[0]], V = new Set([spravne]); while (V.size < 4) { const x = spravne + Kapi.vyber([-10, -3, -2, -1, 1, 2, 3, 10]); if (x >= 0 && !rada.includes(x)) V.add(x); }
+    $('#deska').innerHTML = `<div class="radek">${[...V].sort((x, y) => x - y).map(x => `<button type="button" class="k volba" data-x="${x}">${x}</button>`).join('')}</div>`; rekni('Které číslo patří na prázdný vagon?');
+  } else { rekni(L === 1 ? 'Najdi pravidlo. Co se stane s číslem na každém dalším vagonu?' : 'Tenhle vlak má pravidlo ze dvou kroků. Najdi je.'); kresliDesku(); }
+}
+/* karty pravidla: znaménko a číslo, v těžší úrovni dva kroky za sebou */
+function kresliDesku() {
+  const n = G.uroven === 2 ? 2 : 1, radek = k => { const op = G.uroven === 2 ? [['×'], ['+', '−']][k] : ['+', '−', '×'], cisla = G.uroven === 2 ? (k ? [1, 2, 3, 4, 5] : [2, 3]) : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], s = spr[k] || [G.uroven === 2 && !k ? '×' : '', 0];
+    return `<div class="radek"><span>${n > 1 ? (k ? 'potom' : 'nejdřív') : 'Pravidlo'}</span>${op.map(o => `<button type="button" class="k op" data-k="${k}" data-o="${o}" aria-pressed="${s[0] === o}" aria-label="${SLOVA[o]}">${o}</button>`).join('')}${n > 1 ? '' : '</div><div class="radek">'}${cisla.map(c => `<button type="button" class="k" data-k="${k}" data-n="${c}" aria-pressed="${s[1] === c}">${c}</button>`).join('')}</div>`; };
+  const plne = Array.from({length: n}, (_, k) => spr[k]?.[0] && spr[k][1]).every(Boolean);
+  $('#deska').innerHTML = Array.from({length: n}, (_, k) => radek(k)).join('') + (faze === 'stavim' ? `<div class="radek"><span>První vagon</span><button type="button" class="k" data-a="-10" aria-label="Minus deset">−10</button><button type="button" class="k" data-a="-1" aria-label="Minus jedna">−1</button><button type="button" class="k" data-a="1">+1</button><button type="button" class="k" data-a="10">+10</button></div><div class="radek"><button class="velke" id="dal" type="button" ${plne && dobra(rada, 9999) ? '' : 'disabled'}>Vlak je hotový</button></div>` : `<div class="radek"><button class="velke" id="jed" type="button" ${plne ? '' : 'disabled'}>Rozjet vlak</button></div>`);
+}
+/* pravidlo se zkouší vagon po vagonu, takže je vidět, kde přestane platit */
+async function zkus() {
+  if (stoji) return; stoji = true; const beh = G.beh, p = spr.filter(Boolean).map(x => [...x]), s = {0: {t: rada[0], c: 'ok'}}; kresliVlak(s);
+  for (let i = 1; i < 5; i++) { await Kapi.pockej(520); if (beh !== G.beh) return; const v = krok(rada[i - 1], p);
+    if (v !== rada[i]) { s[i] = {t: v, c: 'zle'}; kresliVlak(s); Kapi.zvuk('ne'); rekni(`Podle tvého pravidla by tu bylo ${v}, ale na vagonu je ${rada[i]}.`, 'Tady pravidlo neplatí. Zkus jiné.'); await Kapi.pockej(2600); if (beh !== G.beh) return; kresliVlak(); stoji = false; return; }
+    s[i] = {t: v, c: 'ok'}; kresliVlak(s); Kapi.zvuk('plop'); }
+  konec(`Ano! Pravidlo je ${textP(pravidlo)}.`, 'Ano! Pravidlo platí pro celý vlak.');
+}
+async function konec(t, cti) { const beh = G.beh; stoji = true; rekni(t, cti); $('#vlak').className = ''; await Kapi.pockej(1300); if (beh !== G.beh) return; $('#vlak').classList.add('jede'); if (!G.bod()) { await Kapi.pockej(2000); await Kapi.domluv(); if (beh === G.beh) nove(); } }
+/* vlastní vlak: první žák ho vymyslí a schová vagony, druhý je doplní */
+let prvni = 3;
+function vlastni() { faze = 'stavim'; spr = [['+', 2], null]; prvni = R(1, 9); prepocti(); prijed(); rekni('Vymysli vlak pro spolužáka. Vyber pravidlo a první číslo.'); }
+function prepocti() { rada = postav(prvni, [spr[0]]); skryte = []; const ok = dobra(rada, 9999); if (!ok) rada = rada.map((x, i) => i && (x < 0 || x > 9999) ? '–' : x); kresliVlak(); kresliDesku(); }
+function schovej() { faze = 'schovavam'; kresliVlak(); $('#deska').innerHTML = `<div class="radek"><button class="velke" id="predej" type="button" ${skryte.length ? '' : 'disabled'}>Předat spolužákovi</button></div>`; }
+function hadej() { faze = 'hadej'; zapisy = {}; vybrany = skryte[0]; kresliVlak(); rekni('Doplň čísla, která chybí.'); $('#deska').innerHTML = `<div class="radek">${[1, 2, 3, 4, 5].map(c => `<button type="button" class="k" data-c="${c}">${c}</button>`).join('')}</div><div class="radek">${[6, 7, 8, 9, 0].map(c => `<button type="button" class="k" data-c="${c}">${c}</button>`).join('')}</div><div class="radek"><button class="velke svetle" id="sm" type="button">Smazat</button><button class="velke" id="kontrola" type="button">Hotovo</button></div>`; }
+$('#vlak').onclick = e => { const b = e.target.closest('[data-v]'); if (!b || stoji) return; const i = +b.dataset.v;
+  if (faze === 'schovavam') { if (skryte.includes(i)) skryte = skryte.filter(x => x !== i); else if (skryte.length < 3) skryte = [...skryte, i].sort(); else return Kapi.zvuk('ne'); Kapi.zvuk('klik'); schovej(); }
+  else if (faze === 'hadej' && skryte.includes(i)) { vybrany = i; Kapi.zvuk('klik'); kresliVlak(); } };
+$('#deska').onclick = async e => {
+  const b = e.target.closest('button'); if (!b || stoji) return; const d = b.dataset;
+  if (d.x) { if (+d.x === rada[skryte[0]]) { kresliVlak({[skryte[0]]: {t: d.x, c: 'ok'}}); konec(`Ano! Pravidlo je ${textP(pravidlo)}.`, 'Ano! Pravidlo platí pro celý vlak.'); } else { Kapi.zvuk('ne'); b.disabled = true; b.style.opacity = .35; Kapi.rekni('Podívej se, o kolik se čísla mění.'); } return; }
+  if (b.id === 'jed') return zkus();
+  if (b.id === 'dal') { pravidlo = [spr[0]]; rekni('Ťukni na vagony, které chceš schovat. Nejvíc tři.'); return schovej(); }
+  if (b.id === 'predej') return hadej();
+  Kapi.zvuk('klik');
+  if (d.o || d.n) { const k = +d.k; spr[k] = spr[k] || [G.uroven === 2 && !k ? '×' : '', 0]; if (d.o) spr[k][0] = d.o; else spr[k][1] = +d.n; return faze === 'stavim' ? prepocti() : kresliDesku(); }
+  if (d.a) { prvni = Math.max(0, Math.min(999, prvni + +d.a)); return prepocti(); }
+  if (d.c) { const z = zapisy[vybrany] || ''; if (z.length < 4) zapisy[vybrany] = (z === '0' ? '' : z) + d.c; return kresliVlak(); }
+  if (b.id === 'sm') { zapisy[vybrany] = (zapisy[vybrany] || '').slice(0, -1); return kresliVlak(); }
+  if (b.id === 'kontrola') { const s = {}; let zle = 0; skryte.forEach(i => { const ok = zapisy[i] && +zapisy[i] === rada[i]; if (!ok) zle++; s[i] = {t: zapisy[i] || '?', c: ok ? 'ok' : 'zle'}; }); kresliVlak(s); if (!zle) return konec(`Výborně! Pravidlo bylo ${textP(pravidlo)}.`, 'Výborně! Teď si vyměňte role.'); Kapi.zvuk('ne'); Kapi.rekni('Něco tu nesedí. Zkus to znovu.'); }
+};
+Kapi.hra({id: 'rady', nazev: 'Čísla na kolejích', svet: 'skola', kol: [6, 5, 4, 2], urovne: ['Doplň vagon', 'Najdi pravidlo', 'Dva kroky', 'Můj vlak'], start(g) { G = g; nove(); }});
+</script></body></html>

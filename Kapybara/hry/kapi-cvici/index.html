@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=16">
+<style>
+body.hra{background:linear-gradient(#ffe08a,#ffb74a)}
+.hraci{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:.5rem;padding:.75rem 1rem 1rem;justify-items:center;overflow:hidden}
+#nazev{font:800 clamp(1.8rem,5vw,4rem)/1.1 var(--nadpis);text-align:center;min-height:1.1em;color:var(--ink)}
+#podium{position:relative;height:100%;width:100%;min-height:0}
+#podium:before{content:"";position:absolute;bottom:-1.5rem;left:50%;translate:-50% 0;width:min(46rem,92%);height:min(8rem,18vh);border-radius:50%;background:#e8862a;box-shadow:inset 0 .6rem 0 #ffcf6b}
+#kapi{position:absolute;left:0;right:0;bottom:0;margin:0 auto;height:88%;max-width:88%;object-fit:contain;object-position:50% 100%;transform-origin:50% 100%;margin-bottom:min(1.4rem,3vh);animation-duration:calc(var(--d)*2);animation-iteration-count:infinite;animation-timing-function:ease-in-out}
+#kapi.drep{animation-name:drep}@keyframes drep{50%{transform:scale(1.12,.66)}}
+#kapi.vyskok{animation-name:vyskok}@keyframes vyskok{0%,100%{transform:scale(1.06,.9)}45%{transform:translateY(-24%) scale(.96,1.05)}}
+#kapi.uklon{animation-name:uklon;animation-duration:calc(var(--d)*4)}@keyframes uklon{25%{transform:rotate(-17deg)}75%{transform:rotate(17deg)}}
+#kapi.otocka{animation-name:otocka;animation-duration:calc(var(--d)*4)}@keyframes otocka{50%{transform:scaleX(-1)}}
+#kapi.dupani{animation-name:dupani}@keyframes dupani{25%{transform:translate(-4%,-5%) rotate(-5deg)}50%{transform:none}75%{transform:translate(4%,-5%) rotate(5deg)}}
+#kapi.plavani{animation-name:plavani;animation-duration:calc(var(--d)*4);height:62%;margin-bottom:12vh}@keyframes plavani{0%,100%{transform:translate(-14%,3%) rotate(3deg)}50%{transform:translate(14%,-5%) rotate(-5deg)}}
+#kapi.houpani{animation-name:houpani}@keyframes houpani{50%{transform:translateY(-3%) scale(1.03)}}
+#kapi.cap{animation-name:cap;animation-duration:calc(var(--d)*4)}@keyframes cap{0%,100%{transform:rotate(7deg)}50%{transform:rotate(11deg)}}
+#kapi.spanek{animation-name:spanek;animation-duration:calc(var(--d)*8);height:60%}@keyframes spanek{50%{transform:scale(1.03,1.06)}}
+#dole{display:flex;gap:1rem;align-items:center;min-height:4.4rem}#doby{display:flex;gap:min(.6rem,1.2vw)}#doby i{width:min(2.2rem,5vw);aspect-ratio:1;border-radius:50%;background:#ffffff80}#doby i.ma{background:#fff;box-shadow:0 0 0 .3rem var(--hlubina)}
+@media(max-height:500px){#dole{min-height:3rem}#dole .velke{min-height:44px;padding-block:.3rem}}
+</style></head><body><main class="hraci"><div id="nazev" aria-live="polite"></div><div id="podium"><img id="kapi" src="../../img/kapi/klid.webp" alt="Buřtík" draggable="false"></div><div id="dole"><div id="doby"></div><button class="velke" id="start" type="button">Začít cvičit</button></div></main>
+<script src="../../js/kapi.js?v=16"></script>
+<script>
+const $ = s => document.querySelector(s);
+/* [pohyb, co Buřtík řekne, nápis, póza, druhá póza na každou druhou dobu] */
+const CVIKY = [
+  ['drep', 'Děláme dřepy. Dolů a nahoru.', 'Dřepy', 'klid'],
+  ['vyskok', 'Skáčeme jako žabka.', 'Skáčeme', 'radost'],
+  ['uklon', 'Ukláníme se jako strom ve větru.', 'Strom ve větru', 'radost'],
+  ['houpani', 'Ruce nahoru a zase dolů.', 'Ruce nahoru', 'klid', 'radost'],
+  ['otocka', 'Pomalu se otočíme dokola.', 'Otočka', 'klid'],
+  ['dupani', 'Dupeme jako slon.', 'Dupeme', 'klid'],
+  ['plavani', 'Plaveme jako kapybara.', 'Plaveme', 'plave'],
+  ['houpani', 'Bubnujeme si na kolena.', 'Bubnujeme', 'bubnuje'],
+  ['cap', 'Stojíme na jedné noze jako čáp.', 'Čáp', 'radost'],
+  ['houpani', 'Ukážeme rukou do dálky.', 'Ukazujeme', 'klid', 'ukazuje'],
+  ['houpani', 'Dotkneme se prstem brady.', 'Přemýšlíme', 'klid', 'premysli']
+];
+const KONEC = ['spanek', 'A teď si lehneme a odpočineme.', 'Odpočíváme', 'spi'], DOB = 16;
+let G, plan = [], bezi = false, dob = 540, ctx, posledni;
+/* jednoduchá hudba: buben na každou dobu, činelka mezi nimi a nad tím melodie z pěti tónů */
+const TONY = [523, 587, 659, 784, 880], NAPEV = [0, 2, 3, 2, 4, 3, 2, 0, 1, 2, 3, 4, 3, 2, 1, 0];
+function ton(f, kdy, delka, hlas, typ = 'triangle', dolu) { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = typ; o.frequency.setValueAtTime(f, kdy); if (dolu) o.frequency.exponentialRampToValueAtTime(dolu, kdy + delka); g.gain.setValueAtTime(hlas, kdy); g.gain.exponentialRampToValueAtTime(.001, kdy + delka); o.connect(g).connect(ctx.destination); o.start(kdy); o.stop(kdy + delka + .02); }
+function zahraj(i, tise) { if (Kapi.ticho || !ctx) return; const t = ctx.currentTime + .02, h = tise ? .35 : 1; if (!tise) ton(150, t, .16, .5, 'sine', 45); ton(TONY[NAPEV[i % 16]] / (tise ? 2 : 1), t, .34, .13 * h); if (!tise) ton(6200, t + dob / 2000, .04, .025, 'square'); if (i % 4 === 0) ton(TONY[NAPEV[i % 16]] / 4, t, .5, .16 * h, 'sine'); }
+const poza = p => { $('#kapi').src = `../../img/kapi/${p}.webp`; };
+function priprav() { bezi = false; plan = [...Kapi.zamichej(CVIKY).slice(0, G.kol - 1), KONEC]; $('#nazev').textContent = 'Postav se, ať máš kolem sebe místo'; $('#doby').innerHTML = ''; $('#kapi').className = 'houpani'; $('#kapi').style.setProperty('--d', '900ms'); poza('klid'); $('#start').hidden = false; $('#start').textContent = 'Začít cvičit'; Kapi.rekni('Postav se tak, ať máš kolem sebe místo. Cvič se mnou!'); }
+async function cvic() {
+  const beh = G.beh; bezi = true; $('#start').textContent = 'Zastavit'; try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); } catch {}
+  while (G.hotovo < G.kol) {
+    const c = plan[G.hotovo], klid = c === KONEC; $('#nazev').textContent = c[2]; $('#kapi').className = c[0]; $('#kapi').style.setProperty('--d', Math.max(dob, 200) + 'ms'); poza(c[3]);
+    $('#doby').innerHTML = klid ? '' : '<i></i>'.repeat(8); Kapi.rekni(c[1]); await Kapi.pockej(dob * 3); await Kapi.domluv(dob * 8); if (beh !== G.beh || !bezi) return;
+    for (let i = 0; i < DOB; i++) {
+      zahraj(i, klid); document.querySelectorAll('#doby i').forEach((x, k) => x.classList.toggle('ma', k <= i % 8)); if (c[4]) poza(c[i % 2 ? 3 : 4]);
+      await Kapi.pockej(dob * (klid ? 1.5 : 1)); if (beh !== G.beh || !bezi) return;
+    }
+    if (G.bod()) { $('#start').hidden = true; bezi = false; return; }
+  }
+}
+$('#start').onclick = () => { if (bezi) { bezi = false; $('#start').textContent = 'Pokračovat'; $('#kapi').className = ''; Kapi.zvuk('klik'); } else cvic(); };
+Kapi.nacti('klid', 'radost', 'plave', 'bubnuje', 'ukazuje', 'premysli', 'spi');
+Kapi.hra({id: 'kapi-cvici', nazev: 'Buřtík cvičí', svet: 'skolka', kol: [4, 7, 10], urovne: ['krátké', 'střední', 'dlouhé'], start(g) { G = g; priprav(); }});
+</script></body></html>

@@ -50,7 +50,14 @@ const HRY = {
   rodinka: [3, `if(!stoji){const i=document.querySelectorAll('.misto .vec').length;if(i<n)pust($('#louka [data-tah="'+poradi[i]+'"]'),document.querySelectorAll('.misto')[i])}`],
   'kde-je-kapi': [3, `if(!stoji){const el=$('#cekarna .tah');if(el)pust(el,$('.bod[data-m="'+ukol[el.dataset.tah]+'"]'))}`],
   hodiny: [4, `if(!stoji){cas=ukol[2];kresli();$('#ok').click()}`],
-  zahony: [3, `if(faze==='sad'){r=a;s=b;kresli();zasazeno()}else if(faze==='pocet'){vstup=String(a*b);tukni('ok')}`]
+  zahony: [3, `if(faze==='sad'){r=a;s=b;kresli();zasazeno()}else if(faze==='pocet'){vstup=String(a*b);tukni('ok')}`],
+  'kapi-cvici': [1, `if(!bezi&&!${VYHRA}){dob=40;Kapi.domluv=async()=>{};$('#start').click()}`],
+  slabiky: [3, `if(!stoji){while(skok<s.n)$('#buben').click();$('#ok').click()}`],
+  tvary: [3, `if(!stoji){const b=document.querySelector('#plocha [data-d="'+co+'"]:not(.ma)');if(b)b.dispatchEvent(new MouseEvent('click',{bubbles:true}))}`],
+  'ctu-a-delam': [3, `if(!stoji){for(const v in cil)pust($('[data-tah="'+v+'"]'),$('[data-m="'+cil[v]+'"]'));$('#ok').click()}`],
+  'zelvi-zavod': [3, `if($('#jeden'))$('#jeden').click();else{const h=hraci[0];if(!h.ceka&&!konec&&h.S[h.n]){h.zapis=String(h.S[h.n].v);znak(h,'ok')}}`],
+  rady: [4, `if(!stoji){if(G.uroven===0)$('[data-x="'+rada[skryte[0]]+'"]').click();else if(G.uroven<3){spr=pravidlo.map(x=>[...x]);zkus()}else if(faze==='stavim')$('#dal').click();else if(faze==='schovavam'){$('[data-v="2"]').click();$('#predej').click()}else{zapisy[2]=String(rada[2]);$('#kontrola').click()}}`],
+  'oprav-robota': [3, `if(!jede&&!hotovo&&!krokuje){prog=M.d.map(x=>({...x}));blok=M.dA&&M.dA.map(x=>({...x}));naStart();kresliProg();$('#jed').click()}`]
 };
 const STRANKY = A.stranky ? A.stranky.split(',') : ['index', 'skolka', 'skola', 'ucitele', ...Object.keys(HRY).map(h => `hry/${h}/index`)];
 const VADY = `JSON.stringify((()=>{const H=document.body.classList.contains('hra'),v=q=>q.width&&(q.right>innerWidth+1||q.left<-1||(H&&(q.bottom>innerHeight+1||q.top<-1))),posuvne=e=>{for(;e;e=e.parentElement)if(/auto|scroll/.test(getComputedStyle(e).overflowX)&&e!==document.body)return true},jm=e=>e.id||String(e.className.baseVal??e.className)||e.tagName;

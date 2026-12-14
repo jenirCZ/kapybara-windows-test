@@ -273,9 +273,10 @@ const Kapi = (() => {
       $('.postup').setAttribute('aria-label', `Hotovo ${hotovo} z ${api.kol}`);
       lista.querySelectorAll('[data-u]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.u === uroven));
     };
-    const spust = () => { hotovo = 0; document.querySelector('.vyhra')?.remove(); api.beh++; kresli(); start(api); };
+    const spust = () => { hotovo = 0; api.kol = kolik(); document.querySelector('.vyhra')?.remove(); api.beh++; kresli(); start(api); };
+    const kolik = () => Array.isArray(kol) ? kol[uroven] : kol;      // kol může být pole: počet kol pro každou úroveň
     const api = {
-      kol, beh: 0,
+      kol: kolik(), beh: 0,
       get uroven() { return uroven; }, get hotovo() { return hotovo; },
       /* zavolej po správně splněném kole; vrací true, když hra skončila */
       bod() {
