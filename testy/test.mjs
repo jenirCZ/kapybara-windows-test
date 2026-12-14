@@ -39,6 +39,14 @@ const HRY = {
   koralky: [4, `if(!stoji){if(vlastni&&dalsi>2)$('#dal').click();else navlekni(vlastni?document.querySelectorAll('.zk')[dalsi%2]:$('[data-tah='+vzor[dalsi%vzor.length]+']'),$('.mis.ted'))}`],
   houpacka: [3, `if(!stoji)pust($(G.uroven?'.cis:nth-child('+(celek-zname)+')':'.vkosi'))`],
   'pismenkova-polevka': [3, `if(!stoji){const o=$('.okno:not(.plne)');if(o)pust($('.pis[data-tah="'+dily[+o.dataset.i]+'"]'),o)}`],
+  'co-nepatri': [3, `if($('#bProc'))$('#bProc').click();else if(!stoji){const b=[...document.querySelectorAll('.vec:not(.ven)')].find(x=>duvody[x.dataset.k]);if(b)b.click()}`],
+  rymy: [3, `if(!stoji){const a=prvni||document.querySelector('.list:not(.ma)');if(a){if(!prvni)a.click();const b=[...document.querySelectorAll('.list:not(.ma)')].find(x=>x!==a&&x.dataset.i===a.dataset.i);if(b)b.click()}}`],
+  'oblekni-kapi': [3, `if(!stoji)for(const v of chce)if(!ma(v)){const el=document.querySelector('#skrin [data-tah="'+v+'"]');if(pust(el))break}`],
+  semafor: [3, `if(!stoji){if(!videl.l)$('.clona.l').click();else if(!videl.p)$('.clona.p').click();else $(volno()?'#jdi':'#stuj').click()}`],
+  'vyjmenovany-les': [3, `if(!stoji)document.querySelector('.strom[data-k="'+(s.k||'')+'"]').click()`],
+  pizzerie: [3, `if(!stoji){if(G.uroven<2){n=[2,3,4,5,6,8].find(k=>ukol.every(([x])=>x[0]*k%x[1]===0));dily=ukol.flatMap(([x,p])=>Array(x[0]*n/x[1]).fill(p));while(dily.length<n)dily.push(null);kresli()}else odpoved=ukol.plus?ukol.a+ukol.b:n-ukol.a;$('#ok').click()}`],
+  listen: [4, `if(!stoji){if(ukol.c)document.querySelector('#karty [data-w="'+ukol.c+'"]').click();else $('#nic').click()}`],
+  'mala-zachranka': [3, `if(!stoji){const L=G.uroven;if(L===0)document.querySelector('.cislo[data-c="'+s[2]+'"]').click();else if(L===1)[...document.querySelectorAll('.veta')].find(b=>b.textContent===s[1]).click();else [...document.querySelectorAll('.veta')].find(b=>b.querySelector('span').textContent===s[2][krok]).click()}`],
   rodinka: [3, `if(!stoji){const i=document.querySelectorAll('.misto .vec').length;if(i<n)pust($('#louka [data-tah="'+poradi[i]+'"]'),document.querySelectorAll('.misto')[i])}`],
   'kde-je-kapi': [3, `if(!stoji){const el=$('#cekarna .tah');if(el)pust(el,$('.bod[data-m="'+ukol[el.dataset.tah]+'"]'))}`],
   hodiny: [4, `if(!stoji){cas=ukol[2];kresli();$('#ok').click()}`],
@@ -46,7 +54,7 @@ const HRY = {
 };
 const STRANKY = A.stranky ? A.stranky.split(',') : ['index', 'skolka', 'skola', 'ucitele', ...Object.keys(HRY).map(h => `hry/${h}/index`)];
 const VADY = `JSON.stringify((()=>{const H=document.body.classList.contains('hra'),v=q=>q.width&&(q.right>innerWidth+1||q.left<-1||(H&&(q.bottom>innerHeight+1||q.top<-1))),posuvne=e=>{for(;e;e=e.parentElement)if(/auto|scroll/.test(getComputedStyle(e).overflowX)&&e!==document.body)return true},jm=e=>e.id||String(e.className.baseVal??e.className)||e.tagName;
- return{sirka:document.documentElement.scrollWidth-innerWidth,ven:[...document.querySelectorAll('button,a,h1,.hlas,#karta,#mapa,#slovo,.bedna')].filter(e=>v(e.getBoundingClientRect())&&!posuvne(e)).map(jm).slice(0,5),
+ return{sirka:document.documentElement.scrollWidth-innerWidth,ven:[...document.querySelectorAll('button,a,h1,.hlas,#karta,#mapa,#slovo,.bedna')].filter(e=>getComputedStyle(e).visibility!=='hidden'&&v(e.getBoundingClientRect())&&!posuvne(e)).map(jm).slice(0,5),
  ploche:[...document.images].filter(i=>{const q=i.getBoundingClientRect();return i.naturalWidth&&q.width>4&&getComputedStyle(i).objectFit==='fill'&&getComputedStyle(i).rotate==='none'&&Math.abs(i.offsetWidth/i.offsetHeight/(i.naturalWidth/i.naturalHeight)-1)>.04}).map(i=>i.src.split('/').slice(-2).join('/')).slice(0,5),
  rozbite:[...document.images].filter(i=>i.complete&&!i.naturalWidth).map(i=>i.src).slice(0,5)}})())`;
 const zkontroluj = async kde => { const r = JSON.parse(await ev(VADY)); if (r.sirka > 0) vada(`${kde}: stránka je o ${r.sirka} px širší než okno`); for (const k of ['ven', 'ploche', 'rozbite']) if (r[k].length) vada(`${kde}: ${{ven: 'mimo obrazovku', ploche: 'zdeformovaný obrázek', rozbite: 'chybí obrázek'}[k]} ${r[k].join(', ')}`); };
@@ -68,6 +76,7 @@ if (CO.includes('hry')) { await okno(1366, 650); for (const [id, [u, kod]] of hr
 const TAH = {
   mandarinky: [0, "$('#kos')", "$('#kapi')", 'pocet===1'], 'plna-koupel': [0, "$('.zv')", "$('#lavka')", "odlozene.l+odlozene.p===1"], koralky: [0, "$('[data-tah='+vzor[dalsi%vzor.length]+']')", "$('.mis.ted')", "dalsi===8"],
   houpacka: [0, "$('.vkosi')", "$('#prava')", 'dano===1'], 'pismenkova-polevka': [0, "$('.pis[data-tah=\"'+dily[0]+'\"]')", "$('.okno')", "!!$('.okno.plne')"],
+  'oblekni-kapi': [0, "$('#skrin [data-tah=\"'+chce[0]+'\"]')", "$('#ja')", "ma(chce[0])"],
   hodiny: [0, "document.querySelectorAll('#hodiny text')[11]", "document.querySelectorAll('#hodiny text')[2]", "cas%60===15"],
   rodinka: [0, "$('.vec')", "$('.misto')", "!!$('.misto .vec')"], 'kde-je-kapi': [0, "$('.tah')", "$('.bod[data-m=\"'+ukol.ja+'\"]')", "!!$('.bod .tah')"], zahony: [0, "$('#zahon span')", "document.querySelectorAll('#zahon span')[max*(a-1)+b-1]", "r===a&&s===b"]
 };

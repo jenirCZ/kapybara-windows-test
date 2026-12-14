@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=15">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=16">
 <style>
 body.hra{background:linear-gradient(#bfe8fb,#d9f3cf 30%,#8fd67a)}
 .hraci{--b:min(calc((100vh - 8rem)/var(--max)),calc(54vw/var(--max)));display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1rem 2rem;padding:1rem 1.5rem;align-items:center;justify-items:center}
@@ -18,9 +18,9 @@ body.hra{background:linear-gradient(#bfe8fb,#d9f3cf 30%,#8fd67a)}
 @media(max-aspect-ratio:1/1){.hraci{--b:min(calc((100vw - 3rem)/var(--max)),calc((100vh - 27rem)/var(--max)));grid-template:auto minmax(0,1fr)/1fr;gap:.6rem;padding:.75rem}#levo{gap:.5rem}#zahon{align-self:center}#priklad{font-size:2.4rem}#klavesy button{min-width:13vw;min-height:3rem}}
 @media(max-height:500px){#levo{gap:.5rem}#klavesy button{min-height:44px}}
 </style></head><body><main class="hraci"><div id="levo"><button id="zadani" type="button"></button><div id="priklad" aria-live="polite"></div><div id="klavesy" hidden></div><button class="velke svetle" id="bMapa" type="button" hidden>Moje mapa</button></div>
-<div id="zahon"><div id="roh"><svg viewBox="0 0 24 24"><path d="M5 19L19 5M19 12v7h-7M5 12V5h7" transform="rotate(90 12 12)"/></svg></div></div>
+<div id="zahon"><div id="roh"><svg viewBox="0 0 24 24"><path d="M6 6L18 18M18 11v7h-7M13 6H6v7"/></svg></div></div>
 <div id="mapa" hidden><div><h2>Co už umím</h2><table></table><button class="velke" id="mZavri" type="button">Zavřít</button></div></div></main>
-<script src="../../js/kapi.js?v=15"></script>
+<script src="../../js/kapi.js?v=16"></script>
 <script>
 const $ = s => document.querySelector(s);
 const CISLA = ['', 'jednu', 'dvě', 'tři', 'čtyři', 'pět', 'šest', 'sedm', 'osm', 'devět', 'deset'];

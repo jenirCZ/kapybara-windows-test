@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=16">
+<style>
+body.hra{background:linear-gradient(#ffe9a8,#ffd166)}
+.hraci{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:.75rem;padding:.75rem 1rem 1rem;justify-items:center}
+#zadani{border:0;background:#fff;border-radius:1.4rem;padding:.5rem 1.25rem;font:800 clamp(1.2rem,2.5vw,2rem)/1.2 var(--nadpis);display:flex;gap:.75rem;align-items:center;justify-content:center;color:var(--ink);text-wrap:balance}#zadani .ik{flex:none}
+#karty{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;align-items:center;width:100%;height:100%;min-height:0}
+.vec{border:0;background:#fff;border-radius:2rem;padding:8%;aspect-ratio:1;width:100%;max-height:100%;box-shadow:0 .45rem 0 #c98f1d80;display:grid;place-items:center;justify-self:center;max-width:min(24rem,62vh);transition:transform .45s,opacity .45s}
+.vec img{width:100%;height:100%;object-fit:contain;display:block;min-height:0}.vec:active{transform:translateY(.25rem)}
+.vec.ven{transform:translateY(-8%) rotate(-5deg);box-shadow:0 0 0 .5rem var(--mandarinka)}.vec.stejne{background:#e2f7d8;box-shadow:0 0 0 .4rem var(--list)}.vec.mimo{opacity:.45}
+#proc{min-height:4rem;display:flex;gap:1rem;align-items:center;justify-content:center;font:700 clamp(1.15rem,2.2vw,1.8rem)/1.25 var(--nadpis);text-align:center}
+@media(max-aspect-ratio:1/1){#karty{grid-template-columns:1fr 1fr;align-content:center;gap:.75rem}.vec{max-width:none}#proc{min-height:5.5rem;flex-wrap:wrap}}
+@media(max-height:500px){#proc{min-height:3.4rem}.hraci{gap:.4rem;padding:.5rem .75rem}}
+</style></head><body><main class="hraci"><button id="zadani" type="button"></button><div id="karty"></div><div id="proc" aria-live="polite"></div></main>
+<script src="../../js/kapi.js?v=16"></script>
+<script>
+const $ = s => document.querySelector(s);
+const V = {
+  ovoce: ['zbozi/jablko', 'zbozi/hruska', 'zbozi/banan', 'zbozi/pomeranc', 'zbozi/jahody', 'zbozi/tresne', 'zbozi/svestka', 'zbozi/hrozny'],
+  zelenina: ['zbozi/mrkev', 'zbozi/brambora', 'zbozi/cibule'],
+  zvirata: ['zvirata/kocka', 'zvirata/pes', 'zvirata/krava', 'zvirata/liska', 'zvirata/zaba', 'zvirata/ovce', 'zvirata/kralik', 'zvirata/medved'],
+  vozidla: ['doprava/auto', 'doprava/autobus', 'doprava/hasici', 'doprava/nakladak', 'doprava/traktor', 'doprava/motorka'],
+  obleceni: ['satnik/svetr', 'satnik/kalhoty', 'satnik/kraticke-tricko', 'satnik/kratasy', 'satnik/zimni-bunda', 'satnik/plastenka'],
+  leti: ['doprava/letadlo', 'doprava/vrtulnik', 'doprava/raketa'],
+  zima: ['satnik/cepice', 'satnik/rukavice', 'satnik/sala', 'satnik/zimni-bunda', 'satnik/snehule'],
+  leto: ['satnik/sandaly', 'satnik/kratasy', 'satnik/bryle'],
+  statek: ['zvirata/krava', 'zvirata/prase', 'zvirata/ovce', 'zvirata/koza', 'zvirata/slepice', 'zvirata/kun'],
+  les: ['zvirata/jezek', 'zvirata/liska', 'zvirata/medved', 'zvirata/sova'],
+  sladke: ['zbozi/lizatko', 'zbozi/cokolada', 'zbozi/zmrzlina'],
+  kridla: ['zvirata/vcela', 'zvirata/motyl', 'zvirata/sova'], bezkridel: ['zvirata/krava', 'zvirata/zaba', 'zvirata/pes', 'zvirata/prase']
+};
+/* [co patří k sobě, z čeho je vetřelec, vysvětlení] */
+const LEHKE = [['ovoce', ['zvirata', 'vozidla', 'obleceni'], 'Ostatní je ovoce.'], ['zvirata', ['ovoce', 'vozidla', 'obleceni'], 'Ostatní jsou zvířata.'], ['vozidla', ['ovoce', 'zvirata', 'obleceni'], 'Ostatní jsou vozidla.'], ['obleceni', ['ovoce', 'zvirata', 'vozidla'], 'Ostatní je oblečení.']];
+const TEZSI = [['ovoce', ['zelenina'], 'Ostatní je ovoce a tohle je zelenina.'], ['zelenina', ['ovoce'], 'Ostatní je zelenina a tohle je ovoce.'], ['vozidla', ['leti'], 'Ostatní jezdí po zemi a tohle létá.'], ['leti', ['vozidla'], 'Ostatní létá a tohle jezdí po zemi.'], ['zima', ['leto'], 'Ostatní nosíme v zimě a tohle v létě.'], ['leto', ['zima'], 'Ostatní nosíme v létě a tohle v zimě.'], ['statek', ['les'], 'Ostatní zvířata žijí na statku a tohle v lese.'], ['les', ['statek'], 'Ostatní zvířata žijí v lese a tohle na statku.'], ['sladke', ['zelenina'], 'Ostatní jsou sladkosti a tohle je zelenina.'], ['kridla', ['bezkridel'], 'Ostatní mají křídla a tohle zvíře je nemá.']];
+/* dvě různá správná řešení, každé má svůj důvod */
+const DVE = [
+  {v: ['zbozi/rajce', 'zbozi/jahody', 'zbozi/citron', 'doprava/hasici'], r: {'zbozi/citron': 'Citron je žlutý a ostatní jsou červené.', 'doprava/hasici': 'Hasičské auto se nedá jíst.'}},
+  {v: ['zbozi/mic', 'zbozi/pomeranc', 'zbozi/meloun', 'zbozi/banan'], r: {'zbozi/mic': 'Míč se nedá jíst.', 'zbozi/banan': 'Banán není kulatý.'}},
+  {v: ['zvirata/krava', 'zvirata/koza', 'zvirata/slepice', 'zvirata/medved'], r: {'zvirata/slepice': 'Slepice má jen dvě nohy.', 'zvirata/medved': 'Medvěd nežije na statku.'}},
+  {v: ['satnik/sandaly', 'satnik/snehule', 'satnik/holinky', 'satnik/cepice'], r: {'satnik/cepice': 'Čepice nepatří na nohy.', 'satnik/sandaly': 'Sandály nosíme v létě, když je teplo.'}},
+  {v: ['zbozi/zmrzlina', 'zbozi/lizatko', 'zbozi/cokolada', 'zbozi/mrkev'], r: {'zbozi/mrkev': 'Mrkev je zelenina a ostatní jsou sladkosti.', 'zbozi/zmrzlina': 'Zmrzlina je studená.'}},
+  {v: ['doprava/auto', 'doprava/autobus', 'doprava/kolo', 'doprava/lod'], r: {'doprava/lod': 'Loď pluje po vodě.', 'doprava/kolo': 'Kolo nemá motor, musíš šlapat.'}},
+  {v: ['doprava/letadlo', 'doprava/vrtulnik', 'zvirata/motyl', 'doprava/auto'], r: {'doprava/auto': 'Auto neumí létat.', 'zvirata/motyl': 'Motýl je živý.'}}
+];
+let G, zasoba = [], duvody, nalezeno, stoji;
+function nove() {
+  const L = G.uroven, Z = [LEHKE, TEZSI, DVE][L]; if (!zasoba.length || zasoba.L !== L) { zasoba = Kapi.zamichej(Z); if (L === 0) zasoba = [...zasoba, ...Kapi.zamichej(Z)]; zasoba.L = L; }
+  const u = zasoba.pop(); let karty; nalezeno = 0; stoji = false;
+  if (L === 2) { karty = u.v; duvody = u.r; } else { const jiny = Kapi.vyber(V[Kapi.vyber(u[1])]); karty = [...Kapi.zamichej(V[u[0]]).slice(0, 3), jiny]; duvody = {[jiny]: u[2]}; }
+  $('#karty').innerHTML = Kapi.zamichej(karty).map((k, i) => `<button type="button" class="vec" data-k="${k}" aria-label="Obrázek ${i + 1}"><img src="../../img/${k}.webp" alt="" draggable="false"></button>`).join('');
+  $('#proc').innerHTML = ''; $('#zadani').innerHTML = `<span>Co sem nepatří?</span>${Kapi.ikona('zvuk')}`; Kapi.rekni('Co sem nepatří?');
+}
+$('#zadani').onclick = () => Kapi.rekni('Co sem nepatří?');
+$('#karty').onclick = e => {
+  const b = e.target.closest('.vec'); if (!b || stoji || b.classList.contains('ven')) return; const k = b.dataset.k;
+  if (!duvody[k]) { Kapi.zvuk('ne'); b.classList.add('zatres'); setTimeout(() => b.classList.remove('zatres'), 400); Kapi.rekni('Podívej se, co mají ostatní stejné.'); return; }
+  b.classList.add('ven'); nalezeno++; Kapi.zvuk('plop');
+  if (G.uroven === 0) return vysvetli(k);
+  /* nejdřív ať důvod řeknou děti, potom teprve Buřtík */
+  stoji = true; Kapi.rekni('Ano! A proč sem nepatří?'); $('#proc').innerHTML = `<span>A proč sem nepatří?</span><button class="velke" type="button" id="bProc">Poslechni si proč</button>`; $('#bProc').onclick = () => vysvetli(k);
+};
+async function vysvetli(k) {
+  stoji = true; const beh = G.beh, dalsi = G.uroven === 2 && nalezeno < 2; $('#proc').innerHTML = `<span>${duvody[k]}</span>`;
+  if (dalsi) { Kapi.rekni(duvody[k] + ' Najdi ještě jiné řešení.'); $('#proc').innerHTML += '<span>Najdi ještě jiné řešení.</span>'; stoji = false; return; }
+  if (G.uroven < 2) document.querySelectorAll('.vec:not(.ven)').forEach(x => x.classList.add('stejne'));
+  Kapi.rekni((G.uroven ? '' : 'Ano! ') + duvody[k]); if (!G.bod()) { await Kapi.pockej(2000); await Kapi.domluv(); if (beh === G.beh) nove(); }
+}
+Kapi.hra({id: 'co-nepatri', nazev: 'Co sem nepatří?', svet: 'skolka', kol: 6, urovne: ['lehké', 'těžší', 'dvě řešení'], start(g) { G = g; nove(); }});
+</script></body></html>

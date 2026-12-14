@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=16">
+<style>
+body.hra{background:radial-gradient(circle at 50% 35%,#7fdccf,#2fb9b0 75%)}
+.hraci{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:.75rem;padding:.75rem 1rem 1rem;justify-items:center}
+#zadani{border:0;background:#fff;border-radius:1.4rem;padding:.5rem 1.25rem;font:800 clamp(1.2rem,2.5vw,2rem)/1.2 var(--nadpis);display:flex;gap:.75rem;align-items:center;justify-content:center;color:var(--ink);text-wrap:balance}#zadani .ik{flex:none}
+#listy{--v:min(calc((100vw - 3rem)/var(--s)),calc((100vh - 15rem)/2));display:grid;grid-template-columns:repeat(var(--s),var(--v));gap:.5rem;align-content:center;justify-content:center}
+.list{border:0;background:none;padding:0;width:var(--v);height:var(--v);max-width:20rem;max-height:20rem;position:relative;display:grid;place-items:center;justify-self:center;align-self:center;transition:transform .2s,opacity .4s}
+.list:before{content:"";position:absolute;inset:4%;border-radius:50%;background:#57ad5e;box-shadow:inset 0 0 0 .4rem #6fc35a,0 .4rem 0 #24803d80}
+.list img,.list svg.o{position:relative;width:64%;height:64%;object-fit:contain;display:block}
+.list.vybrany{transform:scale(1.07)}.list.vybrany:before{box-shadow:inset 0 0 0 .6rem var(--citron),0 .4rem 0 #24803d80}
+.list.ma:before{background:#ffc7dc;box-shadow:inset 0 0 0 .45rem #ff6b9d}.list.ma{pointer-events:none}.list.tichy{opacity:.4}
+#rikanka{min-height:4.4rem;display:grid;align-items:center;text-align:center;font:700 clamp(1.15rem,2.3vw,1.9rem)/1.3 var(--nadpis);color:var(--ink);background:#ffffffd9;border-radius:1.4rem;padding:.5rem 1.4rem}#rikanka:empty{visibility:hidden}
+@media(max-aspect-ratio:1/1){#listy{--v:min(calc((100vw - 2.5rem)/2),calc((100vh - 21rem)/var(--p)));grid-template-columns:repeat(2,var(--v))}}
+@media(max-height:500px){#listy{--v:min(calc((100vw - 3rem)/var(--s)),calc((100vh - 13.5rem)/2))}#rikanka{min-height:2.6rem;padding:.25rem 1rem}.hraci{gap:.35rem;padding:.4rem .75rem}}
+</style></head><body><main class="hraci"><button id="zadani" type="button"></button><div id="listy"></div><div id="rikanka" aria-live="polite"></div></main>
+<script src="../../js/kapi.js?v=16"></script>
+<script>
+const $ = s => document.querySelector(s);
+const KR = {
+  mrak: '<svg class="o" viewBox="0 0 120 80"><path d="M30 70q-24-2-22-24q4-18 24-17q8-24 34-20q24 2 28 22q20 0 20 20q-2 18-22 19z" fill="#8d9db0"/><path d="M30 70q-24-2-22-24q20 14 60 12q30 0 46-8q-2 18-22 20z" fill="#6b7b90"/></svg>',
+  srdicko: '<svg class="o" viewBox="0 0 120 110"><path d="M60 104Q4 64 8 34Q14 6 38 8Q54 10 60 28Q66 10 82 8Q106 6 112 34Q116 64 60 104z" fill="#ff5a6e"/><path d="M26 22q-9 5-8 18" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".7"/></svg>',
+  zvon: '<svg class="o" viewBox="0 0 120 125"><circle cx="60" cy="14" r="9" fill="none" stroke="#b97b00" stroke-width="6"/><circle cx="60" cy="106" r="12" fill="#b97b00"/><path d="M60 20c26 0 32 22 33 44c1 18 8 24 15 32H12c7-8 14-14 15-32c1-22 7-44 33-44z" fill="#ffc91f"/><path d="M60 20c26 0 32 22 33 44c1 18 8 24 15 32H78c4-20 4-60-18-76z" fill="#e6a400"/></svg>'
+};
+/* [skupina, [obrázek, slovo], [obrázek, slovo], říkanka]; ve stejné skupině se rýmuje všechno, proto nejsou spolu */
+const DVOJICE = [
+  ['ice', ['vlacek/opice', 'opice'], ['satnik/cepice', 'čepice'], 'Skáče, skáče opice, padají jí čepice.'],
+  ['ice', ['zvirata/slepice', 'slepice'], ['satnik/rukavice', 'rukavice'], 'Zima je ti, slepice? Tady máš rukavice!'],
+  ['oty', ['satnik/boty', 'boty'], ['satnik/kalhoty', 'kalhoty'], 'Nejdřív vezmu kalhoty, potom obuju si boty.'],
+  ['ocka', ['zvirata/kocka', 'kočka'], ['snowflake', 'vločka'], 'Na zahradě sedí kočka, na nos jí padá vločka.'],
+  ['ajic', ['moon', 'měsíc'], ['zvirata/zajic', 'zajíc'], 'Na nebi svítí měsíc, pod ním tiše spí zajíc.'],
+  ['on', ['#zvon', 'zvon'], ['vlacek/slon', 'slon'], 'Bim bam, zvoní zvon, do skoku se dává slon.'],
+  ['ak', ['doprava/vlak', 'vlak'], ['#mrak', 'mrak'], 'Po kolejích jede vlak, nad ním letí šedý mrak.'],
+  ['atko', ['zbozi/lizatko', 'lízátko'], ['zvirata/kachna', 'káčátko'], 'Kdo mi snědl lízátko? Přece malé káčátko!'],
+  ['icko', ['zbozi/auticko', 'autíčko'], ['zbozi/vejce', 'vajíčko'], 'Jede, jede autíčko, veze velké vajíčko.'],
+  ['icko', ['satnik/slunce', 'sluníčko'], ['#srdicko', 'srdíčko'], 'Hřeje, hřeje sluníčko, hřeje i mé srdíčko.'],
+  ['uska', ['pencil', 'tužka'], ['zbozi/hruska', 'hruška'], 'Na stole leží tužka, vedle ní sladká hruška.'],
+  ['etr', ['satnik/svetr', 'svetr'], ['ruler', 'metr'], 'Babička má dlouhý metr, změří nám a uplete svetr.']
+];
+let G, dvojice, prvni, stoji, minule = [];
+const velke = t => t[0].toLocaleUpperCase('cs') + t.slice(1);
+function nove() {
+  const n = G.uroven + 2; stoji = false; prvni = null; dvojice = [];
+  for (const d of [...Kapi.zamichej(DVOJICE.filter(d => !minule.includes(d))), ...Kapi.zamichej(minule)]) if (dvojice.length < n && !dvojice.some(x => x[0] === d[0])) dvojice.push(d);
+  minule = dvojice; $('.hraci').style.setProperty('--s', n); $('.hraci').style.setProperty('--p', n);
+  const karty = Kapi.zamichej(dvojice.flatMap((d, i) => [[i, ...d[1]], [i, ...d[2]]]));
+  $('#listy').innerHTML = karty.map(([i, o, t]) => `<button type="button" class="list" data-i="${i}" data-t="${t}" aria-label="${t}">${o[0] === '#' ? KR[o.slice(1)] : `<img src="../../img/${o}.webp" alt="" draggable="false">`}</button>`).join('');
+  $('#rikanka').textContent = ''; $('#zadani').innerHTML = `<span>Co se rýmuje?</span>${Kapi.ikona('zvuk')}`; zadej();
+}
+const zadej = () => Kapi.rekni('Ťukni na obrázky a poslouchej. Co se rýmuje?'); $('#zadani').onclick = zadej;
+$('#listy').onclick = async e => {
+  const b = e.target.closest('.list'); if (!b || stoji || b.classList.contains('ma')) return;
+  Kapi.zvuk('klik'); if (!prvni || prvni === b) { prvni?.classList.remove('vybrany'); prvni = b; b.classList.add('vybrany'); Kapi.rekni(velke(b.dataset.t) + '.'); return; }
+  const a = prvni, beh = G.beh; b.classList.add('vybrany'); stoji = true;
+  if (a.dataset.i !== b.dataset.i) {
+    Kapi.rekni(`${velke(a.dataset.t)}. ${velke(b.dataset.t)}. To se nerýmuje.`); await Kapi.pockej(900); await Kapi.domluv(4000); if (beh !== G.beh) return;
+    Kapi.zvuk('ne'); a.classList.remove('vybrany'); b.classList.remove('vybrany'); prvni = null; stoji = false; return;
+  }
+  const d = dvojice[a.dataset.i]; prvni = null; for (const x of [a, b]) { x.classList.remove('vybrany'); x.classList.add('ma'); }
+  Kapi.zvuk('plop'); $('#rikanka').textContent = d[3]; Kapi.rekni(d[3]);
+  if (document.querySelector('.list:not(.ma)')) { stoji = false; return; }
+  if (!G.bod()) { await Kapi.pockej(2200); await Kapi.domluv(); if (beh === G.beh) nove(); }
+};
+Kapi.hra({id: 'rymy', nazev: 'Rýmovačky', svet: 'skolka', kol: 4, urovne: ['2 dvojice', '3 dvojice', '4 dvojice'], start(g) { G = g; nove(); }});
+</script></body></html>

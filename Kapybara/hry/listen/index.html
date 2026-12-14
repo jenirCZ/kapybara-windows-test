@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=16">
+<style>
+body.hra{background:linear-gradient(#bfe3ff,#8fc7f5)}
+.hraci{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:.75rem;padding:.75rem 1rem 1rem;justify-items:center}
+#zadani{border:0;background:#fff;border-radius:1.6rem;padding:.6rem 1.5rem;font:800 clamp(1.2rem,2.6vw,2.1rem)/1.2 var(--nadpis);display:flex;gap:.9rem;align-items:center;color:var(--ink)}#zadani .ik{width:2.4rem;height:2.4rem;color:#1a6fb0;flex:none}
+#karty{display:grid;grid-template-columns:repeat(var(--s),minmax(0,1fr));gap:1rem;width:100%;height:100%;min-height:0;justify-items:center;align-content:center}
+.vec{border:0;background:#fff;border-radius:2rem;padding:5%;aspect-ratio:1;width:min(100%,calc((100vh - 13rem)/var(--r)));display:grid;place-items:center;box-shadow:0 .45rem 0 #3d7fb580}.vec>img,.vec>svg{width:100%;height:100%;object-fit:contain;display:block;min-height:0}.vec.ano{box-shadow:0 0 0 .5rem var(--list)}.vec.mimo{opacity:.4}
+.hejno{display:flex;flex-wrap:wrap;gap:4%;width:100%;height:100%;justify-content:center;align-content:center}.hejno img{width:30%;height:auto}
+#kapi{position:relative;height:100%;aspect-ratio:480/573;max-width:100%;justify-self:center}#kapi>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}#kapi button{position:absolute;transform:translate(-50%,-50%);border:.25rem dashed transparent;background:none;border-radius:50%;padding:0}#kapi button.ano{border:.4rem solid var(--list);background:#57ad5e40}#kapi button.zle{border:.4rem solid #ff5a4f}
+#titul{min-height:3.8rem;display:flex;align-items:center;justify-content:center;gap:1rem;font:800 clamp(1.4rem,3vw,2.4rem)/1.1 var(--nadpis)}#titul .velke[hidden]{display:none}
+.telo #karty{display:block;text-align:center}.telo #kapi{display:inline-block;height:100%}
+@media(max-aspect-ratio:1/1){#karty{grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}.vec{width:min(100%,calc((100vh - 17rem)/3))}.telo #kapi{height:min(94%,105vw);margin-top:2vh}}
+@media(max-height:500px){.hraci{gap:.35rem;padding:.4rem .75rem}#zadani .ik{width:1.6rem;height:1.6rem}#titul{min-height:3rem}.vec{width:min(100%,calc((100vh - 12.5rem)/var(--r)))}}
+</style></head><body><main class="hraci"><button id="zadani" type="button"></button><div id="karty"></div><div id="titul" aria-live="polite"><span></span><button class="velke" type="button" id="nic" hidden>Buřtík to neřekl</button></div></main>
+<script src="../../js/kapi.js?v=16"></script>
+<script>
+const $ = s => document.querySelector(s);
+const SLOVA = [['frog', 'zvirata/zaba'], ['cat', 'zvirata/kocka'], ['dog', 'zvirata/pes'], ['cow', 'zvirata/krava'], ['pig', 'zvirata/prase'], ['horse', 'zvirata/kun'], ['sheep', 'zvirata/ovce'], ['duck', 'zvirata/kachna'], ['fish', 'zvirata/ryba'], ['mouse', 'zvirata/mys'], ['apple', 'zbozi/jablko'], ['banana', 'zbozi/banan'], ['pear', 'zbozi/hruska'], ['orange', 'zbozi/pomeranc'], ['lemon', 'zbozi/citron'], ['carrot', 'zbozi/mrkev'], ['tomato', 'zbozi/rajce'], ['cheese', 'zbozi/syr'], ['egg', 'zbozi/vejce'], ['milk', 'zbozi/mleko']];
+const BARVY = {red: '#f0453a', blue: '#2f7de8', green: '#3fae5a', yellow: '#ffcf2e', black: '#3a3f45'};
+const TVARY = {
+  car: c => `<svg viewBox="0 0 120 120"><path d="M8 76q0-16 16-18l12-22q4-8 14-8h24q8 0 13 7l15 22q12 2 12 16v10q0 6-6 6H14q-6 0-6-6z" fill="${c}"/><path d="M42 38h15v18H32zM63 38h10q4 0 6 3l10 15H63z" fill="#dff4fb"/><circle cx="34" cy="88" r="13" fill="#20262b"/><circle cx="34" cy="88" r="5" fill="#cfd6dc"/><circle cx="88" cy="88" r="13" fill="#20262b"/><circle cx="88" cy="88" r="5" fill="#cfd6dc"/></svg>`,
+  star: c => `<svg viewBox="0 0 120 120"><path d="M60 10l15 33l36 4l-27 24l8 36l-32-18l-32 18l8-36L9 47l36-4z" fill="${c}" stroke="${c}" stroke-width="8" stroke-linejoin="round"/></svg>`,
+  hat: c => `<svg viewBox="0 0 120 120"><path d="M34 82q-4-52 26-54q30 2 26 54z" fill="${c}"/><path d="M33 68h54l1 14H32z" fill="#fff" opacity=".75"/><ellipse cx="60" cy="84" rx="52" ry="13" fill="${c}"/></svg>`,
+  ball: c => `<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="48" fill="${c}"/><path d="M24 36q36 22 72 0M24 84q36-22 72 0" fill="none" stroke="#fff" stroke-width="6" opacity=".8"/><circle cx="44" cy="34" r="8" fill="#fff" opacity=".55"/></svg>`
+};
+const CISLA = ['', 'one', 'two', 'three', 'four', 'five', 'six'], HEJNA = [['duck', 'ducks', 'zvirata/kachna'], ['cat', 'cats', 'zvirata/kocka'], ['apple', 'apples', 'zbozi/jablko']];
+/* části těla na obrázku kapi/klid: [název, [x, y, šířka, výška] v procentech, …] */
+const TELO = [['eyes', [35, 25, 13, 11], [65, 25, 13, 11]], ['nose', [50, 33, 25, 12]], ['ears', [26, 15, 12, 10], [74, 15, 12, 10]], ['tummy', [50, 72, 34, 26]], ['feet', [33, 95, 26, 10], [67, 95, 26, 10]], ['orange', [50, 8, 24, 14]]];
+let G, ukol, stoji, minule, odpocet;
+const cti = () => Kapi.rekni(ukol.t, 'en');
+function nove() {
+  const L = G.uroven; stoji = false; clearTimeout(odpocet); $('#titul span').textContent = ''; $('#nic').hidden = L !== 3; $('.hraci').classList.toggle('telo', L === 3); let K;
+  do {
+    if (L === 0) { K = Kapi.zamichej(SLOVA).slice(0, 4).map(([w, o]) => ({w, h: `<img src="../../img/${o}.webp" alt="" draggable="false">`})); const c = Kapi.vyber(K); ukol = {t: `Touch the ${c.w}.`, c: c.w}; }
+    if (L === 1) { const b = Kapi.zamichej(Object.keys(BARVY)).slice(0, 3), v = Kapi.zamichej(Object.keys(TVARY)).slice(0, 2); K = Kapi.zamichej(v.flatMap(x => b.map(y => ({w: `${y} ${x}`, h: TVARY[x](BARVY[y])})))); const c = Kapi.vyber(K); ukol = {t: `Touch the ${c.w}.`, c: c.w}; }
+    if (L === 2) { const h = Kapi.zamichej(HEJNA).slice(0, 2), p = Kapi.zamichej([1, 2, 3, 4, 5, 6]).slice(0, 3); K = Kapi.zamichej(h.flatMap((x, i) => (i ? p.slice(0, 1) : p).map(k => ({w: `${CISLA[k]} ${x[k > 1 ? 1 : 0]}`, h: `<span class="hejno">${`<img src="../../img/${x[2]}.webp" alt="" draggable="false">`.repeat(k)}</span>`})))); const c = Kapi.vyber(K); ukol = {t: `Touch ${c.w}.`, c: c.w}; }
+    if (L === 3) { const c = Kapi.vyber(TELO)[0], rika = !G.hotovo || Math.random() < .62; ukol = {t: `${rika ? 'Buřtík says, touch' : 'Touch'} my ${c}.`, c: rika ? c : null, co: c}; }
+  } while (ukol.t === minule); minule = ukol.t;
+  if (L < 3) { const s = K.length === 4 ? (innerWidth / innerHeight > 2.2 ? 4 : 4) : 3, sl = K.length === 4 ? 4 : 3; $('.hraci').style.setProperty('--s', sl); $('.hraci').style.setProperty('--r', Math.ceil(K.length / sl)); $('#karty').innerHTML = K.map((k, i) => `<button type="button" class="vec" data-w="${k.w}" aria-label="Picture ${i + 1}">${k.h}</button>`).join(''); }
+  else $('#karty').innerHTML = `<div id="kapi"><img src="../../img/kapi/klid.webp" alt="Buřtík" draggable="false">${TELO.flatMap(([w, ...M]) => M.map(([x, y, a, b]) => `<button type="button" data-w="${w}" aria-label="${w}" style="left:${x}%;top:${y}%;width:${a}%;height:${b}%"></button>`)).join('')}</div>`;
+  $('#zadani').innerHTML = `${Kapi.ikona('zvuk')}<span>${Kapi.ticho ? ukol.t : 'Listen!'}</span>`; cti();
+}
+$('#zadani').onclick = cti;
+/* když se zvuk vypne, hra by bez textu nešla hrát */
+document.addEventListener('click', e => { if (e.target.closest('[data-ovl=zvuk]') && ukol && !stoji) setTimeout(() => { $('#zadani span').textContent = Kapi.ticho ? ukol.t : 'Listen!'; }, 0); });
+async function dobre(t) { stoji = true; const beh = G.beh; $('#titul span').textContent = t; Kapi.rekni('Yes! Well done!', 'en'); if (!G.bod()) { await Kapi.pockej(1900); await Kapi.domluv(); if (beh === G.beh) nove(); } }
+$('#karty').onclick = e => {
+  const b = e.target.closest('[data-w]'); if (!b || stoji) return; const w = b.dataset.w;
+  if (G.uroven === 3) {
+    if (w === ukol.c) { document.querySelectorAll(`#kapi [data-w="${w}"]`).forEach(x => x.classList.add('ano')); return dobre('my ' + w); }
+    Kapi.zvuk('ne'); b.classList.add('zle'); setTimeout(() => b.classList.remove('zle'), 700); Kapi.rekni(ukol.c ? 'Try again!' : 'Oh no! Listen again!', 'en'); return;
+  }
+  if (w === ukol.c) { b.classList.add('ano'); return dobre(w); }
+  Kapi.zvuk('ne'); b.classList.add('mimo'); Kapi.rekni('Try again!', 'en'); clearTimeout(odpocet); odpocet = setTimeout(() => { if (!stoji) cti(); }, 1500);
+};
+$('#nic').onclick = () => { if (stoji) return; if (ukol.c) { Kapi.zvuk('ne'); Kapi.rekni('Listen again!', 'en'); clearTimeout(odpocet); odpocet = setTimeout(() => { if (!stoji) cti(); }, 1500); } else dobre('Very good!'); };
+Kapi.hra({id: 'listen', nazev: 'Buřtík says', svet: 'skola', kol: 8, urovne: ['words', 'colours', 'numbers', 'Buřtík says'], start(g) { G = g; nove(); }});
+</script></body></html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=16">
+<style>
+body.hra{background:#8fd67a}
+.hraci{overflow:hidden;background:linear-gradient(#a9e3f5 0 26%,#9bdc86 26% 100%)}
+#zadani{position:absolute;z-index:9;top:.75rem;left:50%;transform:translateX(-50%);max-width:94%;width:max-content}#zadani{border:0;background:#fff;border-radius:1.4rem;padding:.5rem 1.25rem;font:800 clamp(1.2rem,2.5vw,2rem)/1.2 var(--nadpis);display:flex;gap:.75rem;align-items:center;justify-content:center;color:var(--ink);text-wrap:balance}#zadani .ik{flex:none}
+.hraci{--sy:42%;--sh:30%}
+#domy{position:absolute;left:0;right:0;bottom:74%;height:15%;width:100%}
+#silnice{position:absolute;left:0;right:0;top:var(--sy);height:var(--sh);background:#59636e;border-block:.6rem solid #cfd6dc;overflow:hidden}
+#silnice:after{content:"";position:absolute;left:0;right:0;top:50%;height:.4rem;translate:0 -50%;background:repeating-linear-gradient(90deg,#fff 0 3rem,transparent 3rem 6rem)}
+#zebra{position:absolute;z-index:1;top:var(--sy);height:var(--sh);left:50%;width:min(20vw,17rem);min-width:7rem;translate:-50% 0;border-block:.6rem solid transparent;background:repeating-linear-gradient(90deg,#fff 0 1.6rem,#59636e 1.6rem 3.2rem) padding-box}
+.auto{position:absolute;z-index:2;width:min(21vw,34vh);aspect-ratio:1;display:block;transition:left 0s}.auto.l{top:calc(var(--sy) + var(--sh)*.98);translate:0 -84%}.auto.p{top:calc(var(--sy) + var(--sh)*.45);translate:0 -84%}.auto.obrat{transform:scaleX(-1)}
+.auto.jede{transition:left 2.2s linear}
+#jdou{position:absolute;z-index:3;left:50%;bottom:2%;translate:-50% 0;display:flex;align-items:end;transition:bottom 2.6s linear,scale 2.6s linear;transform-origin:50% 100%}#jdou img{display:block;flex:none;width:auto}#jdou .k{height:min(26vh,15rem)}#jdou .m{height:min(12vh,6rem);margin-left:-.3rem}#jdou.pres{bottom:calc(100% - var(--sy) + 1%);scale:.62}#jdou.pres img{animation:krok .4s ease-in-out infinite alternate}@keyframes krok{to{transform:translateY(-5%) rotate(2deg)}}
+#sv{position:absolute;z-index:2;right:calc(50% + min(11vw,9.5rem));bottom:calc(100% - var(--sy) - 1%);height:min(24vh,12rem)}
+.clona{position:absolute;z-index:4;top:26%;height:52%;width:34%;border:0;padding:0;display:grid;place-items:center;background:#2c8a4c;transition:translate .5s,visibility 0s .5s}.clona.pryc{visibility:hidden}.clona.l{left:0;border-radius:0 45% 45% 0}.clona.p{right:0;border-radius:45% 0 0 45%}.clona.l.pryc{translate:-100% 0}.clona.p.pryc{translate:100% 0}.clona:before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(circle at 30% 25%,#57ad5e 0 16%,transparent 17%),radial-gradient(circle at 70% 60%,#57ad5e 0 20%,transparent 21%),radial-gradient(circle at 25% 80%,#3fae5a 0 15%,transparent 16%)}
+.clona span{position:relative;width:min(8rem,24vw);aspect-ratio:1;border-radius:50%;background:var(--citron);display:grid;place-items:center;box-shadow:0 .4rem 0 #0004}.clona svg{width:78%;height:78%}
+#volba{position:absolute;z-index:6;bottom:3%;left:3%;right:3%;display:flex;justify-content:space-between;pointer-events:none}#volba button{pointer-events:auto;min-width:min(30vw,13rem);min-height:min(13vh,5.5rem);font-size:clamp(1.2rem,2.4vw,2rem)}#volba .stuj{background:#ff5a4f;color:#fff;box-shadow:0 .375rem 0 #b3271d}#volba .jdi{background:#3fae5a;color:#fff;box-shadow:0 .375rem 0 #24803d}
+@media(max-aspect-ratio:1/1){.hraci{--sy:36%;--sh:26%}.clona{top:24%;height:42%}.auto{width:36vw}#jdou{bottom:calc(9% + 4rem)}#jdou .k{height:18vh}#jdou .m{height:8vh}#volba button{min-width:44vw}#sv{height:14vh}}
+</style></head><body><main class="hraci"><button id="zadani" type="button"></button>
+<svg id="domy" viewBox="0 0 3200 200" preserveAspectRatio="xMidYMax slice"><g id="mesto"></g></svg>
+<div id="silnice"></div><div id="zebra"></div><img id="sv" alt="" hidden>
+<div id="auta"></div><div id="jdou"><img class="k" src="../../img/kapi/chodec.webp" alt="Buřtík" draggable="false"><img class="m" src="../../img/zvirata/kachna.webp" alt="" draggable="false"><img class="m" src="../../img/zvirata/kachna.webp" alt="" draggable="false"></div>
+<button type="button" class="clona l" aria-label="Rozhlédni se vlevo"><span><svg viewBox="0 0 24 24" fill="none" stroke="#12343a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></span></button>
+<button type="button" class="clona p" aria-label="Rozhlédni se vpravo"><span><svg viewBox="0 0 24 24" fill="none" stroke="#12343a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 5l7 7-7 7"/></svg></span></button>
+<div id="volba"><button class="velke stuj" type="button" id="stuj">Počkáme</button><button class="velke jdi" type="button" id="jdi">Jdeme</button></div></main>
+<script src="../../js/kapi.js?v=16"></script>
+<script>
+const $ = s => document.querySelector(s);
+/* kterým směrem auta na obrázcích koukají */
+const AUTA = {auto: 1, autobus: 1, motorka: 1, nakladak: -1, traktor: -1, policie: -1};
+$('#mesto').innerHTML = [[40, 150, '#ffb74a', '#c94f3d'], [250, 110, '#8fd3f5', '#4a6fa5'], [430, 165, '#ffc7dc', '#a2506e'], [1010, 120, '#ffe08a', '#c98f1d'], [1200, 160, '#b8e6c1', '#2c8a4c'], [1410, 130, '#ffd1b0', '#b3563a']].flatMap(([x, ...d]) => [[x, ...d], [x + 1600, ...d]]).map(([x, h, a, b]) => `<path d="M${x} ${200 - h}h150v${h}H${x}z" fill="${a}"/><path d="M${x - 12} ${200 - h}l87-38l87 38z" fill="${b}"/>` + [0, 1].map(i => `<rect x="${x + 22 + i * 64}" y="${222 - h}" width="40" height="36" rx="5" fill="#fff"/>`).join('')).join('');
+let G, s, videl, stoji, minule;
+/* s = {sv: 'cerveny'|'zeleny'|null, l, p: auto nebo '' , sanitka} */
+const ZADANI = 'Pomoz nám přes cestu. Nejdřív se rozhlédni.';
+function nove() {
+  const L = G.uroven; let typ; do typ = Kapi.vyber([['cervena', 'zelena', 'cervena'], ['auto', 'auto', 'volno'], ['sanitka', 'cervena', 'auto', 'zelena']][L]); while (typ === minule && Math.random() < .8 || G.hotovo === 0 && (typ === 'volno' || typ === 'zelena')); minule = typ;
+  const a = () => Kapi.vyber(Object.keys(AUTA)), strana = Kapi.vyber(['l', 'p', 'lp']);
+  s = {sv: typ === 'cervena' ? 'cerveny' : typ === 'zelena' || typ === 'sanitka' ? 'zeleny' : null, l: '', p: '', sanitka: typ === 'sanitka'};
+  if (typ === 'cervena' || typ === 'auto') { if (strana.includes('l')) s.l = a(); if (strana.includes('p')) s.p = a(); }
+  if (typ === 'sanitka') s[strana[0]] = 'sanitka';
+  $('#jdou').style.transition = 'none'; $('#jdou').className = ''; $('#jdou').offsetWidth; $('#jdou').style.transition = ''; kresli(); napis(ZADANI);
+}
+function napis(t, nahlas = true) { $('#zadani').innerHTML = `<span>${t}</span>${Kapi.ikona('zvuk')}`; $('#zadani').onclick = () => Kapi.rekni(t); if (nahlas) Kapi.rekni(t); }
+function kresli() {
+  videl = {}; stoji = false; $('#sv').hidden = !s.sv; if (s.sv) $('#sv').src = `../../img/silnice/semafor-${s.sv}.webp`;
+  document.querySelectorAll('.clona').forEach(c => c.classList.remove('pryc'));
+  $('#auta').innerHTML = ['l', 'p'].filter(k => s[k]).map(k => { const smer = s[k] === 'sanitka' ? -1 : AUTA[s[k]]; return `<img class="auto ${k} ${smer === (k === 'l' ? 1 : -1) ? '' : 'obrat'}" src="../../img/doprava/${s[k]}.webp" alt="" draggable="false" style="left:${k === 'l' ? 3 : 76}%">`; }).join('');
+}
+document.querySelectorAll('.clona').forEach(c => c.onclick = () => {
+  const k = c.classList.contains('l') ? 'l' : 'p'; if (stoji || videl[k]) return;
+  if (k === 'p' && !videl.l) { Kapi.zvuk('ne'); napis('Nejdřív se podívej vlevo.'); $('.clona.l').classList.add('zatres'); setTimeout(() => $('.clona.l').classList.remove('zatres'), 400); return; }
+  videl[k] = true; c.classList.add('pryc'); Kapi.zvuk('klik');
+  napis((k === 'l' ? 'Vlevo ' : 'Vpravo ') + (!s[k] ? 'nic nejede.' : s[k] === 'sanitka' ? 'jede sanitka!' : 'něco jede.') + (k === 'l' ? ' A teď vpravo.' : ' Půjdeme, nebo počkáme?'));
+});
+const volno = () => s.sv !== 'cerveny' && !s.l && !s.p;
+function obe() { if (videl.l && videl.p) return true; Kapi.zvuk('ne'); napis(videl.l ? 'Podívej se ještě vpravo.' : 'Nejdřív se podívej vlevo.'); return false; }
+$('#stuj').onclick = async () => {
+  if (stoji || !obe()) return; if (volno()) { napis('Nic nejede. Můžeme jít.'); return; }
+  stoji = true; const beh = G.beh; Kapi.zvuk('plop'); napis(s.sanitka ? 'Správně, sanitka má přednost.' : s.sv === 'cerveny' ? 'Správně, na červenou stojíme.' : 'Správně, počkáme, až auta přejedou.');
+  document.querySelectorAll('.auto').forEach(a => { a.offsetWidth; a.classList.add('jede'); a.style.left = a.classList.contains('l') ? '115%' : '-40%'; });
+  await Kapi.pockej(2500); await Kapi.domluv(); if (beh !== G.beh) return;
+  s = {sv: s.sv && 'zeleny', l: '', p: '', sanitka: false}; kresli(); napis('A teď se rozhlédni znovu.');
+};
+$('#jdi').onclick = async () => {
+  if (stoji || !obe()) return;
+  if (!volno()) { Kapi.zvuk('ne'); $('#jdou').classList.add('zatres'); setTimeout(() => $('#jdou').classList.remove('zatres'), 400); napis(s.sanitka ? 'Pozor, jede sanitka! Musíme počkat.' : s.sv === 'cerveny' ? 'Pozor, svítí červená! Musíme počkat.' : 'Pozor, jede auto! Musíme počkat.'); return; }
+  stoji = true; const beh = G.beh; $('#jdou').classList.add('pres'); napis('Jdeme rovně a neběháme.'); const konec = G.bod();
+  await Kapi.pockej(3000); await Kapi.domluv(); if (!konec && beh === G.beh) nove();
+};
+Kapi.hra({id: 'semafor', nazev: 'Přes cestu', svet: 'skolka', kol: 5, urovne: ['se semaforem', 'bez semaforu', 'pozor, sanitka'], start(g) { G = g; nove(); }});
+</script></body></html>
