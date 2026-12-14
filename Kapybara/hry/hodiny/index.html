@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=15">
+<style>
+body.hra{background:linear-gradient(#ffe6b8,#ffcf8a)}
+.hraci{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1rem 2rem;padding:1rem 1.5rem;align-items:center}
+#ukol{display:grid;justify-items:center;gap:1rem;text-align:center;min-height:0}
+#obraz{width:min(19rem,38vh,100%);aspect-ratio:1;object-fit:contain}#obraz.jede{animation:jede 1.6s ease-in forwards}@keyframes jede{15%{transform:translateX(-4%)}100%{transform:translateX(-130%);opacity:0}}
+#veta{border:0;background:#fff;border-radius:1.6rem;padding:.75rem 1.4rem;font:800 clamp(1.25rem,2.6vw,2.3rem)/1.22 var(--nadpis);color:var(--ink);display:flex;gap:.75rem;align-items:center;text-wrap:balance}#veta .ik{flex:none}
+#hodiny{height:min(100%,calc(100vh - 6.5rem));width:calc(min(100vh - 6.5rem,52vw));max-height:52vw;touch-action:none;cursor:grab;overflow:visible;display:block}#hodiny.tahne{cursor:grabbing}
+#hodiny text{font-family:var(--nadpis);font-weight:800;text-anchor:middle;dominant-baseline:central;fill:var(--ink);word-spacing:0}
+.dobre #hodiny circle.okraj{stroke:var(--list)}
+@media(max-aspect-ratio:1/1){.hraci{grid-template:auto minmax(0,1fr)/1fr;justify-items:center;gap:.75rem;padding:.75rem}#ukol{grid-template-columns:auto minmax(0,1fr);gap:.5rem .75rem}#obraz{width:min(24vw,14vh)}#ukol .velke{grid-column:1/-1}#hodiny{width:min(94vw,calc(100vh - 25rem));height:auto;max-height:none;aspect-ratio:1}}
+@media(max-height:500px){#obraz{width:32vh}#ukol{gap:.6rem}}
+</style></head><body><main class="hraci"><div id="ukol"><img id="obraz" alt=""><button id="veta" type="button"></button><button class="velke" id="ok" type="button">Hotovo</button></div>
+<svg id="hodiny" viewBox="-110 -110 220 220" role="img" aria-label="Hodiny"></svg></main>
+<script src="../../js/kapi.js?v=15"></script>
+<script>
+const $ = s => document.querySelector(s);
+/* [obrázek, text, cílový čas v minutách, jak se text řekne, čas na začátku] */
+const t = (h, m = 0) => h % 12 * 60 + m;
+const UKOLY = [[
+  ['den/vstavani', 'Vstáváme v sedm hodin.', t(7)], ['den/snidane', 'Snídáme v půl osmé.', t(7, 30)], ['den/skola', 'Škola začíná v osm hodin.', t(8)], ['den/obed', 'Obědváme ve dvanáct hodin.', t(12)], ['den/venku', 'Ven jdeme ve tři hodiny.', t(3)], ['den/uceni', 'Učíme se v půl páté.', t(4, 30)], ['den/vecere', 'Večeříme v šest hodin.', t(6)], ['den/spani', 'Spát jdeme v půl deváté.', t(8, 30)], ['doprava/vlak', 'Vlak odjíždí v deset hodin.', t(10)], ['doprava/lod', 'Loď odplouvá v půl druhé.', t(1, 30)]
+], [
+  ['doprava/vlak', 'Vlak jede ve čtvrt na devět.', t(8, 15)], ['doprava/autobus', 'Autobus přijede ve tři čtvrtě na osm.', t(7, 45)], ['den/zuby', 'Zuby si čistíme ve čtvrt na osm.', t(7, 15)], ['den/obed', 'Obědváme ve tři čtvrtě na dvanáct.', t(11, 45)], ['doprava/letadlo', 'Letadlo odlétá ve čtvrt na tři.', t(2, 15)], ['doprava/lod', 'Loď odplouvá ve tři čtvrtě na čtyři.', t(3, 45)], ['den/hrani', 'Kamarád přijde ve čtvrt na pět.', t(4, 15)], ['doprava/tramvaj', 'Tramvaj jede ve tři čtvrtě na šest.', t(5, 45)], ['den/spani', 'Spát jdeme ve tři čtvrtě na devět.', t(8, 45)]
+], [
+  ['doprava/vlak', 'Vlak jede v 8:20.', t(8, 20), 'Vlak jede v osm hodin dvacet minut.'], ['doprava/autobus', 'Autobus přijede v 7:05.', t(7, 5), 'Autobus přijede v sedm hodin pět minut.'], ['doprava/letadlo', 'Letadlo odlétá v 10:40.', t(10, 40), 'Letadlo odlétá v deset hodin čtyřicet minut.'], ['doprava/tramvaj', 'Tramvaj jede v 9:10.', t(9, 10), 'Tramvaj jede v devět hodin deset minut.'], ['doprava/lod', 'Loď odplouvá v 11:50.', t(11, 50), 'Loď odplouvá v jedenáct hodin padesát minut.'], ['den/venku', 'Přestávka začíná v 9:40.', t(9, 40), 'Přestávka začíná v devět hodin čtyřicet minut.'], ['doprava/raketa', 'Raketa startuje ve 12:25.', t(12, 25), 'Raketa startuje ve dvanáct hodin dvacet pět minut.'], ['doprava/vrtulnik', 'Vrtulník přistane ve 2:35.', t(2, 35), 'Vrtulník přistane ve dvě hodiny třicet pět minut.']
+], [
+  ['doprava/vlak', 'Je osm hodin. Vlak jede za dvacet minut.', t(8, 20), 0, t(8)], ['doprava/autobus', 'Je půl deváté. Autobus přijede za deset minut.', t(8, 40), 0, t(8, 30)], ['den/obed', 'Je deset hodin. Oběd bude za dvě hodiny.', t(12), 0, t(10)], ['den/hrani', 'Je čtvrt na čtyři. Kamarád přijde za půl hodiny.', t(3, 45), 0, t(3, 15)], ['den/vecere', 'Je tři čtvrtě na šest. Večeře bude za čtvrt hodiny.', t(6), 0, t(5, 45)], ['doprava/lod', 'Je devět hodin. Loď odplouvá za čtyřicet minut.', t(9, 40), 0, t(9)], ['doprava/letadlo', 'Je půl druhé. Letadlo odlétá za hodinu.', t(2, 30), 0, t(1, 30)], ['den/spani', 'Je sedm hodin. Spát půjdeme za hodinu a půl.', t(8, 30), 0, t(7)]
+]];
+let G, zasoba = [], ukol, cas = 0, stoji, tah;
+const bod = (u, r) => [Math.sin(u * Math.PI / 180) * r, -Math.cos(u * Math.PI / 180) * r].map(x => x.toFixed(1));
+function kresli() {
+  const minuty = G.uroven > 1, m = cas % 60, hu = cas / 2, mu = m * 6;
+  $('#hodiny').innerHTML = `<circle class="okraj" r="102" fill="#fff" stroke="#ff8a1f" stroke-width="9"/>` + Array.from({length: 60}, (_, i) => { const [a, b] = bod(i * 6, i % 5 ? 92 : 88), [c, d] = bod(i * 6, 95); return `<path d="M${a} ${b}L${c} ${d}" stroke="#12343a" stroke-width="${i % 5 ? 1 : 2.6}" stroke-linecap="round"/>`; }).join('')
+    + Array.from({length: 12}, (_, i) => { const [x, y] = bod((i + 1) * 30, minuty ? 66 : 74); let r = `<text x="${x}" y="${y}" font-size="${minuty ? 16 : 20}">${i + 1}</text>`; if (minuty) { const [a, b] = bod((i + 1) * 30, 81.5); r += `<text x="${a}" y="${b}" font-size="7.5" style="fill:#1a6fb0">${(i + 1) * 5 % 60}</text>`; } return r; }).join('')
+    + `<g transform="rotate(${hu})"><path d="M-6 12L-5-44L0-52L5-44L6 12z" fill="#ff5a4f" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></g><g transform="rotate(${mu})"><path d="M-3.6 16L-3-74L0-83L3-74L3.6 16z" fill="#1a6fb0" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></g><circle r="7" fill="#12343a"/><circle r="2.5" fill="#fff"/>`;
+}
+function nove() {
+  const L = G.uroven; if (!zasoba.length || zasoba.L !== L) { zasoba = Kapi.zamichej(UKOLY[L]); zasoba.L = L; } ukol = zasoba.pop(); stoji = false; tah = null; $('.hraci').classList.remove('dobre');
+  cas = ukol[4] ?? Kapi.nahodne(0, 11) * 60; if (cas === ukol[2]) cas = (cas + 180) % 720;
+  $('#obraz').className = ''; $('#obraz').src = `../../img/${ukol[0]}.webp`; $('#veta').innerHTML = `<span>${ukol[1]}</span>${Kapi.ikona('zvuk')}`; kresli(); Kapi.rekni(cti());
+}
+const cti = () => (ukol[3] || ukol[1]) + (G.uroven === 3 ? ' Nastav, kolik bude hodin.' : ' Nastav hodiny.');
+$('#veta').onclick = () => Kapi.rekni(cti());
+/* velká ručička táhne malou s sebou jako na opravdových hodinách; malá přeskakuje po hodinách */
+const uhel = e => { const q = $('#hodiny').getBoundingClientRect(), x = e.clientX - q.left - q.width / 2, y = e.clientY - q.top - q.height / 2; return {u: (Math.atan2(x, -y) * 180 / Math.PI + 360) % 360, r: Math.hypot(x, y) / q.width * 220}; };
+const rozdil = (a, b) => ((a - b) % 360 + 540) % 360 - 180;
+$('#hodiny').onpointerdown = e => {
+  if (stoji || tah || e.button > 0) return; e.preventDefault(); const {u, r} = uhel(e), kHod = Math.abs(rozdil(u, cas / 2)), kMin = Math.abs(rozdil(u, cas % 60 * 6));
+  tah = {id: e.pointerId, co: r < 62 && kHod < kMin ? 'h' : 'm', u, presne: cas}; $('#hodiny').classList.add('tahne'); Kapi.zvuk('klik'); if (tah.co === 'm' && r > 30) { posun(u); }
+};
+function posun(u) {
+  if (tah.co === 'm') { tah.presne = (tah.presne + rozdil(u, tah.presne % 60 * 6) / 6 + 720) % 720; cas = Math.round(tah.presne / 5) * 5 % 720; }
+  else { const m = cas % 60; cas = ((Math.round((u - m / 2) / 30) + 12) % 12) * 60 + m; } kresli();
+}
+addEventListener('pointermove', e => { if (tah?.id === e.pointerId) posun(uhel(e).u); });
+for (const u of ['pointerup', 'pointercancel']) addEventListener(u, e => { if (tah?.id === e.pointerId) { tah = null; $('#hodiny').classList.remove('tahne'); } });
+$('#ok').onclick = async () => {
+  if (stoji) return; const cil = ukol[2];
+  if (cas !== cil) { Kapi.zvuk('ne'); $('#hodiny').classList.add('zatres'); setTimeout(() => $('#hodiny').classList.remove('zatres'), 400); Kapi.rekni(cas % 60 !== cil % 60 ? 'Ještě to nesedí. Podívej se na velkou ručičku.' : 'Ještě to nesedí. Podívej se na malou ručičku.'); return; }
+  stoji = true; const beh = G.beh; $('.hraci').classList.add('dobre'); if (ukol[0].startsWith('doprava')) $('#obraz').className = 'jede'; Kapi.rekni('Výborně, Buřtík to stihne!');
+  if (!G.bod()) { await Kapi.pockej(1800); await Kapi.domluv(); if (beh === G.beh) nove(); }
+};
+Kapi.hra({id: 'hodiny', nazev: 'Stihne to Buřtík?', svet: 'skola', kol: 6, urovne: ['celá a půl', 'čtvrt', 'minuty', 'za jak dlouho'], start(g) { G = g; nove(); }});
+</script></body></html>

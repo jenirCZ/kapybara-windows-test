@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=15">
+<style>
+body.hra{background:linear-gradient(#bfe8fb,#e9f8e0 48%,#9bdc86 48.1%,#6cbf6a)}
+.hraci{--s:min(15rem,32vh,calc((100vw - 3rem)/var(--n)*.94));--h:var(--s);display:grid;grid-template-rows:auto minmax(0,1.15fr) minmax(0,1fr);gap:.5rem;padding:.75rem 1rem 1rem;justify-items:center}
+#zadani{border:0;background:#fff;border-radius:1.4rem;padding:.5rem 1.25rem;font:800 clamp(1.15rem,2.4vw,1.9rem)/1.15 var(--nadpis);display:flex;gap:.75rem;align-items:center;color:var(--ink)}#zadani .ik{flex:none}
+#podium{align-self:end;display:flex;gap:.5rem;align-items:end;justify-content:center}
+.misto{width:var(--s);display:grid;justify-items:center;align-items:end;grid-template-rows:var(--h) auto;position:relative}
+.misto:after{content:"";width:100%;height:min(3.4rem,8vh);border-radius:.8rem .8rem 0 0;background:linear-gradient(#e0ab70,#b9773f);box-shadow:inset 0 .35rem 0 #f2cf9d;grid-row:2}
+.misto i{position:absolute;bottom:min(1.1rem,2.6vh);left:50%;translate:-50% 0;border-radius:50%;background:#fff;width:var(--d);height:var(--d)}
+.misto:before{content:"";position:absolute;inset:8% 8% auto;height:calc(var(--h)*.84);border:.2rem dashed #12343a40;border-radius:1.2rem}.misto.ma:before{display:none}
+#louka{align-self:stretch;display:flex;flex-wrap:nowrap;gap:.5rem;justify-content:center;align-items:center}
+.hraci.tuzky{--h:min(17rem,32vh)}.vec{width:var(--s);height:var(--h);border:0;background:none;padding:0;display:flex;align-items:end;justify-content:center}.vec img,.vec svg{pointer-events:none;display:block;height:calc(100%*var(--v));width:auto;max-width:none;object-fit:contain}
+.misto .vec{grid-row:1}.vec.spatne{animation:zatres .35s}
+#blesk{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:9}#blesk.ted{animation:blesk .6s ease-out}@keyframes blesk{10%{opacity:.95}}
+.foceno .vec{animation:skok .5s ease-in-out 2 alternate}@keyframes skok{50%{transform:translateY(-12%)}}
+</style></head><body><main class="hraci"><button id="zadani" type="button"></button><div id="podium"></div><div id="louka"></div><div id="blesk"></div></main>
+<script src="../../js/kapi.js?v=15"></script>
+<script>
+const $ = s => document.querySelector(s);
+const ZVIRATA = ['medved', 'kachna', 'kralik', 'prase', 'slepice', 'kocka', 'pes', 'ovce', 'sova', 'liska', 'mys', 'zaba'];
+const ZADANI = {nahoru: 'Seřaď zvířátka od nejmenšího po největší.', dolu: 'Seřaď zvířátka od největšího po nejmenší.', tuzky: 'Seřaď pastelky od nejkratší po nejdelší.'};
+const BARVY = [['#ff5a4f', '#c93228'], ['#2f9be8', '#1a6fb0'], ['#ffc91f', '#d18f00'], ['#3fae5a', '#24803d'], ['#a468f0', '#6f35b8'], ['#ff8a1f', '#c96308']];
+/* pastelka stojí, její délka je výška obrázku */
+const tuzka = ([a, b], v) => { const H = 300 * v; return `<svg viewBox="0 0 60 ${H}"><path d="M30 0L50 46H10z" fill="#f4d3a1"/><path d="M30 0l8 19H22z" fill="${a}"/><path d="M10 46h40v${H - 60}q0 12-12 12H22q-12 0-12-12z" fill="${a}"/><path d="M37 46h13v${H - 60}q0 12-12 12h-1z" fill="${b}"/></svg>`; };
+let G, n, druh, poradi, stoji, minule, napoveda;
+function nove() {
+  const L = G.uroven; stoji = false; n = [3, 5, 5][L]; druh = L === 2 ? 'tuzky' : L === 1 && Math.random() < .4 ? 'dolu' : 'nahoru'; $('.hraci').classList.remove('foceno'); $('.hraci').classList.toggle('tuzky', L === 2); $('.hraci').style.setProperty('--n', n);
+  let zv; do zv = Kapi.vyber(ZVIRATA); while (zv === minule); minule = zv; const barvy = Kapi.zamichej(BARVY);
+  const velikosti = n === 3 ? [.42, .7, 1] : [.36, .52, .68, .84, 1];
+  poradi = [...velikosti.keys()]; if (druh === 'dolu') poradi.reverse();
+  $('#podium').innerHTML = poradi.map((v, i) => `<div class="misto" data-i="${i}"><i style="--d:${(.5 + v * 1.3 / (n - 1)).toFixed(2)}rem"></i></div>`).join('');
+  let m; do m = Kapi.zamichej([...velikosti.keys()]); while (m.every((x, i) => x === poradi[i]));
+  $('#louka').innerHTML = m.map(i => `<button class="vec" type="button" data-tah="${i}" style="--v:${velikosti[i]};${L === 2 ? `align-items:${Kapi.vyber(['start', 'center', 'end'])}` : ''}" aria-label="Velikost ${i + 1}">${L === 2 ? tuzka(barvy[i], velikosti[i]) : `<img src="../../img/zvirata/${zv}.webp" alt="" draggable="false">`}</button>`).join('');
+  $('#zadani').innerHTML = `<span>${ZADANI[druh]}</span>${Kapi.ikona('zvuk')}`; Kapi.rekni(ZADANI[druh]); ukaz();
+}
+$('#zadani').onclick = () => Kapi.rekni(ZADANI[druh]);
+function pust(el, kam) {
+  if (stoji) return false; clearTimeout(napoveda); const odkud = el.parentElement, tam = kam.querySelector?.('.vec');
+  if (kam.id === 'louka') { if (odkud === kam) return false; kam.append(el); }
+  else { if (odkud === kam) return false; if (tam) (odkud.classList.contains('misto') ? odkud : $('#louka')).append(tam); kam.append(el); el.style.alignItems = ''; }
+  Kapi.zvuk('plop'); document.querySelectorAll('.misto').forEach(m => m.classList.toggle('ma', !!m.querySelector('.vec')));
+  if (!$('#louka .vec')) kontrola(); return true;
+}
+async function kontrola() {
+  const M = [...document.querySelectorAll('.misto')], zle = M.filter((m, i) => +m.querySelector('.vec').dataset.tah !== poradi[i]), beh = G.beh; stoji = true; await Kapi.pockej(350); if (beh !== G.beh) return;
+  if (zle.length) { Kapi.zvuk('ne'); zle.forEach(m => m.querySelector('.vec').classList.add('spatne')); Kapi.rekni('Něco stojí na špatném místě. Prohoď to.'); await Kapi.pockej(450); document.querySelectorAll('.spatne').forEach(x => x.classList.remove('spatne')); if (beh === G.beh) stoji = false; return; }
+  $('#blesk').classList.remove('ted'); $('#blesk').offsetWidth; $('#blesk').classList.add('ted'); $('.hraci').classList.add('foceno'); Kapi.rekni(druh === 'tuzky' ? 'Krásně!' : 'Úsměv! To bude krásná fotka.');
+  if (!G.bod()) { await Kapi.pockej(1900); await Kapi.domluv(); if (beh === G.beh) nove(); }
+}
+const T = Kapi.tazeni({cil: '.misto,#louka', smi: () => !stoji, pust, tuk: el => { const v = [...document.querySelectorAll('.misto')].find(m => !m.querySelector('.vec')); if (v) pust(el, v); }});
+function ukaz() { clearTimeout(napoveda); napoveda = setTimeout(() => { if (!stoji && !$('.misto .vec') && !document.querySelector('.vyhra')) { T.ukaz($(`#louka [data-tah="${poradi[0]}"]`), $('.misto')); ukaz(); } }, 7000); }
+Kapi.hra({id: 'rodinka', nazev: 'Od malého k velkému', svet: 'skolka', kol: 5, urovne: ['3 zvířátka', '5 zvířátek', 'pastelky'], start(g) { G = g; nove(); }});
+</script></body></html>

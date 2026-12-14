@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=15">
+<style>
+body.hra{background:linear-gradient(#bfe8fb,#d9f3cf 30%,#8fd67a)}
+.hraci{--b:min(calc((100vh - 8rem)/var(--max)),calc(54vw/var(--max)));display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1rem 2rem;padding:1rem 1.5rem;align-items:center;justify-items:center}
+#levo{display:grid;gap:1rem;justify-items:center;text-align:center;width:100%}
+#zadani{border:0;background:#fff;border-radius:1.6rem;padding:.75rem 1.4rem;font:800 clamp(1.2rem,2.5vw,2.1rem)/1.25 var(--nadpis);color:var(--ink);display:flex;gap:.75rem;align-items:center;text-wrap:balance}#zadani .ik{flex:none}
+#priklad{font:800 clamp(2.4rem,5.6vw,4.6rem)/1.1 var(--nadpis);white-space:nowrap}#priklad i{font-style:normal;display:inline-block;min-width:1.5em;background:#fff;border-radius:.25em;color:#c24d00;padding:.08em .15em 0}
+#zahon{position:relative;background:#8a5a30;border-radius:1.2rem;padding:.6rem;box-shadow:0 .5rem 0 #6b4323;touch-action:none;cursor:crosshair;display:grid;grid-template-columns:repeat(var(--max),var(--b));grid-auto-rows:var(--b)}
+#zahon span{border:.1rem solid #a9713c;border-radius:.4rem;background:#9b6738;display:grid;place-items:center;pointer-events:none}#zahon span.v{background:#6fc35a;border-color:#57ad5e}#zahon img{width:88%;height:88%;object-fit:contain;display:block;animation:roste .3s ease-out backwards}@keyframes roste{0%{transform:scale(.2)}70%{transform:scale(1.15)}}
+#zahon span.rada{background:#ffd23f}
+#roh{position:absolute;width:calc(var(--b)*.8);height:calc(var(--b)*.8);min-width:2.75rem;min-height:2.75rem;border-radius:50%;background:var(--mandarinka);border:.25rem solid #fff;display:grid;place-items:center;translate:-50% -50%;pointer-events:none;color:#fff;box-shadow:0 .2rem .4rem #0005;animation:tep 1.3s ease-in-out infinite}@keyframes tep{50%{transform:scale(1.13)}}#roh svg{width:60%;height:60%;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#klavesy{display:grid;grid-template-columns:repeat(6,auto);gap:.45rem}#klavesy button{border:0;background:#fff;border-radius:.9rem;min-width:min(4rem,11vw);min-height:min(4rem,11vh);font:800 1.8rem/1 var(--nadpis);padding:.15em .3em 0;box-shadow:0 .3rem 0 #0c5a6040;color:var(--ink)}#klavesy .ano{background:var(--mandarinka);color:#fff}#klavesy button:active{transform:translateY(.2rem)}#klavesy[hidden]{display:none}
+.zakryto #zahon span{background:#9b6738;border-color:#9b6738}
+#mapa{position:fixed;inset:0;z-index:12;background:#0c5a60e6;display:grid;place-items:center;padding:1rem}#mapa[hidden]{display:none}#mapa>div{background:var(--pena);border-radius:2rem;padding:1.25rem;text-align:center;display:grid;gap:.75rem;justify-items:center}#mapa table{border-collapse:separate;border-spacing:.2rem;font:700 clamp(.7rem,2.1vmin,1.25rem)/1 var(--text)}#mapa td,#mapa th{width:min(3.2rem,5.9vmin);height:min(3.2rem,5.9vmin);border-radius:.4rem;text-align:center;padding:0;word-spacing:0}#mapa td{background:#fff}#mapa td.umi{background:#8fd67a}#mapa td.uci{background:#ffd23f}
+#bMapa{padding:.5rem 1.1rem .375rem;font-size:1.125rem;min-height:3rem}#bMapa[hidden]{display:none}
+@media(max-aspect-ratio:1/1){.hraci{--b:min(calc((100vw - 3rem)/var(--max)),calc((100vh - 27rem)/var(--max)));grid-template:auto minmax(0,1fr)/1fr;gap:.6rem;padding:.75rem}#levo{gap:.5rem}#zahon{align-self:center}#priklad{font-size:2.4rem}#klavesy button{min-width:13vw;min-height:3rem}}
+@media(max-height:500px){#levo{gap:.5rem}#klavesy button{min-height:44px}}
+</style></head><body><main class="hraci"><div id="levo"><button id="zadani" type="button"></button><div id="priklad" aria-live="polite"></div><div id="klavesy" hidden></div><button class="velke svetle" id="bMapa" type="button" hidden>Moje mapa</button></div>
+<div id="zahon"><div id="roh"><svg viewBox="0 0 24 24"><path d="M5 19L19 5M19 12v7h-7M5 12V5h7" transform="rotate(90 12 12)"/></svg></div></div>
+<div id="mapa" hidden><div><h2>Co už umím</h2><table></table><button class="velke" id="mZavri" type="button">Zavřít</button></div></div></main>
+<script src="../../js/kapi.js?v=15"></script>
+<script>
+const $ = s => document.querySelector(s);
+const CISLA = ['', 'jednu', 'dvě', 'tři', 'čtyři', 'pět', 'šest', 'sedm', 'osm', 'devět', 'deset'];
+const JAHODA = '<img src="../../img/strawberry.webp" alt="" draggable="false">';
+let G, a, b, max, faze, r, s, vstup, tah, minule, pomoc;          // a řad po b jahodách; r × s = vytažený záhon
+/* zvládnuté příklady se pamatují jen v tomhle prohlížeči: 0 neznám, 1 učím se, 2 a víc umím */
+const umi = Kapi.pamet.cti('nasobilka', {}), klic = (x, y) => Math.min(x, y) + 'x' + Math.max(x, y);
+const zapis = (x, y, d) => { const k = klic(x, y); umi[k] = d ? Math.min(3, (umi[k] || 0) + 1) : 0; Kapi.pamet.uloz('nasobilka', umi); };
+const rad = n => n < 5 ? 'řady' : 'řad', jahod = n => n < 5 ? 'jahody' : 'jahod';
+const zadani = () => G.uroven === 2 ? 'Kolik jahod vyroste na záhonu?' : faze === 'sad' ? `Vysaď ${CISLA[a]} ${rad(a)}. V každé ${b < 5 ? 'budou' : 'bude'} ${CISLA[b]} ${jahod(b)}.` : 'Kolik jahod je na záhonu?';
+const rekni = () => Kapi.rekni(zadani());
+$('#zadani').onclick = rekni;
+function kresli(rada = 0) {
+  $('#zahon').style.setProperty('--max', max); $('.hraci').style.setProperty('--max', max);
+  const pole = $('#zahon'); [...pole.querySelectorAll('span')].forEach((x, i) => { const y = i / max | 0, q = i % max, v = y < r && q < s; if (v !== x.classList.contains('v')) { x.classList.toggle('v', v); x.innerHTML = v ? JAHODA : ''; } x.classList.toggle('rada', v && y < rada); });
+  const roh = $('#roh'); roh.style.display = faze === 'sad' ? '' : 'none'; roh.style.left = `calc(.6rem + var(--b)*${s})`; roh.style.top = `calc(.6rem + var(--b)*${r})`;
+  $('#priklad').innerHTML = faze === 'sad' ? `${r} × ${s}` : `${a} × ${b} = <i>${vstup || '?'}</i>`;
+}
+function nove() {
+  const L = G.uroven; max = L ? 10 : 5; vstup = ''; tah = null; pomoc = false; let k;
+  if (L === 2) { const P = []; for (let x = 2; x <= 10; x++) for (let y = 2; y <= 10; y++) for (let i = 0; i < 4 - (umi[klic(x, y)] || 0); i++) P.push([x, y]); do [a, b] = Kapi.vyber(P); while (klic(a, b) === minule); }
+  else do { a = Kapi.nahodne(2, max); b = Kapi.nahodne(2, max); } while (klic(a, b) === minule || L === 1 && a < 6 && b < 6);
+  minule = klic(a, b); faze = L === 2 ? 'pocet' : 'sad'; r = L === 2 ? 0 : 1; s = L === 2 ? 0 : 1;
+  $('#zahon').querySelectorAll('span').forEach(x => x.remove()); $('#zahon').insertAdjacentHTML('afterbegin', '<span></span>'.repeat(max * max));
+  $('#klavesy').hidden = faze === 'sad'; $('#bMapa').hidden = L !== 2; napis(); kresli(); rekni();
+}
+const napis = () => $('#zadani').innerHTML = `<span>${zadani()}</span>${Kapi.ikona('zvuk')}`;
+/* tažením se záhon zvětšuje od levého horního rohu */
+const naPole = e => { const q = $('#zahon span').getBoundingClientRect(); s = Math.max(1, Math.min(max, Math.ceil((e.clientX - q.left) / q.width))); r = Math.max(1, Math.min(max, Math.ceil((e.clientY - q.top) / q.height))); };
+$('#zahon').onpointerdown = e => { if (faze !== 'sad' || tah != null || e.button > 0) return; e.preventDefault(); tah = e.pointerId; naPole(e); Kapi.zvuk('plop'); kresli(); };
+addEventListener('pointermove', e => { if (tah !== e.pointerId) return; const p = r + 'x' + s; naPole(e); if (p !== r + 'x' + s) { Kapi.zvuk('klik'); kresli(); } });
+for (const u of ['pointerup', 'pointercancel']) addEventListener(u, e => { if (tah !== e.pointerId) return; tah = null; if (faze === 'sad') zasazeno(); });
+addEventListener('keydown', e => { if (faze !== 'sad') { if (/^[0-9]$/.test(e.key)) tukni(e.key); else if (e.key === 'Backspace') tukni('x'); else if (e.key === 'Enter' && e.target === document.body) tukni('ok'); return; } const d = {ArrowRight: [0, 1], ArrowLeft: [0, -1], ArrowDown: [1, 0], ArrowUp: [-1, 0]}[e.key]; if (d) { r = Math.max(1, Math.min(max, r + d[0])); s = Math.max(1, Math.min(max, s + d[1])); kresli(); } else if (e.key === 'Enter' && e.target === document.body) zasazeno(); });
+async function zasazeno() {
+  if (r === a && s === b) { faze = 'cekej'; Kapi.zvuk('ok'); const beh = G.beh; await Kapi.pockej(500); if (beh !== G.beh) return; faze = 'pocet'; $('#klavesy').hidden = false; napis(); kresli(); rekni(); return; }
+  Kapi.zvuk('ne'); Kapi.rekni(r === b && s === a ? 'To je obráceně. Řady jdou vedle sebe zleva doprava.' : r !== a ? 'Spočítej ještě jednou řady.' : 'Spočítej, kolik jahod je v jedné řadě.');
+}
+$('#klavesy').innerHTML = [1, 2, 3, 4, 5, 'x', 6, 7, 8, 9, 0, 'ok'].map(k => `<button type="button" data-k="${k}" class="${k === 'ok' ? 'ano' : ''}" aria-label="${k === 'x' ? 'Smazat' : k === 'ok' ? 'Hotovo' : k}">${k === 'x' ? '⌫' : k === 'ok' ? '✓' : k}</button>`).join('');
+$('#klavesy').onclick = e => { const k = e.target.closest('[data-k]'); if (k) tukni(k.dataset.k); };
+async function tukni(k) {
+  if (faze !== 'pocet') return; const beh = G.beh;
+  if (k === 'x') vstup = vstup.slice(0, -1); else if (k !== 'ok') { if (vstup.length < 3) vstup += k; Kapi.zvuk('klik'); }
+  else if (vstup) {
+    if (+vstup === a * b) {
+      faze = 'konec'; if (G.uroven === 2 && !pomoc) zapis(a, b, true); r = a; s = b; kresli(); Kapi.rekni('Krásně!'); const konec = G.bod();
+      await Kapi.pockej(1200); if (beh !== G.beh) return; if (a !== b) { [r, s] = [b, a]; kresli(); $('#priklad').innerHTML = `${b} × ${a} = <i>${a * b}</i>`; Kapi.zvuk('plop'); await Kapi.pockej(1700); } if (!konec && beh === G.beh) nove(); return;
+    }
+    /* chyba: záhon se ukáže a po řadách se spočítá */
+    Kapi.zvuk('ne'); if (G.uroven === 2) zapis(a, b, false); pomoc = true; faze = 'cekej'; vstup = ''; r = a; s = b; Kapi.rekni('Podívej se, počítáme po řadách.');
+    for (let i = 1; i <= a; i++) { kresli(i); $('#priklad').innerHTML = `${i} × ${b} = <i>${i * b}</i>`; await Kapi.pockej(a > 6 ? 420 : 600); if (beh !== G.beh) return; }
+    await Kapi.pockej(500); if (beh !== G.beh) return; faze = 'pocet';
+  }
+  kresli();
+}
+$('#bMapa').onclick = () => { $('#mapa table').innerHTML = Array.from({length: 10}, (_, y) => `<tr>${Array.from({length: 10}, (_, x) => !x || !y ? `<th>${!x && !y ? '×' : x + y + 1}</th>` : `<td class="${umi[klic(x + 1, y + 1)] > 1 ? 'umi' : umi[klic(x + 1, y + 1)] ? 'uci' : ''}">${umi[klic(x + 1, y + 1)] ? (x + 1) * (y + 1) : ''}</td>`).join('')}</tr>`).join(''); $('#mapa').hidden = false; $('#mZavri').focus(); };
+$('#mZavri').onclick = () => $('#mapa').hidden = true;
+Kapi.hra({id: 'zahony', nazev: 'Záhony násobilky', svet: 'skola', kol: 6, urovne: ['do 5 × 5', 'do 10 × 10', 'zpaměti'], start(g) { G = g; nove(); }});
+</script></body></html>

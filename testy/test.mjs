@@ -38,7 +38,11 @@ const HRY = {
   'plna-koupel': [3, `if(!stoji)$('[data-v='+spravne+']').click();else if(pocitat){while(carek<cilCarek)$('#carky').click();$('#ok').click()}`],
   koralky: [4, `if(!stoji){if(vlastni&&dalsi>2)$('#dal').click();else navlekni(vlastni?document.querySelectorAll('.zk')[dalsi%2]:$('[data-tah='+vzor[dalsi%vzor.length]+']'),$('.mis.ted'))}`],
   houpacka: [3, `if(!stoji)pust($(G.uroven?'.cis:nth-child('+(celek-zname)+')':'.vkosi'))`],
-  'pismenkova-polevka': [3, `if(!stoji){const o=$('.okno:not(.plne)');if(o)pust($('.pis[data-tah="'+dily[+o.dataset.i]+'"]'),o)}`]
+  'pismenkova-polevka': [3, `if(!stoji){const o=$('.okno:not(.plne)');if(o)pust($('.pis[data-tah="'+dily[+o.dataset.i]+'"]'),o)}`],
+  rodinka: [3, `if(!stoji){const i=document.querySelectorAll('.misto .vec').length;if(i<n)pust($('#louka [data-tah="'+poradi[i]+'"]'),document.querySelectorAll('.misto')[i])}`],
+  'kde-je-kapi': [3, `if(!stoji){const el=$('#cekarna .tah');if(el)pust(el,$('.bod[data-m="'+ukol[el.dataset.tah]+'"]'))}`],
+  hodiny: [4, `if(!stoji){cas=ukol[2];kresli();$('#ok').click()}`],
+  zahony: [3, `if(faze==='sad'){r=a;s=b;kresli();zasazeno()}else if(faze==='pocet'){vstup=String(a*b);tukni('ok')}`]
 };
 const STRANKY = A.stranky ? A.stranky.split(',') : ['index', 'skolka', 'skola', 'ucitele', ...Object.keys(HRY).map(h => `hry/${h}/index`)];
 const VADY = `JSON.stringify((()=>{const H=document.body.classList.contains('hra'),v=q=>q.width&&(q.right>innerWidth+1||q.left<-1||(H&&(q.bottom>innerHeight+1||q.top<-1))),posuvne=e=>{for(;e;e=e.parentElement)if(/auto|scroll/.test(getComputedStyle(e).overflowX)&&e!==document.body)return true},jm=e=>e.id||String(e.className.baseVal??e.className)||e.tagName;
@@ -63,7 +67,9 @@ if (CO.includes('hry')) { await okno(1366, 650); for (const [id, [u, kod]] of hr
 /* opravdové přetažení: [úroveň, co, kam, co musí po puštění platit] */
 const TAH = {
   mandarinky: [0, "$('#kos')", "$('#kapi')", 'pocet===1'], 'plna-koupel': [0, "$('.zv')", "$('#lavka')", "odlozene.l+odlozene.p===1"], koralky: [0, "$('[data-tah='+vzor[dalsi%vzor.length]+']')", "$('.mis.ted')", "dalsi===8"],
-  houpacka: [0, "$('.vkosi')", "$('#prava')", 'dano===1'], 'pismenkova-polevka': [0, "$('.pis[data-tah=\"'+dily[0]+'\"]')", "$('.okno')", "!!$('.okno.plne')"]
+  houpacka: [0, "$('.vkosi')", "$('#prava')", 'dano===1'], 'pismenkova-polevka': [0, "$('.pis[data-tah=\"'+dily[0]+'\"]')", "$('.okno')", "!!$('.okno.plne')"],
+  hodiny: [0, "document.querySelectorAll('#hodiny text')[11]", "document.querySelectorAll('#hodiny text')[2]", "cas%60===15"],
+  rodinka: [0, "$('.vec')", "$('.misto')", "!!$('.misto .vec')"], 'kde-je-kapi': [0, "$('.tah')", "$('.bod[data-m=\"'+ukol.ja+'\"]')", "!!$('.bod .tah')"], zahony: [0, "$('#zahon span')", "document.querySelectorAll('#zahon span')[max*(a-1)+b-1]", "r===a&&s===b"]
 };
 if (CO.includes('tah')) for (const [id, [u, co, kam, plati]] of Object.entries(TAH).filter(([h]) => !A.stranky || STRANKY.some(p => p.includes(h)))) for (const dotyk of [false, true]) for (const [w, h] of [[1920, 1080], [390, 844]]) {
   await okno(w, h); await c('Emulation.setTouchEmulationEnabled', {enabled: dotyk}); await jdi(`hry/${id}/index.html`); await ev(`document.querySelector('[data-u="${u}"]').click()`); await sl(300);

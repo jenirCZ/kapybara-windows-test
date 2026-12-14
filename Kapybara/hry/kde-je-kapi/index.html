@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=15">
+<style>
+body.hra{background:linear-gradient(#a9e3f5,#e6f8ee 60%,#9bdc86 60.1%,#6cbf6a)}
+.hraci{display:grid;grid-template-rows:auto minmax(0,1fr);gap:.5rem;padding:.75rem 1rem;justify-items:center}
+#zadani{border:0;background:#fff;border-radius:1.4rem;padding:.5rem 1.25rem;font:800 clamp(1.25rem,2.7vw,2.2rem)/1.2 var(--nadpis);display:flex;gap:.75rem;align-items:center;color:var(--ink)}#zadani .ik{flex:none}
+#plocha{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1rem;align-items:center;width:100%;height:100%;min-height:0}
+#cekarna{display:flex;flex-direction:column;gap:1rem;align-items:center;justify-content:center;width:calc(var(--w)*.3);min-width:6rem;align-self:stretch;background:#ffffff70;border-radius:2rem}
+#scena{--w:min(100%,calc((100vh - 9.5rem)*1.33));position:relative;justify-self:center;aspect-ratio:4/3;width:min(100%,calc((100vh - 9.5rem)*1.33))}
+#plocha{--w:min(68vw,calc((100vh - 9.5rem)*1.33))}
+#scena svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}#scena .vzadu{z-index:1}#scena .vpredu{z-index:3}
+.bod{position:absolute;width:25%;aspect-ratio:480/573;transform:translate(-50%,-50%) scale(var(--m,1));border-radius:40%;z-index:2}.bod:before{content:"";position:absolute;inset:12%;border:.22rem dashed #12343a80;border-radius:40%;background:#ffffff59}.bod.ma:before{display:none}.bod.pred,.bod.na{z-index:4}
+.tah{border:0;background:none;padding:0;display:block;width:calc(var(--w)*.25)}.tah img{width:100%;display:block;pointer-events:none}.tah.man{width:calc(var(--w)*.15)}.bod .tah{width:100%}.bod .tah.man{width:62%;position:absolute;left:19%;bottom:8%}
+.bod.dobre{animation:skok .5s ease-in-out 2 alternate}@keyframes skok{50%{translate:0 -8%}}
+@media(max-aspect-ratio:1/1){#plocha{--w:min(100vw - 2rem,calc((100vh - 20rem)*1.33));grid-template:minmax(0,1fr) auto/1fr}#scena{width:var(--w)}#cekarna{order:2;flex-direction:row;width:100%;height:calc(var(--w)*.36);align-self:end;gap:2rem}}
+</style></head><body><main class="hraci"><button id="zadani" type="button"></button><div id="plocha"><div id="cekarna"></div><div id="scena"></div></div></main>
+<script src="../../js/kapi.js?v=15"></script>
+<script>
+const $ = s => document.querySelector(s);
+/* místo: [x, y, zvětšení]; x a y v souřadnicích obrázku 400 × 300. Věty: kam (Dej mě…) a kde (Teď jsem…) */
+const VETY = {
+  stul: {na: ['na stůl', 'na stole'], pod: ['pod stůl', 'pod stolem'], vedle: ['vedle stolu', 'vedle stolu']},
+  mrak: {nad: ['nad mrak', 'nad mrakem'], pod: ['pod mrak', 'pod mrakem'], vedle: ['vedle mraku', 'vedle mraku']},
+  krabice: {v: ['do krabice', 'v krabici'], pred: ['před krabici', 'před krabicí'], vedle: ['vedle krabice', 'vedle krabice']},
+  strom: {na: ['na strom', 'na stromě'], za: ['za strom', 'za stromem'], pred: ['před strom', 'před stromem'], vedle: ['vedle stromu', 'vedle stromu']},
+  stromy: {mezi: ['mezi stromy', 'mezi stromy'], vedle: ['vedle stromů', 'vedle stromů']}
+};
+const strom = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-15-90h30l6 92h-42z" fill="#8a5a30"/><path d="M0-80q-84-14-74-82q8-54 74-72q66 18 74 72q10 68-74 82z" fill="#57ad5e"/><path d="M8-82q52-12 50-72q-4-44-34-68q18 80-16 140z" fill="#12343a" opacity=".1"/></g>`;
+const SCENY = {
+  stul: {vpredu: '<path d="M96 146h18v118H96zM286 146h18v118h-18z" fill="#b9773f"/><rect x="74" y="130" width="252" height="22" rx="9" fill="#e0ab70"/><rect x="74" y="144" width="252" height="8" rx="4" fill="#b9773f"/>', mista: {na: [[200, 74, .94]], pod: [[200, 211, .86]], vedle: [[36, 206], [364, 206]]}},
+  mrak: {vpredu: '<path d="M118 182q-34-4-30-36q6-28 38-24q12-36 52-30q40-12 58 22q42-8 48 28q4 36-34 40z" fill="#fff" stroke="#d4eaf3" stroke-width="4"/>', mista: {nad: [[200, 50, .86]], pod: [[200, 244, .9]], vedle: [[38, 146], [362, 146]]}},
+  krabice: {vzadu: '<path d="M128 150h144v30H128z" fill="#a9713c"/><path d="M128 150l-26-26h40l14 26zM272 150l26-26h-40l-14 26z" fill="#e0ab70"/>', vpredu: '<path d="M128 166h144v94q0 6-6 6H134q-6 0-6-6z" fill="#d69c62"/><path d="M186 166h28v40h-28z" fill="#f2cf9d"/><path d="M128 166h144v7H128z" fill="#b9773f"/>', mista: {v: [[200, 118, .94]], pred: [[200, 240, .72]], vedle: [[44, 206], [356, 206]]}},
+  strom: {vpredu: strom(200, 262, 1.08), mista: {na: [[200, 52, .82]], za: [[160, 196, .82]], pred: [[246, 234, .86]], vedle: [[44, 214], [356, 214]]}},
+  stromy: {vpredu: strom(104, 262, .95) + strom(296, 262, .95), mista: {mezi: [[200, 212, .9]], vedle: [[14, 214, .8], [386, 214, .8]]}}
+};
+const UROVNE = [['stul', 'mrak', 'krabice'], ['krabice', 'strom', 'stromy', 'stul', 'mrak'], ['stul', 'krabice', 'strom', 'mrak']];
+let G, scena, ukol, stoji, minule, napoveda;
+const velke = t => t[0].toLocaleUpperCase('cs') + t.slice(1);
+const zadani = () => `Dej mě ${VETY[scena][ukol.ja][0]}.` + (ukol.man ? ` Mandarinku dej ${VETY[scena][ukol.man][0]}.` : '');
+function nove() {
+  const L = G.uroven; stoji = false; let klic;
+  do { scena = Kapi.vyber(UROVNE[L]); const M = Kapi.zamichej(Object.keys(SCENY[scena].mista)); ukol = {ja: M[0], man: L === 2 ? M[1] : null}; klic = scena + ukol.ja; } while (klic === minule || scena === minule?.split('|')[0] && L < 2 && Math.random() < .6); minule = klic;
+  const s = SCENY[scena];
+  $('#scena').innerHTML = `<svg class="vzadu" viewBox="0 0 400 300">${s.vzadu || ''}</svg>` + Object.entries(s.mista).flatMap(([k, B]) => B.map(([x, y, m = 1]) => `<div class="bod ${k}" data-m="${k}" style="left:${x / 4}%;top:${y / 3}%;--m:${m}"></div>`)).join('') + `<svg class="vpredu" viewBox="0 0 400 300">${s.vpredu}</svg>`;
+  $('#cekarna').innerHTML = `<button class="tah ja" type="button" data-tah="ja" aria-label="Buřtík"><img src="../../img/kapi/${ukol.man ? 'bez-klid' : 'klid'}.webp" alt="" draggable="false"></button>` + (ukol.man ? '<button class="tah man" type="button" data-tah="man" aria-label="Mandarinka"><img src="../../img/kapi/mandarinka.webp" alt="" draggable="false"></button>' : '');
+  $('#zadani').innerHTML = `<span>${zadani()}</span>${Kapi.ikona('zvuk')}`; Kapi.rekni(zadani()); ukaz();
+}
+$('#zadani').onclick = () => Kapi.rekni(zadani());
+const obr = (el, p) => { const i = el.querySelector('img'); if (el.dataset.tah === 'ja') i.src = `../../img/kapi/${ukol.man ? 'bez-' : ''}${p}.webp`; };
+function pust(el, kam) {
+  if (stoji || kam.querySelector('.tah')) return false; clearTimeout(napoveda); const co = el.dataset.tah, kde = kam.dataset.m; kam.append(el); kam.classList.add('ma'); Kapi.zvuk('plop');
+  if (kde !== ukol[co]) { zpet(el, kam, co, kde); return true; }
+  el.removeAttribute('data-tah'); el.dataset.je = co; kam.classList.add('dobre'); obr(el, 'radost');
+  if ($('#cekarna .tah')) { Kapi.rekni('Ano!'); return true; } hotovo(); return true;
+}
+/* špatné místo: Buřtík řekne, kde teď je, a vrátí se */
+async function zpet(el, kam, co, kde) { stoji = true; const beh = G.beh; obr(el, 'udiv'); Kapi.rekni(co === 'ja' ? `Teď jsem ${VETY[scena][kde][1]}. Zkus to jinam.` : `Teď je mandarinka ${VETY[scena][kde][1]}. Zkus to jinam.`); await Kapi.pockej(2300); if (beh !== G.beh) return; obr(el, 'klid'); $('#cekarna')[co === 'ja' ? 'prepend' : 'append'](el); kam.classList.remove('ma'); stoji = false; ukaz(); }
+async function hotovo() { stoji = true; const beh = G.beh; Kapi.rekni(`Ano! Teď jsem ${VETY[scena][ukol.ja][1]}.`); if (!G.bod()) { await Kapi.pockej(1800); await Kapi.domluv(); if (beh === G.beh) nove(); } }
+const T = Kapi.tazeni({cil: '.bod', smi: () => !stoji, pust});
+function ukaz() { clearTimeout(napoveda); napoveda = setTimeout(() => { const el = $('#cekarna .tah'); if (!stoji && el && !document.querySelector('.vyhra')) { T.ukaz(el, $(`.bod[data-m="${ukol[el.dataset.tah]}"]`)); ukaz(); } }, 12000); }
+Kapi.nacti('radost', 'udiv', 'klid');
+Kapi.hra({id: 'kde-je-kapi', nazev: 'Kde je Buřtík?', svet: 'skolka', kol: 6, urovne: ['na, pod, vedle', 'za, před, mezi', 'dvě věci'], start(g) { G = g; nove(); }});
+</script></body></html>
