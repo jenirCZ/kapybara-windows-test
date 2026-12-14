@@ -82,5 +82,5 @@ $('#deska').onclick = async e => {
   if (b.id === 'sm') { zapisy[vybrany] = (zapisy[vybrany] || '').slice(0, -1); return kresliVlak(); }
   if (b.id === 'kontrola') { const s = {}; let zle = 0; skryte.forEach(i => { const ok = zapisy[i] && +zapisy[i] === rada[i]; if (!ok) zle++; s[i] = {t: zapisy[i] || '?', c: ok ? 'ok' : 'zle'}; }); kresliVlak(s); if (!zle) return konec(`Výborně! Pravidlo bylo ${textP(pravidlo)}.`, 'Výborně! Teď si vyměňte role.'); Kapi.zvuk('ne'); Kapi.rekni('Něco tu nesedí. Zkus to znovu.'); }
 };
-Kapi.hra({id: 'rady', nazev: 'Čísla na kolejích', svet: 'skola', kol: [6, 5, 4, 2], urovne: ['Doplň vagon', 'Najdi pravidlo', 'Dva kroky', 'Můj vlak'], start(g) { G = g; nove(); }});
+Kapi.hra({id: 'rady', nazev: 'Čísla na kolejích', svet: 'skola', kol: [6, 5, 4, 2], urovne: ['Doplň', 'Pravidlo', 'Dva kroky', 'Můj vlak'], start(g) { G = g; nove(); }});
 </script></body></html>

@@ -16,9 +16,9 @@ const sl = ms => new Promise(r => setTimeout(r, ms)), profil = fs.mkdtempSync(pa
 const ch = spawn(A.prohlizec || KDE, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profil}`, '--mute-audio', '--no-first-run', '--disable-extensions', ...(A['bez-animaci'] ? ['--force-prefers-reduced-motion'] : []), 'about:blank'], {stdio: 'ignore'});
 let cil; for (let i = 0; i < 120 && !cil; i++) { try { cil = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(x => x.type === 'page'); } catch {} await sl(250); }
 if (!cil) { console.log('Prohlížeč se nespustil'); process.exit(2); }
-const ws = new WebSocket(cil.webSocketDebuggerUrl); await new Promise(r => ws.onopen = r); let n = 0; const ceka = {};
+const ws = new WebSocket(cil.webSocketDebuggerUrl); await new Promise(r => ws.onopen = r); let n = 0, bezOdp = 0; const ceka = {};
 ws.onmessage = m => { m = JSON.parse(m.data); if (m.id) { ceka[m.id]?.(m.result || m.error); delete ceka[m.id]; } if (m.method === 'Runtime.exceptionThrown') vada('JS ' + (m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text)); if (m.method === 'Log.entryAdded' && m.params.entry.level === 'error') vada(m.params.entry.text + ' ' + (m.params.entry.url || '')); };
-const c = (method, params = {}) => new Promise(r => { const i = ++n; ceka[i] = r; setTimeout(() => { if (ceka[i]) { delete ceka[i]; vypis('bez odpovědi', method, JSON.stringify(params).slice(0, 140)); r({}); } }, 20000); ws.send(JSON.stringify({id: n, method, params})); });
+const c = (method, params = {}) => new Promise(r => { const i = ++n; ceka[i] = r; setTimeout(() => { if (ceka[i]) { delete ceka[i]; if (++bezOdp > 3) { vypis('CHYB: prohlížeč neodpovídá, končím'); ch.kill(); process.exit(3); } vypis('bez odpovědi', method, JSON.stringify(params).slice(0, 140)); r({}); } }, 20000); ws.send(JSON.stringify({id: n, method, params})); });
 const ev = async x => { const r = await c('Runtime.evaluate', {expression: x, awaitPromise: true, returnByValue: true}); if (r.exceptionDetails) vada('VÝRAZ ' + r.exceptionDetails.exception?.description?.slice(0, 200)); return r.result?.value; };
 const jdi = async (u, po = 450) => { await c('Page.navigate', {url: WEB + u}); for (let i = 0; i < 160; i++) { await sl(100); if (await ev('document.readyState') === 'complete') break; } await ev('document.fonts.ready.then(()=>1)'); await sl(po); };
 const foto = async f => { const r = await c('Page.captureScreenshot', {format: 'png'}); fs.writeFileSync(path.join(VEN, f + '.png'), Buffer.from(r.data, 'base64')); return r.data; };
@@ -27,7 +27,7 @@ await c('Page.enable'); await c('Runtime.enable'); await c('Log.enable'); await 
 vypis(await ev('navigator.userAgent'), WEB);
 
 /* jak se která hra sama odehraje: kód pro jedno kolo */
-const VYHRA = "document.querySelector('.vyhra')";
+const VYHRA = "document.querySelector('.vyhra,.hraci.konec')";
 const HRY = {
   mandarinky: [3, `if(!stoji&&!${VYHRA}){while(pocet<cil)$('#kos').click();$('#ok').click()}`],
   cesticky: [3, `if(!hotovo){P.setPointerCapture=()=>{};const m=P.getScreenCTM(),e=(t,l)=>{const b=cesta.getPointAtLength(l),q=new DOMPoint(b.x,b.y).matrixTransform(m);P.dispatchEvent(new PointerEvent(t,{clientX:q.x,clientY:q.y,pointerId:1}))};e('pointerdown',0);for(let l=0;l<=delka+30;l+=30)e('pointermove',Math.min(l,delka))}`],
@@ -57,6 +57,7 @@ const HRY = {
   'ctu-a-delam': [3, `if(!stoji){for(const v in cil)pust($('[data-tah="'+v+'"]'),$('[data-m="'+cil[v]+'"]'));$('#ok').click()}`],
   'zelvi-zavod': [3, `if($('#jeden'))$('#jeden').click();else{const h=hraci[0];if(!h.ceka&&!konec&&h.S[h.n]){h.zapis=String(h.S[h.n].v);znak(h,'ok')}}`],
   rady: [4, `if(!stoji){if(G.uroven===0)$('[data-x="'+rada[skryte[0]]+'"]').click();else if(G.uroven<3){spr=pravidlo.map(x=>[...x]);zkus()}else if(faze==='stavim')$('#dal').click();else if(faze==='schovavam'){$('[data-v="2"]').click();$('#predej').click()}else{zapisy[2]=String(rada[2]);$('#kontrola').click()}}`],
+  dychej: [3, `if(!$('#start').hidden){rychlost=.01;$('#start').click()}`],   // bez bodů a bez výhry: končí otázkou Jak se teď cítíš?
   'oprav-robota': [3, `if(!jede&&!hotovo&&!krokuje){prog=M.d.map(x=>({...x}));blok=M.dA&&M.dA.map(x=>({...x}));naStart();kresliProg();$('#jed').click()}`]
 };
 const STRANKY = A.stranky ? A.stranky.split(',') : ['index', 'skolka', 'skola', 'ucitele', ...Object.keys(HRY).map(h => `hry/${h}/index`)];
@@ -64,7 +65,7 @@ const VADY = `JSON.stringify((()=>{const H=document.body.classList.contains('hra
  return{sirka:document.documentElement.scrollWidth-innerWidth,ven:[...document.querySelectorAll('button,a,h1,.hlas,#karta,#mapa,#slovo,.bedna')].filter(e=>getComputedStyle(e).visibility!=='hidden'&&v(e.getBoundingClientRect())&&!posuvne(e)).map(jm).slice(0,5),
  ploche:[...document.images].filter(i=>{const q=i.getBoundingClientRect();return i.naturalWidth&&q.width>4&&getComputedStyle(i).objectFit==='fill'&&getComputedStyle(i).rotate==='none'&&Math.abs(i.offsetWidth/i.offsetHeight/(i.naturalWidth/i.naturalHeight)-1)>.04}).map(i=>i.src.split('/').slice(-2).join('/')).slice(0,5),
  rozbite:[...document.images].filter(i=>i.complete&&!i.naturalWidth).map(i=>i.src).slice(0,5)}})())`;
-const zkontroluj = async kde => { const r = JSON.parse(await ev(VADY)); if (r.sirka > 0) vada(`${kde}: stránka je o ${r.sirka} px širší než okno`); for (const k of ['ven', 'ploche', 'rozbite']) if (r[k].length) vada(`${kde}: ${{ven: 'mimo obrazovku', ploche: 'zdeformovaný obrázek', rozbite: 'chybí obrázek'}[k]} ${r[k].join(', ')}`); };
+const zkontroluj = async kde => { await ev(`Promise.race([Promise.allSettled(document.getAnimations().filter(a=>a.effect.getComputedTiming().endTime<3000).map(a=>a.finished)),new Promise(r=>setTimeout(r,3000))]).then(()=>1)`); const r = JSON.parse(await ev(VADY)); if (r.sirka > 0) vada(`${kde}: stránka je o ${r.sirka} px širší než okno`); for (const k of ['ven', 'ploche', 'rozbite']) if (r[k].length) vada(`${kde}: ${{ven: 'mimo obrazovku', ploche: 'zdeformovaný obrázek', rozbite: 'chybí obrázek'}[k]} ${r[k].join(', ')}`); };
 
 if (CO.includes('obrazky')) {                                  // hýbe se Buřtík na úvodní stránce?
   await okno(1920, 950); await jdi('index.html', 2500);
@@ -73,6 +74,8 @@ if (CO.includes('obrazky')) {                                  // hýbe se Buřt
   for (let i = 0; i < 8; i++) { videt.add((await c('Page.captureScreenshot', {format: 'png', clip: q})).data); await sl(350); }
   if (videt.size < 3) vada('úvod: kapybara stojí'); else vypis('úvod: kapybara se hýbe');
 }
+/* zátěž: každou úroveň spustí mnohokrát za sebou; zasekne-li se losování úkolu, karta přestane odpovídat */
+if (CO.includes('zatez')) for (const p of STRANKY.filter(x => x.startsWith('hry/'))) { await jdi(p + '.html'); const k = await ev(`(()=>{const n=document.querySelectorAll('[data-u]').length;let k=0;for(let i=0;i<${A.krat || 150};i++)for(let u=0;u<n;u++){document.querySelectorAll('[data-u]')[u].click();k++}return k})()`); if (k) vypis('zátěž ok', p, k); else { vada(`${p}: při opakovaném spouštění se zasekla`); break; } }
 if (CO.includes('velikosti')) {
   const V = A.velikosti ? A.velikosti.split(',').map(v => v.split('x').map(Number)) : [[1920, 1080], [1920, 950], [3840, 2160], [1366, 650], [1280, 720], [1536, 730], [1093, 500], [1280, 800], [1024, 768], [768, 1024], [844, 390], [390, 844], [360, 640]];
   for (const [w, h] of V) { await okno(w, h); for (const p of STRANKY) { await jdi(p + '.html'); if (A.uroven && p.startsWith('hry/')) { await ev(`document.querySelectorAll('[data-u]')[${A.uroven}]?.click()`); await sl(300); if (A.akce) { await ev(A.akce); await sl(+A.po || 700); } } await zkontroluj(`${w}x${h} ${p}`); await foto(`${w}x${h}-${p.replaceAll('/', '-')}`); } } vypis('velikosti hotové');
@@ -85,6 +88,7 @@ const TAH = {
   houpacka: [0, "$('.vkosi')", "$('#prava')", 'dano===1'], 'pismenkova-polevka': [0, "$('.pis[data-tah=\"'+dily[0]+'\"]')", "$('.okno')", "!!$('.okno.plne')"],
   'oblekni-kapi': [0, "$('#skrin [data-tah=\"'+chce[0]+'\"]')", "$('#ja')", "ma(chce[0])"],
   hodiny: [0, "document.querySelectorAll('#hodiny text')[11]", "document.querySelectorAll('#hodiny text')[2]", "cas%60===15"],
+  'ctu-a-delam': [0, "$('[data-tah=\"'+Object.keys(cil)[0]+'\"]')", "$('[data-m=\"'+Object.values(cil)[0]+'\"]')", "!!$('.misto .vec')"],
   rodinka: [0, "$('.vec')", "$('.misto')", "!!$('.misto .vec')"], 'kde-je-kapi': [0, "$('.tah')", "$('.bod[data-m=\"'+ukol.ja+'\"]')", "!!$('.bod .tah')"], zahony: [0, "$('#zahon span')", "document.querySelectorAll('#zahon span')[max*(a-1)+b-1]", "r===a&&s===b"]
 };
 if (CO.includes('tah')) for (const [id, [u, co, kam, plati]] of Object.entries(TAH).filter(([h]) => !A.stranky || STRANKY.some(p => p.includes(h)))) for (const dotyk of [false, true]) for (const [w, h] of [[1920, 1080], [390, 844]]) {
