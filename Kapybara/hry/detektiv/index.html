@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=17">
+<style>
+body.hra{background:linear-gradient(#3b4a6b,#232c44)}
+.hraci{display:grid;grid-template:minmax(0,1fr)/minmax(15rem,.62fr) minmax(0,1fr);gap:1rem;padding:.8rem 1rem 1rem;overflow:hidden;align-items:center}
+#pripad{background:#fff6dc;border-radius:1.5rem;padding:1rem 1.2rem;display:grid;gap:.6rem;max-height:100%;overflow:auto;color:var(--ink)}#pripad h2{margin:0;font:800 clamp(1.4rem,2.3vw,2.1rem)/1.15 var(--nadpis);display:flex;align-items:center;gap:.6rem}#pripad h2 img{height:3.6rem;width:3.6rem;object-fit:contain}#pripad ol{margin:0;padding-left:1.5rem;font:600 clamp(1.1rem,1.5vw,1.4rem)/1.4 var(--text);display:grid;gap:.35rem}#zprava{margin:0;font:700 1.1rem/1.35 var(--text);color:#a63d00;min-height:2.7em}#zprava.ok{color:#1d6b3a}
+#spis{min-height:0;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);gap:.5rem}#filtry{display:flex;gap:.4rem;flex-wrap:wrap;min-height:2.75rem;align-items:center;color:#fff;font:600 1.05rem/1.3 var(--text)}.fi{border:0;border-radius:1rem;background:var(--citron);color:var(--ink);font:700 1.05rem/1 var(--text);min-height:44px;padding:.3rem .9rem}
+#obal{overflow:auto;border-radius:1.2rem;background:#fff;align-self:start;max-height:100%}table{border-collapse:collapse;width:100%;font:600 clamp(1rem,1.5vw,1.35rem)/1.2 var(--text);color:var(--ink)}th{position:sticky;top:0;background:#dfe6f7;z-index:1;padding:0}th button{border:0;background:none;width:100%;min-height:44px;font:800 1em/1.1 var(--nadpis);color:inherit;padding:.4rem .3rem}td{padding:0;border-top:.1rem solid #dfe6f7;text-align:center}td button{border:0;background:none;font:inherit;color:inherit;width:100%;min-height:44px;height:100%;padding:.2rem .3rem}
+td:first-child button{display:flex;align-items:center;gap:.5rem;padding-left:.6rem;font:800 1em/1.1 var(--nadpis)}td img{width:min(2.9rem,5.2vh);height:min(2.9rem,5.2vh);object-fit:contain}tr.sel{background:#fff0b3}.te{display:inline-block;width:.9em;height:.9em;border-radius:50%;margin-right:.35em;vertical-align:-.08em;border:1px solid #12343a60}
+@media(max-aspect-ratio:1/1){.hraci{grid-template:auto minmax(0,1fr)/1fr;gap:.5rem;padding:.6rem;align-items:start}#pripad{padding:.6rem .8rem;gap:.3rem}#pripad h2 img{height:2.4rem;width:2.4rem}#pripad ol{font-size:1rem;gap:.1rem}#zprava{min-height:1.35em;font-size:1rem}#filtry{font-size:.95rem}table{font-size:clamp(.82rem,3.4vw,1.4rem)}th button,td button{padding-inline:.1rem}td:first-child button{flex-direction:column;gap:0;padding:.2rem}td img{width:2rem;height:2rem}}
+@media(max-height:500px){.hraci{padding:.4rem .7rem;gap:.6rem}#pripad{padding:.5rem .8rem;gap:.25rem}#pripad h2 img{height:2.2rem;width:2.2rem}#pripad ol{font-size:1rem;line-height:1.3;gap:.1rem}#zprava{min-height:0;font-size:.95rem}#pripad .velke{min-height:44px;padding-block:.2rem}#filtry{font-size:.95rem}td img{width:1.8rem;height:1.8rem}}
+</style></head><body><main class="hraci"><section id="pripad"></section><section id="spis"><div id="filtry"></div><div id="obal"></div></section></main>
+<script src="../../js/kapi.js?v=17"></script>
+<script>
+const $ = s => document.querySelector(s);
+const KDO = [['Liška', 'zvirata/liska', 'a'], ['Medvěd', 'zvirata/medved', ''], ['Ježek', 'zvirata/jezek', ''], ['Králík', 'zvirata/kralik', ''], ['Žába', 'zvirata/zaba', 'a'], ['Myška', 'zvirata/mys', 'a'], ['Kočka', 'zvirata/kocka', 'a'], ['Pes', 'zvirata/pes', ''], ['Koza', 'zvirata/koza', 'a'], ['Kachna', 'zvirata/kachna', 'a'], ['Vlk', 'vlacek/vlk', ''], ['Opička', 'vlacek/opice', 'a'], ['Tygr', 'vlacek/tygr', ''], ['Slon', 'vlacek/slon', ''], ['Sova', 'zvirata/sova', 'a'], ['Ovečka', 'zvirata/ovce', 'a']];
+const PRIPADY = [['Kdo snědl meloun?', 'zbozi/meloun'], ['Kdo vypil džus?', 'zbozi/dzus'], ['Kdo ukousl kus pizzy?', 'zbozi/pizza'], ['Kdo si vzal míč?', 'zbozi/mic'], ['Kdo snědl čokoládu?', 'zbozi/cokolada'], ['Kdo si půjčil knihu a nevrátil ji?', 'zbozi/kniha'], ['Kdo slízl zmrzlinu?', 'zbozi/zmrzlina'], ['Kdo odjel na koloběžce?', 'doprava/kolobezka']];
+const MISTA = {les: 'v lese', rybník: 'u rybníka', zahrada: 'na zahradě', dvůr: 'na dvoře'}, BARVY = {červená: ['#e8382f', 'červenou'], modrá: ['#2e83dd', 'modrou'], žlutá: ['#ffd23f', 'žlutou'], zelená: ['#3fa845', 'zelenou']}, STOPA = ['velká', 'malá'];
+const SLOUPCE = {misto: 'místo', sala: 'šála', stopa: 'stopa', hodina: 'hodina', skok: 'skok'}, V = {hodina: h => `${h}.00`, skok: c => `${c} cm`};
+/* stopa případu: [text, podmínka, proč to někdo být nemohl] */
+const byl = k => k[2] === 'a' ? 'byla' : 'byl', mel = k => k[2] === 'a' ? 'měla' : 'měl';
+const STOPY = {
+  misto: p => [`Pachatel byl ráno ${MISTA[p.misto]}.`, r => r.misto === p.misto, (k, r) => `${k[0]} to být nemohl${k[2]}. Ráno ${byl(k)} ${MISTA[r.misto]}.`],
+  neMisto: p => { const m = Kapi.vyber(Object.keys(MISTA).filter(x => x !== p.misto)); return [`Pachatel nebyl ${MISTA[m]}.`, r => r.misto !== m, (k, r) => `${k[0]} to být nemohl${k[2]}. Ráno ${byl(k)} ${MISTA[r.misto]}.`]; },
+  sala: p => [`Na plotě zůstala ${p.sala} nitka ze šály.`, r => r.sala === p.sala, (k, r) => `${k[0]} to být nemohl${k[2]}. Šálu ${mel(k)} ${BARVY[r.sala][1]}.`],
+  neSala: p => { const m = Kapi.vyber(Object.keys(BARVY).filter(x => x !== p.sala)); return [`Svědek ví jistě, že šála nebyla ${m}.`, r => r.sala !== m, (k, r) => `${k[0]} to být nemohl${k[2]}. Šálu ${mel(k)} ${BARVY[r.sala][1]}.`]; },
+  stopa: p => [`V blátě je ${p.stopa} stopa.`, r => r.stopa === p.stopa, (k, r) => `${k[0]} to být nemohl${k[2]}. Má stopu: ${r.stopa}.`],
+  hodina: p => { const po = Math.random() < .5, h = po ? p.hodina - Kapi.nahodne(1, 2) : p.hodina + Kapi.nahodne(1, 2); return [`Stalo se to ${po ? 'po' : 'před'} ${h}. ${po ? 'hodině' : 'hodinou'}. Pachatel v tu dobu přišel.`, r => po ? r.hodina > h : r.hodina < h, (k, r) => `${k[0]} to být nemohl${k[2]}. Přišel${k[2]} ${[12, 13, 14].includes(r.hodina) ? 've' : 'v'} ${r.hodina} hodin.`]; },
+  skok: p => { const h = p.skok - Kapi.vyber([5, 10]); return [`Plot měří ${h} cm. Pachatel ho přeskočil.`, r => r.skok >= h, (k, r) => `${k[0]} to být nemohl${k[2]}. Skočí jen ${r.skok} cm vysoko.`]; }
+};
+let G, R, S, pr, pachatel, filtr, raz, sel, stoji, fronta = [], sl;
+function nove() {
+  const L = G.uroven, n = [6, 8, 10][L], k = [2, 3, 3][L]; sl = [['misto', 'sala', 'stopa'], ['misto', 'sala', 'stopa', 'hodina'], ['misto', 'sala', 'hodina', 'skok']][L]; if (!fronta.length) fronta = Kapi.zamichej(PRIPADY); pr = fronta.pop(); stoji = false; filtr = {}; raz = null; sel = null;
+  for (;;) {
+    R = Kapi.zamichej(KDO).slice(0, n).map(kdo => ({kdo, misto: Kapi.vyber(Object.keys(MISTA)), sala: Kapi.vyber(Object.keys(BARVY)), stopa: Kapi.vyber(STOPA), hodina: Kapi.nahodne(8, 17), skok: Kapi.nahodne(4, 24) * 5})); pachatel = R[Kapi.nahodne(0, n - 1)];
+    const druhy = L === 0 ? Kapi.zamichej(['misto', 'sala', 'stopa']).slice(0, 2) : L === 1 ? ['hodina', ...Kapi.zamichej([Kapi.vyber(['misto', 'neMisto']), 'sala', 'stopa']).slice(0, 2)] : ['hodina', 'skok', Kapi.vyber(['misto', 'neMisto', 'sala', 'neSala'])]; S = druhy.map(d => STOPY[d](pachatel));
+    const zbyde = T => R.filter(r => T.every(t => t[1](r))).length; if (zbyde(S) === 1 && S.every((_, i) => zbyde(S.filter((_, j) => j !== i)) > 1) && S.length === k) break;
+  }
+  $('#pripad').innerHTML = `<h2><img src="../../img/${pr[1]}.webp" alt="">${pr[0]}</h2><ol>${S.map(t => `<li>${t[0]}</li>`).join('')}</ol><p id="zprava" aria-live="polite"></p><button type="button" class="velke" id="obvin" disabled>Vyber podezřelého</button>`; tabulka();
+}
+const zprava = (t, ok) => { $('#zprava').textContent = t; $('#zprava').className = ok ? 'ok' : ''; };
+const ukaz = (c, v) => c === 'sala' ? `<span class="te" style="background:${BARVY[v][0]}"></span>${v}` : V[c] ? V[c](v) : v;
+function tabulka() {
+  let r = R.filter(x => Object.entries(filtr).every(([c, v]) => x[c] === v)); if (raz) { const [c, m] = raz; r = [...r].sort((a, b) => m * (c === 'kdo' ? a.kdo[0].localeCompare(b.kdo[0], 'cs') : typeof a[c] === 'number' ? a[c] - b[c] : a[c].localeCompare(b[c], 'cs'))); }
+  const sip = c => raz && raz[0] === c ? (raz[1] > 0 ? ' ▲' : ' ▼') : '';
+  $('#filtry').innerHTML = Object.keys(filtr).length ? Object.entries(filtr).map(([c, v]) => `<button type="button" class="fi" data-f="${c}" aria-label="Zrušit filtr ${SLOUPCE[c]}">${SLOUPCE[c]}: ${V[c] ? V[c](v) : v} ✕</button>`).join('') : 'Ťukni na údaj a zůstanou jen stejné. Nadpis sloupce tabulku seřadí.';
+  $('#obal').innerHTML = `<table><thead><tr><th><button type="button" data-r="kdo">kdo${sip('kdo')}</button></th>${sl.map(c => `<th><button type="button" data-r="${c}">${SLOUPCE[c]}${sip(c)}</button></th>`).join('')}</tr></thead><tbody>${r.map(x => `<tr class="${x === sel ? 'sel' : ''}"><td><button type="button" data-kdo="${R.indexOf(x)}"><img src="../../img/${x.kdo[1]}.webp" alt="" draggable="false">${x.kdo[0]}</button></td>${sl.map(c => `<td><button type="button" data-c="${c}" data-i="${R.indexOf(x)}">${ukaz(c, x[c])}</button></td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+$('#filtry').onclick = e => { const b = e.target.closest('.fi'); if (b && !stoji) { delete filtr[b.dataset.f]; Kapi.zvuk('klik'); tabulka(); } };
+$('#obal').onclick = e => {
+  const b = e.target.closest('button'); if (!b || stoji) return; Kapi.zvuk('klik');
+  if (b.dataset.r) raz = raz && raz[0] === b.dataset.r ? [b.dataset.r, -raz[1]] : [b.dataset.r, 1];
+  else if (b.dataset.kdo) { sel = R[b.dataset.kdo]; const o = $('#obvin'); o.disabled = false; o.textContent = `Obvinit: ${sel.kdo[0]}`; zprava(''); }
+  else { const c = b.dataset.c, v = R[b.dataset.i][c]; if (filtr[c] === v) delete filtr[c]; else filtr[c] = v; }
+  tabulka();
+};
+$('#pripad').onclick = async e => {
+  if (!e.target.closest('#obvin') || stoji || !sel) return; const t = S.find(t => !t[1](sel));
+  if (t) { Kapi.zvuk('ne'); Kapi.rekni('To nesedí se stopami.'); return zprava(t[2](sel.kdo, sel)); }
+  stoji = true; const beh = G.beh; zprava(`Případ vyřešen! Je to ${sel.kdo[0]}. Všechny stopy sedí.`, 1); Kapi.rekni('Výborně, detektive! Všechny stopy sedí.'); if (!G.bod()) { await Kapi.pockej(2600); await Kapi.domluv(); if (beh === G.beh) nove(); }
+};
+Kapi.hra({id: 'detektiv', nazev: 'Detektiv dat', svet: 'skola', kol: 4, urovne: ['2 stopy', '3 stopy', 'těžký případ'], start(g) { G = g; fronta = []; nove(); }});
+</script></body></html>

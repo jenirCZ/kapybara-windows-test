@@ -233,7 +233,7 @@ const Kapi = (() => {
     addEventListener('pointermove', e => { const t = tahy.get(e.pointerId); if (t) t.d.kam(e.clientX - t.x, e.clientY - t.y); });
     const konec = e => {
       const t = tahy.get(e.pointerId); if (!t) return; tahy.delete(e.pointerId); const {el, d} = t; el.classList.remove('k-vzato');
-      const kam = e.type === 'pointerup' && el.isConnected && blizko(e.clientX, e.clientY);
+      const kam = e.type === 'pointerup' && Math.hypot(e.clientX - t.x, e.clientY - t.y) > 10 && el.isConnected && blizko(e.clientX, e.clientY);
       if (!el.isConnected || kam && pust(el, kam)) return d.remove();
       el.classList.add('k-vzato'); d.classList.add('k-leti'); d.kam(0, 0, 1); setTimeout(() => { d.remove(); el.classList.remove('k-vzato'); }, 260);
     };

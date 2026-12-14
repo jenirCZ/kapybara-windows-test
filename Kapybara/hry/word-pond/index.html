@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=17">
+<style>
+body.hra{background:#2f9db3}
+.hraci{display:grid;grid-template:auto minmax(0,1fr) auto/1fr;gap:.6rem;padding:.75rem 1rem 1rem;justify-items:center;overflow:hidden;background:radial-gradient(circle at 50% 45%,#63cbdc,#2b93aa)}
+#zadani{border:0;background:#fff;border-radius:1.4rem;padding:.5rem 1.25rem;font:800 clamp(1.15rem,2.3vw,1.9rem)/1.2 var(--nadpis);display:flex;gap:.75rem;align-items:center;justify-content:center;color:var(--ink);text-wrap:balance}#zadani .ik{flex:none}#zadani b{font-size:1.15em}#zadani.zkryto b{filter:blur(.45em)}
+#tun{position:relative;width:100%;min-height:0;display:grid;grid-template-columns:repeat(var(--s),auto);justify-content:center;align-content:center;gap:clamp(.5rem,2vh,1.4rem) clamp(.6rem,3vw,3rem);--v:min(calc((100vh - 15rem)/2),21vw)}
+.li{border:0;background:none;padding:0;position:relative;width:var(--v);height:var(--v);display:grid;place-items:center;animation:pluje 4s ease-in-out infinite}.li:nth-child(2n){animation-delay:-2s}@keyframes pluje{50%{translate:0 -.35rem}}.li svg{position:absolute;inset:8% 0 0;width:100%;height:92%}.li img{position:relative;width:66%;height:66%;object-fit:contain}.li.ano{animation:chyceno .7s ease-in forwards}@keyframes chyceno{40%{transform:translateY(-12%) scale(1.15)}100%{transform:translateY(60vh) scale(.4)}}.li.ne{opacity:.45}
+#jeden{--v:min(44vh,60vw);width:var(--v);height:var(--v);object-fit:contain;filter:drop-shadow(0 .6rem .3rem #0c5a6060)}#tun.sam{display:grid;grid-template-columns:auto;justify-items:center;gap:.7rem}
+#slova,#pismena{display:flex;gap:.7rem;justify-content:center;flex-wrap:wrap}.sl{border:0;border-radius:1.3rem;background:#fff;font:800 clamp(1.4rem,2.8vw,2.4rem)/1 var(--text);color:var(--ink);padding:.8rem 1.5rem;min-height:3.8rem;box-shadow:0 .4rem 0 #0c5a60}.sl.ano{background:#c9f5b8}.sl.ne{opacity:.4}
+#pole{display:flex;gap:.4rem;justify-content:center;flex-wrap:wrap}#pole i{font:800 clamp(1.5rem,5vh,3rem)/1.25 var(--text);width:1.25em;height:1.35em;border-radius:.6rem;background:#ffffff55;color:var(--ink);text-align:center;display:block}#pole i.ma{background:#fff}#pole i.mez{background:none;width:.5em}
+.pi{border:0;border-radius:1rem;background:var(--citron);font:800 clamp(1.5rem,2.8vw,2.4rem)/1 var(--text);color:var(--ink);width:1.9em;height:1.9em;box-shadow:0 .3rem 0 #b98a00}.pi.pryc{visibility:hidden}.pi.zatres{background:#ffb3a8}
+#temata{display:flex;gap:.4rem;flex-wrap:wrap;justify-content:center}.te{border:0;border-radius:1rem;background:#ffffff40;color:#fff;font:700 1.1rem/1 var(--nadpis);padding:.6rem 1rem .5rem;min-height:44px}.te[aria-pressed=true]{background:#fff;color:var(--hlubina)}#dole{display:grid;gap:.6rem;justify-items:center}
+@media(max-aspect-ratio:1/1){#tun{grid-template-columns:repeat(2,auto);--v:min(38vw,20vh)}.sl{padding-inline:1rem}}
+@media(max-height:500px){.hraci{padding:.35rem .7rem;gap:.25rem}#tun{--v:min(calc((100vh - 12.4rem)/2),20vw);gap:.2rem 2vw}#jeden{--v:30vh}.sl{min-height:44px;padding-block:.3rem}#dole{gap:.3rem}#tun.sam{gap:.2rem}.pi{font-size:1.4rem}#dole.pis #temata{display:none}}
+</style></head><body><main class="hraci"><button id="zadani" type="button"></button><div id="tun"></div><div id="dole"><div id="slova"></div><div id="temata" role="group" aria-label="Téma"></div></div></main>
+<script src="../../js/kapi.js?v=17"></script>
+<script>
+const $ = s => document.querySelector(s);
+const TEMATA = {
+  animals: ['zvířata', [['dog', 'zvirata/pes'], ['cat', 'zvirata/kocka'], ['horse', 'zvirata/kun'], ['cow', 'zvirata/krava'], ['pig', 'zvirata/prase'], ['sheep', 'zvirata/ovce'], ['goat', 'zvirata/koza'], ['duck', 'zvirata/kachna'], ['hen', 'zvirata/slepice'], ['rabbit', 'zvirata/kralik'], ['frog', 'zvirata/zaba'], ['fish', 'zvirata/ryba'], ['bee', 'zvirata/vcela'], ['mouse', 'zvirata/mys'], ['owl', 'zvirata/sova'], ['fox', 'zvirata/liska'], ['bear', 'zvirata/medved'], ['lion', 'vlacek/lev'], ['elephant', 'vlacek/slon'], ['monkey', 'vlacek/opice'], ['tiger', 'vlacek/tygr'], ['butterfly', 'zvirata/motyl']]],
+  food: ['jídlo', [['apple', 'zbozi/jablko'], ['banana', 'zbozi/banan'], ['bread', 'zbozi/chleba'], ['egg', 'zbozi/vejce'], ['cheese', 'zbozi/syr'], ['milk', 'zbozi/mleko'], ['carrot', 'zbozi/mrkev'], ['tomato', 'zbozi/rajce'], ['lemon', 'zbozi/citron'], ['orange', 'zbozi/pomeranc'], ['pear', 'zbozi/hruska'], ['plum', 'zbozi/svestka'], ['strawberry', 'zbozi/jahody'], ['pizza', 'zbozi/pizza'], ['potato', 'zbozi/brambora'], ['onion', 'zbozi/cibule'], ['cucumber', 'zbozi/okurka'], ['chocolate', 'zbozi/cokolada'], ['ice cream', 'zbozi/zmrzlina']]],
+  clothes: ['oblečení', [['shoes', 'zbozi/boty'], ['hat', 'satnik/cepice'], ['cap', 'satnik/ksiltovka'], ['jeans', 'satnik/kalhoty'], ['shorts', 'satnik/kratasy'], ['sweater', 'satnik/svetr'], ['T-shirt', 'satnik/kraticke-tricko'], ['scarf', 'satnik/sala'], ['glasses', 'satnik/bryle'], ['sandals', 'satnik/sandaly'], ['jacket', 'satnik/zimni-bunda'], ['raincoat', 'satnik/plastenka'], ['umbrella', 'satnik/destnik'], ['gloves', 'satnik/rukavice']]],
+  transport: ['doprava', [['car', 'doprava/auto'], ['bus', 'doprava/autobus'], ['plane', 'doprava/letadlo'], ['ship', 'doprava/lod'], ['train', 'doprava/vlak'], ['tram', 'doprava/tramvaj'], ['tractor', 'doprava/traktor'], ['bike', 'doprava/kolo'], ['scooter', 'doprava/kolobezka'], ['helicopter', 'doprava/vrtulnik'], ['rocket', 'doprava/raketa'], ['motorbike', 'doprava/motorka'], ['lorry', 'doprava/nakladak']]]
+};
+const LIST = '<svg viewBox="0 0 200 184" aria-hidden="true"><ellipse cx="100" cy="112" rx="98" ry="68" fill="#1c6f45"/><path d="M100 104L176 62A98 66 0 1 1 138 46Z" fill="#54b86a"/><path d="M100 104L20 90M100 104L60 160M100 104L140 160M100 104L190 116" stroke="#3d9a55" stroke-width="4" fill="none"/></svg>';
+let G, tema = Kapi.pamet.cti('word-pond', 'animals'), s, stoji, fronta = [], znovu = [], pocet, pis, chyb; if (!TEMATA[tema]) tema = 'animals';
+const slova = () => TEMATA[tema][1], A = w => /^[aeiou]/.test(w) ? 'an' : 'a', rci = () => Kapi.rekni(s[0], 'en');
+/* chybné slovo se vrátí za dvě a za čtyři kola */
+function dalsi() { pocet++; const i = znovu.findIndex(z => z[0] <= pocet); if (i >= 0) return znovu.splice(i, 1)[0][1]; if (!fronta.length) fronta = Kapi.zamichej(slova()); let w = fronta.pop(); if (w === s && fronta.length) { fronta.unshift(w); w = fronta.pop(); } return w; }
+const zapamatuj = () => { if (!chyb) { chyb = 1; znovu.push([pocet + 2, s], [pocet + 4, s]); } };
+function nove() {
+  stoji = false; chyb = 0; s = dalsi(); const L = G.uroven, jine = Kapi.zamichej(slova().filter(w => w !== s)), T = $('#tun'), Z = $('#zadani'); Z.className = '';
+  $('#temata').innerHTML = Object.entries(TEMATA).map(([k, t]) => `<button type="button" class="te" data-t="${k}" aria-pressed="${k === tema}">${t[0]}</button>`).join(''); $('#dole').className = '';
+  if (L < 2) { const n = 6; T.className = ''; T.style.setProperty('--s', 3); Z.innerHTML = `<span>${L ? 'Poslouchej a ulov:' : 'Ulov:'} <b>${s[0]}</b></span>${Kapi.ikona('zvuk')}`; if (L === 1) Z.classList.add('zkryto'); T.innerHTML = Kapi.zamichej([s, ...jine.slice(0, n - 1)]).map(w => `<button type="button" class="li" data-w="${w[0]}" aria-label="obrázek">${LIST}<img src="../../img/${w[1]}.webp" alt="" draggable="false"></button>`).join(''); $('#slova').innerHTML = ''; rci(); }
+  else { T.className = 'sam'; Z.innerHTML = `<span>${L === 2 ? 'Které slovo patří k obrázku?' : 'Slož slovo podle obrázku.'}</span>${Kapi.ikona('zvuk')}`; T.innerHTML = `<img id="jeden" src="../../img/${s[1]}.webp" alt="" draggable="false">${L === 3 ? '<div id="pole"></div>' : ''}`;
+    if (L === 2) $('#slova').innerHTML = Kapi.zamichej([s, ...jine.slice(0, 3)]).map(w => `<button type="button" class="sl" data-w="${w[0]}">${w[0]}</button>`).join('');
+    else { pis = ''; $('#dole').className = 'pis'; const z = [...s[0].replace(/ /g, '')], navic = Kapi.zamichej([...'aeioumnrstlp'].filter(p => !z.includes(p))).slice(0, 2); let r; do r = Kapi.zamichej([...z, ...navic]); while (r.join('').startsWith(z.join(''))); $('#slova').innerHTML = r.map(p => `<button type="button" class="pi">${p}</button>`).join(''); pole(); rci(); } }
+}
+const pole = () => { let i = 0; $('#pole').innerHTML = [...s[0]].map(p => p === ' ' ? '<i class="mez"></i>' : i++ < pis.length ? `<i class="ma">${p}</i>` : '<i></i>').join(''); };
+$('#zadani').onclick = () => G.uroven === 2 && !stoji ? Kapi.rekni('Přečti si slova a vyber to správné.') : rci();
+async function ano(veta) { stoji = true; const beh = G.beh; $('#zadani').className = ''; Kapi.rekni(veta, 'en'); const k = G.bod(); if (k) return; await Kapi.pockej(1300); await Kapi.domluv(); if (beh === G.beh) nove(); }
+$('#tun').onclick = e => { const b = e.target.closest('.li'); if (!b || stoji || b.classList.contains('ne')) return; if (b.dataset.w === s[0]) { b.classList.add('ano'); ano(`${s[0]}.`); } else { b.classList.add('ne'); Kapi.zvuk('ne'); zapamatuj(); Kapi.rekni(`${b.dataset.w}.`, 'en'); const beh = G.beh; Kapi.pockej(1200).then(() => { if (beh === G.beh && !stoji) rci(); }); } };
+$('#slova').onclick = e => {
+  const b = e.target.closest('button'); if (!b || stoji) return;
+  if (b.matches('.sl')) { if (b.dataset.w === s[0]) { b.classList.add('ano'); ano(`${s[0]}.`); } else { b.classList.add('ne'); b.disabled = true; Kapi.zvuk('ne'); zapamatuj(); Kapi.rekni(`${b.dataset.w}.`, 'en'); } return; }
+  const z = s[0].replace(/ /g, ''); if (b.textContent === z[pis.length]) { pis += b.textContent; b.classList.add('pryc'); Kapi.zvuk('plop'); pole(); if (pis === z) ano(`${s[0]}.`); } else { Kapi.zvuk('ne'); zapamatuj(); b.classList.remove('zatres'); b.offsetWidth; b.classList.add('zatres'); setTimeout(() => b.classList.remove('zatres'), 500); }
+};
+$('#temata').onclick = e => { const b = e.target.closest('.te'); if (b) { tema = b.dataset.t; Kapi.pamet.uloz('word-pond', tema); Kapi.zvuk('klik'); G.znovu(); } };
+Kapi.hra({id: 'word-pond', nazev: 'Word pond', svet: 'skola', kol: 8, urovne: ['čtu', 'slyším', 'najdi slovo', 'slož slovo'], start(g) { G = g; fronta = []; znovu = []; pocet = 0; nove(); }});
+</script></body></html>

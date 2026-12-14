@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=17">
+<style>
+body.hra{background:linear-gradient(#e5dcff,#b9a6ee)}
+.hraci{display:grid;grid-template:auto minmax(0,1fr) auto/1fr;gap:.6rem;padding:.75rem 1rem 1rem;justify-items:center;overflow:hidden}
+#zadani{border:0;background:#fff;border-radius:1.4rem;padding:.5rem 1.25rem;font:800 clamp(1.15rem,2.3vw,1.9rem)/1.2 var(--nadpis);display:flex;gap:.75rem;align-items:center;justify-content:center;color:var(--ink);text-wrap:balance}#zadani .ik{flex:none}
+#plocha{position:relative;width:100%;min-height:0;display:flex;justify-content:center;align-items:center;gap:2vw}
+.sit{--c:min(9vh,5vw);position:relative;border:0;background:none;padding:0;width:calc(var(--c)*5.4);height:calc(var(--c)*5.4);perspective:calc(var(--c)*16);color:inherit;min-width:0}.sit.velka{--c:min(11vh,12vw)}
+button.sit{background:#ffffffb0;border-radius:1.5rem}button.sit.ta{background:#d9f7d0}button.sit.ne{background:#ffd9d2}
+.obal{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;transition:transform 1.4s ease-in-out}.sklada .obal{transform:rotateX(58deg) rotateZ(32deg)}.velka.sklada .obal{transform:translateY(12%) scale3d(1.6,1.6,1.6) rotateX(58deg) rotateZ(32deg)}.sklada .obal.dvojite{transform:scale3d(1.3,1.3,1.3) rotateX(58deg) rotateZ(212deg)}
+.st{position:absolute;width:var(--c);height:var(--c);transform-style:preserve-3d;transition:transform 1.6s ease-in-out .5s}.st>i{position:absolute;inset:0;background:var(--b);border:.14rem solid #2b1d5c;border-radius:.12rem}
+.obal.dvojite .st>i.dv{background:#ff5a4a;opacity:.85}
+#mriz{display:grid;grid-template-columns:repeat(5,1fr);gap:.2rem;width:min(54vh,44vw);aspect-ratio:1}.ct{border:0;border-radius:.4rem;background:#ffffff90}.ct.ma{background:#ff9d2e;outline:.16rem solid #2b1d5c}
+#nalez{display:flex;flex-wrap:wrap;gap:.5rem;align-content:center;justify-content:center;width:min(30rem,34vw)}#nalez svg{height:min(4.2rem,11vh);width:min(4.2rem,11vh);background:#ffffffa0;border-radius:.6rem;padding:.3rem}#nalez .nic{opacity:.45}
+#dole{display:flex;gap:.8rem;align-items:center;justify-content:center;flex-wrap:wrap}#zprava{margin:0;font:700 1.2rem/1.35 var(--text);flex-basis:100%;text-align:center;min-height:1.35em}
+@media(max-aspect-ratio:1/1){#plocha{flex-direction:column;gap:.6rem}.sit{--c:min(4.2vh,9vw)}.sit.velka{--c:min(9vh,14vw)}#mriz{width:min(40vh,84vw)}#nalez{width:100%;flex:none}#nalez svg{height:min(2.6rem,7vh);width:min(2.6rem,7vh)}}
+@media(max-height:500px){.hraci{padding:.4rem .8rem;gap:.3rem}#dole{gap:.5rem}#zprava{flex-basis:auto;font-size:1rem}#dole .velke{min-height:44px;padding-block:.2rem}#mriz{width:min(50vh,44vw)}}
+</style></head><body><main class="hraci"><button id="zadani" type="button"></button><div id="plocha"></div><div id="dole"></div></main>
+<script src="../../js/kapi.js?v=17"></script>
+<script>
+const $ = s => document.querySelector(s);
+/* tvar = šest políček [x, y]; skládání: krychle se převaluje po síti a každé políčko dostane stěnu */
+const SMERY = [[1, 0], [-1, 0], [0, 1], [0, -1]], BARVY = ['#ff9d2e', '#ffd23f', '#6fcf6a', '#58b7ee', '#ff86b3', '#b48cf2'];
+const ma = (T, x, y) => T.findIndex(c => c[0] === x && c[1] === y);
+/* vrátí pole stěn v pořadí políček (stejná stěna dvakrát = nesloží se) a strom skládání */
+function prevaluj(T) {
+  const st = Array(T.length).fill(null), otec = [], poradi = [0]; st[0] = {d: 'D', n: 'N', v: 'V'}; const op = {D: 'H', H: 'D', N: 'S', S: 'N', V: 'Z', Z: 'V'};
+  for (const i of poradi) for (const [dx, dy] of SMERY) { const j = ma(T, T[i][0] + dx, T[i][1] + dy); if (j < 0 || st[j]) continue; const {d, n, v} = st[i]; st[j] = dx === 1 ? {d: v, n, v: op[d]} : dx === -1 ? {d: op[v], n, v: d} : dy === -1 ? {d: n, n: op[d], v} : {d: op[n], n: d, v}; otec[j] = [i, dx, dy]; poradi.push(j); }
+  return {steny: st.map(s => s.d), otec, poradi};
+}
+const slozi = T => new Set(prevaluj(T).steny).size === 6;
+const norma = T => { const a = Math.min(...T.map(c => c[0])), b = Math.min(...T.map(c => c[1])); return T.map(([x, y]) => [x - a, y - b]).sort((p, q) => p[1] - q[1] || p[0] - q[0]); };
+const klic = T => { let v = [], t = T; for (let z = 0; z < 2; z++) { for (let i = 0; i < 4; i++) { t = t.map(([x, y]) => [-y, x]); v.push(norma(t).join('|')); } t = t.map(([x, y]) => [-x, y]); } return v.sort()[0]; };
+/* všech 35 tvarů ze šesti čtverců, z nich je 11 sítí krychle */
+const VSE = (() => { let s = new Map([['', [[0, 0]]]]); for (let n = 1; n < 6; n++) { const d = new Map(); for (const T of s.values()) for (const [x, y] of T) for (const [a, b] of SMERY) if (ma(T, x + a, y + b) < 0) { const U = [...T, [x + a, y + b]], k = klic(U); if (!d.has(k)) d.set(k, norma(U)); } s = d; } return [...s.values()]; })();
+const SITE = VSE.filter(slozi), NE = VSE.filter(T => !slozi(T) && Math.max(...T.map(c => c[0])) < 5 && Math.max(...T.map(c => c[1])) < 5);
+let G, u, stoji, nakres, nalezene, fronta = [];
+const natoc = T => { let t = T; for (let i = Kapi.nahodne(0, 3); i--;) t = t.map(([x, y]) => [-y, x]); if (Math.random() < .5) t = t.map(([x, y]) => [-x, y]); return norma(t); };
+/* síť jako vnořené stěny, aby se skládala kolem skutečných hran */
+function sitHtml(T) {
+  /* kořenem je políčko s nejvíc sousedy, ať se krychle skládá doprostřed */
+  const sous = c => SMERY.filter(([a, b]) => ma(T, c[0] + a, c[1] + b) >= 0).length, K = [...T].sort((a, b) => sous(b) - sous(a)), {steny, otec, poradi} = prevaluj(K), deti = K.map(() => []);
+  poradi.slice(1).forEach(j => deti[otec[j][0]].push(j)); const w = Math.max(...T.map(c => c[0])) + 1, h = Math.max(...T.map(c => c[1])) + 1;
+  const kus = (j, r) => { const [, dx, dy] = otec[j] || [0, 0, 0], p = r ? '' : `left:${dx * 100}%;top:${dy * 100}%;transform-origin:${dx === 1 ? '0 50%' : dx === -1 ? '100% 50%' : dy === 1 ? '50% 0' : '50% 100%'};`, o = r ? '' : dx ? `rotateY(${dx * -90}deg)` : `rotateX(${dy * 90}deg)`, dv = steny.indexOf(steny[j]) !== j || steny.lastIndexOf(steny[j]) !== j;
+    return `<div class="st" data-o="${o}" style="${p}${r ? `left:calc(var(--c)*${K[0][0] - w / 2});top:calc(var(--c)*${K[0][1] - h / 2})` : ''}"><i class="${dv ? 'dv' : ''}" style="--b:${BARVY[j]}"></i>${deti[j].map(d => kus(d)).join('')}</div>`; };
+  return `<div class="obal">${kus(0, 1)}</div>`;
+}
+function sloz(el) { el.classList.add('sklada'); el.querySelectorAll('.st').forEach(s => s.style.transform = s.dataset.o); if (el.querySelector('.dv')) setTimeout(() => el.querySelector('.obal')?.classList.add('dvojite'), 2000); }
+const zad = t => $('#zadani').innerHTML = `<span>${t}</span>`, zprava = t => { const z = $('#zprava'); if (z) z.textContent = t; };
+const obrazek = T => `<svg viewBox="-.2 -.2 5.400 5.400">${norma(T).map(([x, y]) => `<rect x="${x}" y="${y}" width="1" height="1" fill="#ff9d2e" stroke="#2b1d5c" stroke-width=".1"/>`).join('')}</svg>`;
+function nove() {
+  stoji = false; const L = G.uroven;
+  if (L === 0) { if (!fronta.length) fronta = Kapi.zamichej([1, 1, 1, 0, 0, 0]); const ano = fronta.pop(); do u = {ano, T: natoc(Kapi.vyber(ano ? SITE : NE))}; while (klic(u.T) === nove.minule); nove.minule = klic(u.T);
+    zad('Složí se z toho krychle?'); $('#plocha').innerHTML = `<div class="sit velka">${sitHtml(u.T)}</div>`; $('#dole').innerHTML = '<p id="zprava" aria-live="polite"></p><button type="button" class="velke" data-a="1">Ano, složí</button><button type="button" class="velke svetle" data-a="0">Ne, nesloží</button>'; }
+  else if (L === 1) { const d = natoc(Kapi.vyber(SITE)), z = Kapi.zamichej(NE).slice(0, 2).map(natoc); u = {d}; zad('Jen z jedné sítě se složí krychle. Která to je?'); $('#plocha').innerHTML = Kapi.zamichej([d, ...z]).map(T => `<button type="button" class="sit" data-s="${slozi(T) ? 1 : 0}" aria-label="síť">${sitHtml(T)}</button>`).join(''); $('#dole').innerHTML = '<p id="zprava" aria-live="polite"></p>'; }
+  else { nakres = []; zad(`Nakresli síť krychle. Existuje jich jedenáct, máš ${nalezene.length}.`); $('#plocha').innerHTML = `<div id="mriz">${Array.from({length: 25}, (_, i) => `<button type="button" class="ct" data-i="${i}" aria-label="políčko ${i + 1}"></button>`).join('')}</div><div id="nalez">${Array.from({length: 11}, (_, i) => nalezene[i] ? obrazek(nalezene[i]) : '<svg class="nic" viewBox="0 0 5 5"></svg>').join('')}</div>`;
+    $('#dole').innerHTML = '<p id="zprava" aria-live="polite">Ťukni na šest políček.</p><button type="button" class="velke" id="sloz" disabled>Složit</button><button type="button" class="velke svetle" id="smaz">Smazat</button>'; }
+}
+async function dal(ok, kolik = 3600) { const beh = G.beh; await Kapi.pockej(2300); if (beh !== G.beh) return; if (ok) { if (G.bod()) return; } else Kapi.zvuk('ne'); await Kapi.pockej(kolik - 2300); if (beh === G.beh) nove(); }
+$('#plocha').onclick = e => {
+  if (stoji) return; const s = e.target.closest('button.sit'), c = e.target.closest('.ct');
+  if (s) { stoji = true; const ok = s.dataset.s === '1'; document.querySelectorAll('button.sit').forEach(b => { if (b === s || b.dataset.s === '1') sloz(b); }); s.classList.add(ok ? 'ta' : 'ne'); setTimeout(() => zprava(ok ? 'Ano, všech šest stěn je na svém místě.' : 'Tady se dvě stěny překryjí a jedna chybí. Podívej se na tu, která se složila.'), 2000); dal(ok, ok ? 4200 : 6000); }
+  if (c) { const i = +c.dataset.i, p = [i % 5, i / 5 | 0], k = ma(nakres, ...p); if (k >= 0) nakres.splice(k, 1); else if (nakres.length < 6) nakres.push(p); else return zprava('Síť krychle má jen šest políček.'); c.classList.toggle('ma'); Kapi.zvuk('klik'); $('#sloz').disabled = nakres.length < 6; zprava(nakres.length < 6 ? `Ještě ${6 - nakres.length}.` : 'Můžeš skládat.'); }
+};
+$('#dole').onclick = e => {
+  const b = e.target.closest('button'); if (!b || stoji) return;
+  if (b.dataset.a) { stoji = true; document.querySelectorAll('#dole button').forEach(x => x.disabled = true); sloz($('.sit')); const ok = +b.dataset.a === u.ano; setTimeout(() => zprava(`${ok ? 'Přesně tak.' : 'Podívej se.'} ${u.ano ? 'Krychle je celá.' : 'Červené stěny se překrývají a jinde je díra.'}`), 2000); dal(ok, ok ? 4400 : 5600); }
+  if (b.id === 'smaz') nove();
+  if (b.id === 'sloz') slozVlastni();
+};
+async function slozVlastni() {
+  const T = norma(nakres), beh = G.beh; if (prevaluj(T).poradi.length < 6) { Kapi.zvuk('ne'); return zprava('Políčka musí držet pohromadě stranou.'); }
+  stoji = true; document.querySelectorAll('#dole button').forEach(x => x.disabled = true); const m = $('#mriz'); m.outerHTML = `<div class="sit velka" id="mriz2">${sitHtml(T)}</div>`; await Kapi.pockej(60); if (beh !== G.beh) return; sloz($('#mriz2')); await Kapi.pockej(2300); if (beh !== G.beh) return;
+  const ok = slozi(T), uz = nalezene.some(x => klic(x) === klic(T)); if (ok && !uz) { nalezene.push(T); Kapi.pamet.uloz('krychle', nalezene); zprava('Našli jste novou síť!'); if (G.bod()) return; } else { Kapi.zvuk('ne'); zprava(ok ? 'Tahle se složí, ale už ji máš. Může být jen otočená nebo převrácená.' : 'Červené stěny se překrývají. Zkus to jinak.'); }
+  await Kapi.pockej(ok && !uz ? 1800 : 3400); if (beh === G.beh) nove();
+}
+Kapi.hra({id: 'rozbal-krychli', nazev: 'Rozbal krychli', svet: 'skola', kol: [6, 5, 11], urovne: ['složí se?', 'najdi síť', 'všech 11'], start(g) { G = g; fronta = []; nalezene = []; nove(); }});
+</script></body></html>

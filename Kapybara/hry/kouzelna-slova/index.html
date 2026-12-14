@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=17">
+<style>
+body.hra{background:#a8e0f2}
+.hraci{display:grid;grid-template:auto minmax(0,1fr) auto/1fr;gap:.6rem;padding:.75rem 1rem 1rem;justify-items:center;overflow:hidden;background:linear-gradient(#c9eefb 0 60%,#9adb83 60%,#6dbb5c)}
+#zadani{border:0;background:#fff;border-radius:1.4rem;padding:.5rem 1.25rem;font:800 clamp(1.15rem,2.3vw,1.9rem)/1.2 var(--nadpis);display:flex;gap:.75rem;align-items:center;justify-content:center;color:var(--ink);text-wrap:balance}#zadani .ik{flex:none}
+#scena{position:relative;width:min(100%,62rem);min-height:0;--v:min(46vh,30vw)}
+#scena>img{position:absolute;bottom:3%;width:var(--v);height:var(--v);object-fit:contain}#a{left:8%}#b{right:8%}#vec{width:calc(var(--v)*.42)!important;height:calc(var(--v)*.42)!important;bottom:3%;translate:-50% 0;left:50%;transition:left .9s ease-in-out;z-index:2}#vec.a{left:calc(8% + var(--v)*1.12)}#vec.b{left:calc(92% - var(--v)*1.12)}
+.bub{position:absolute;background:#fff;border-radius:1.5rem;padding:.6rem 1.3rem;font:800 clamp(1.4rem,2.8vw,2.4rem)/1.1 var(--nadpis);top:2%;z-index:3;animation:bub .25s;max-width:46%}.bub.l{left:10%}.bub.r{right:10%}@keyframes bub{0%{scale:.5;opacity:0}}
+.zname{position:absolute;z-index:4;bottom:calc(var(--v)*.93);width:calc(var(--v)*.3)}.zname.r{right:calc(8% + var(--v)*.33)}.zname.l{left:calc(8% + var(--v)*.33)}.zname svg{display:block;width:100%}.zname{animation:bub .3s}
+#scena.dobre>img:not(#vec){animation:hop .5s ease-in-out 3}@keyframes hop{50%{transform:translateY(-8%)}}#scena.divne #b{animation:kroutí .5s ease-in-out 3}@keyframes kroutí{25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+#slova{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}.sl{border:0;border-radius:1.5rem;background:#fff;color:var(--ink);font:800 clamp(1.4rem,2.6vw,2.2rem)/1 var(--nadpis);padding:.8rem 1.4rem .7rem;box-shadow:0 .4rem 0 #12343a50;display:flex;align-items:center;gap:.6rem;min-height:4rem}.sl svg{width:2.6rem;height:2.6rem;flex:none}.sl:disabled{opacity:.5}.sl.zkus{opacity:.55}
+@media(max-aspect-ratio:1/1){#scena{--v:min(34vh,42vw)}#a{left:0!important}#b{right:0!important}#vec{bottom:calc(var(--v)*1.05)!important}#vec.a{left:calc(var(--v)*.5)!important}#vec.b{left:calc(100% - var(--v)*.5)!important}.zname.r{right:calc(var(--v)*.33)}.zname.l{left:calc(var(--v)*.33)}.bub{max-width:80%}.sl{padding:.6rem .9rem;gap:.4rem}#slova{gap:.6rem}}
+@media(max-height:500px){.hraci{padding:.4rem .8rem;gap:.3rem}.sl{min-height:44px;padding-block:.3rem}.sl svg{width:1.9rem;height:1.9rem}#scena{--v:44vh}}
+</style></head><body><main class="hraci"><button id="zadani" type="button"></button><div id="scena"></div><div id="slova"></div></main>
+<script src="../../js/kapi.js?v=17"></script>
+<script>
+const $ = s => document.querySelector(s);
+/* slovo: [nápis, barva, značka, co se stane, když se nehodí] */
+const SLOVA = {
+  prosim: ['Prosím', '#2e83dd', 'M14 30q0-6 5-6h3v-9a3 3 0 0 1 6 0v9h3q5 0 5 6l-3 10H17z', 'Prosím? A o co prosí?'],
+  dekuji: ['Děkuji', '#e8387a', 'M24 40C6 27 9 12 18 12c4 0 6 3 6 5c0-2 2-5 6-5c9 0 12 15-6 28z', 'Děkuji? Ale za co děkuje?'],
+  promin: ['Promiň', '#8d4fd1', 'M12 18a12 10 0 0 1 24 0q0 9-10 10l-8 8v-9q-6-2-6-9z', 'Promiň? Vždyť se nic zlého nestalo.'],
+  ahoj: ['Ahoj', '#f08a1a', 'M16 40V20a3 3 0 0 1 5 0v-6a3 3 0 0 1 5 0v6a3 3 0 0 1 5 0v4q3-4 5-1L31 40z', 'Ahoj? Tím se teď nic nevyřeší.'],
+  chut: ['Dobrou chuť', '#3fa845', 'M14 10v10q0 4 4 4v16M14 10v8M18 10v14M22 10v10q0 4-4 4M32 40V10q-6 4-6 16h6', 'Dobrou chuť? Ale nikdo nic nejí.'],
+  noc: ['Dobrou noc', '#3a4ea8', 'M30 34A14 14 0 1 1 24 9a11 11 0 0 0 6 25z', 'Dobrou noc? Ještě se nejde spát.'],
+  pomuzu: ['Pomůžu ti', '#12908a', 'M10 26l8-8 6 4 6-4 8 8-14 13z', 'Pomůžu ti? Ale s čím?'],
+  pojd: ['Pojď si hrát', '#d8382c', 'M24 10a14 14 0 1 0 .1 0M10 24h28M24 10q-9 14 0 28M24 10q9 14 0 28', 'Hrát si můžou až potom.'],
+  nashle: ['Na shledanou', '#6b3f22', 'M16 40V10h16v30zM27 26h1', 'Na shledanou? Vždyť nikdo neodchází.']
+};
+/* [kdo mluví, komu, věc a u koho je, co se stalo, správné slovo, co se stane potom, další nabízená slova] */
+const SCENY = [[
+  ['zvirata/kralik', 'zvirata/medved', 'zbozi/mic', 'b', 'Králík by si chtěl půjčit míč, který má medvěd. Co řekne?', 'prosim', 'Medvěd se usmál a míč půjčil.', 1],
+  ['zvirata/jezek', 'zvirata/liska', 'zbozi/jablko', 'a', 'Liška dala ježkovi jablko. Co ježek řekne?', 'dekuji', 'Liška má radost, že se jablko líbí.'],
+  ['zvirata/prase', 'zvirata/ovce', '', '', 'Prasátko šláplo ovečce na nohu. Co řekne?', 'promin', 'Ovečka se už nezlobí. Skoro to nebolí.'],
+  ['zvirata/pes', 'zvirata/kocka', 'zbozi/auticko', 'b', 'Pes omylem rozbil kočce autíčko. Co řekne?', 'promin', 'Kočka se už nezlobí. Autíčko spolu opraví.'],
+  ['zvirata/zaba', 'zvirata/kachna', 'zbozi/pastelky', 'b', 'Žába by si chtěla půjčit pastelky od kachničky. Co řekne?', 'prosim', 'Kachnička pastelky ráda půjčila.', 1],
+  ['vlacek/opice', 'vlacek/slon', 'zbozi/banan', 'a', 'Slon podal opičce banán, na který nedosáhla. Co opička řekne?', 'dekuji', 'Slon jí příště zase rád pomůže.'],
+  ['zvirata/kun', 'zvirata/krava', 'zbozi/mrkev', 'a', 'Kráva se s koněm rozdělila o mrkev. Co řekne kůň?', 'dekuji', 'Kráva má radost. Společně jim chutná víc.'],
+  ['vlacek/vlk', 'zvirata/koza', 'zbozi/kniha', 'b', 'Vlk by si chtěl prohlédnout knížku, kterou má koza. Co řekne?', 'prosim', 'Koza mu knížku ráda ukázala.', 1],
+  ['vlacek/tygr', 'zvirata/mys', 'zbozi/dzus', 'b', 'Tygr rozlil myšce džus. Co řekne?', 'promin', 'Myška odpustila. Džus spolu utřeli.']
+], [
+  ['zvirata/sova', 'zvirata/mys', '', '', 'Sova ráno potkala myšku. Co jí řekne?', 'ahoj', 'Myška se usmála. Hned je veseleji.', 0, ['noc', 'promin']],
+  ['zvirata/medved', 'zvirata/liska', 'zbozi/pizza', 's', 'Medvěd a liška si sedli k obědu. Co si řeknou?', 'chut', 'Pustili se do jídla a moc jim chutnalo.', 0, ['noc', 'promin']],
+  ['zvirata/jezek', 'zvirata/kralik', 'zbozi/medved', 'b', 'Venku je tma a králík jde spát. Co mu řekne ježek?', 'noc', 'Králík zavřel oči a hned usnul.', 0, ['chut', 'pojd']],
+  ['zvirata/krava', 'zvirata/kun', 'zbozi/batoh', 'b', 'Kůň nemůže unést těžký batoh. Co mu řekne kráva?', 'pomuzu', 'Ve dvou je batoh najednou lehký.', 0, ['chut', 'noc']],
+  ['vlacek/opice', 'vlacek/tygr', 'zbozi/mic', 'a', 'Tygr sedí sám a je mu smutno. Co mu řekne opička?', 'pojd', 'Tygr už není sám. Hrají si celé odpoledne.', 0, ['nashle', 'chut']],
+  ['zvirata/pes', 'zvirata/koza', '', '', 'Pes byl u kozy na návštěvě a jde domů. Co jí řekne?', 'nashle', 'Koza mu zamávala. Těší se na příště.', 0, ['chut', 'prosim']],
+  ['vlacek/lev', 'zvirata/zaba', '', '', 'Žába spadla a nemůže vstát. Co jí řekne lev?', 'pomuzu', 'Žába už zase stojí. Je ráda, že má kamaráda.', 0, ['ahoj', 'nashle']]
+]];
+const SRDCE = '<svg viewBox="0 0 48 48"><path d="M24 43C2 27 6 8 17 8c5 0 7 4 7 6c0-2 2-6 7-6c11 0 15 19-7 35z" fill="#e8387a"/></svg>', OTAZ = '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#ffd23f"/><path d="M17 18q0-8 7-8t7 7q0 5-7 8v4" fill="none" stroke="#12343a" stroke-width="5" stroke-linecap="round"/><circle cx="24" cy="37" r="3.2" fill="#12343a"/></svg>';
+let G, s, stoji, fronta = [];
+const znacka = k => `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="${SLOVA[k][1]}"/><g transform="translate(4.800 4.800) scale(.8)" fill="none" stroke="#fff" stroke-width="3.500" stroke-linejoin="round" stroke-linecap="round"><path d="${SLOVA[k][2]}"/></g></svg>`;
+function scena() { const p = {a: 'a', b: 'b', s: ''}[s[3]]; $('#scena').className = ''; $('#scena').innerHTML = `<img id="a" src="../../img/${s[0]}.webp" alt="" draggable="false"><img id="b" src="../../img/${s[1]}.webp" alt="" draggable="false">${s[2] ? `<img id="vec" class="${p}" src="../../img/${s[2]}.webp" alt="" draggable="false">` : ''}`; }
+function nove() {
+  stoji = false; if (!fronta.length) fronta = Kapi.zamichej(SCENY[G.uroven]); s = fronta.pop(); scena();
+  $('#zadani').innerHTML = `<span>${s[4]}</span>${Kapi.ikona('zvuk')}`; const V = G.uroven ? Kapi.zamichej([s[5], ...s[8]]) : ['prosim', 'dekuji', 'promin'];
+  $('#slova').innerHTML = V.map(k => `<button type="button" class="sl" data-k="${k}">${znacka(k)}${SLOVA[k][0]}</button>`).join(''); Kapi.rekni(s[4]);
+}
+$('#zadani').onclick = () => Kapi.rekni(s[4]);
+const pridej = h => $('#scena').insertAdjacentHTML('beforeend', h);
+$('#slova').onclick = async e => {
+  const b = e.target.closest('.sl'); if (!b || stoji) return; stoji = true; const k = b.dataset.k, ok = k === s[5], beh = G.beh, T = [...document.querySelectorAll('.sl')]; T.forEach(t => t.disabled = true);
+  pridej(`<div class="bub l">${SLOVA[k][0]}${k === 'pojd' || k === 'pomuzu' ? '!' : '.'}</div>`); Kapi.zvuk('plop'); Kapi.rekni(`${SLOVA[k][0]}.`); await Kapi.pockej(900); await Kapi.domluv(); if (beh !== G.beh) return;
+  if (ok) { $('#scena').classList.add('dobre'); pridej(`<div class="zname r">${SRDCE}</div>`); if (s[7]) $('#vec').className = 'a'; Kapi.rekni(s[6]); if (!G.bod()) { await Kapi.pockej(2200); await Kapi.domluv(); if (beh === G.beh) nove(); } return; }
+  /* i nevhodné slovo se přehraje a scénka se vrátí na začátek */
+  $('#scena').classList.add('divne'); pridej(`<div class="zname r">${OTAZ}</div>`); Kapi.rekni(`${SLOVA[k][3]} Zkus jiné slovíčko.`); await Kapi.pockej(2200); await Kapi.domluv(); if (beh !== G.beh) return; scena(); stoji = false; T.forEach(t => t.disabled = false); b.classList.add('zkus');
+};
+Kapi.hra({id: 'kouzelna-slova', nazev: 'Kouzelná slovíčka', svet: 'skolka', kol: 5, urovne: ['prosím, děkuji, promiň', 'další slovíčka'], start(g) { G = g; fronta = []; nove(); }});
+</script></body></html>

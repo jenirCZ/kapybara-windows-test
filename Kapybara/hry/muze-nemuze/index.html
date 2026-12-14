@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=17">
+<style>
+body.hra{background:#8fd3f0}
+.hraci{display:grid;grid-template:auto minmax(0,1fr) auto/1fr;gap:.6rem;padding:.75rem 1rem 1rem;justify-items:center;overflow:hidden;background:linear-gradient(#bfe9fb 0 62%,#8fd67a 62%,#62b455)}
+#zadani{border:0;background:#fff;border-radius:1.4rem;padding:.5rem 1.25rem;font:800 clamp(1.15rem,2.3vw,1.9rem)/1.2 var(--nadpis);display:flex;gap:.75rem;align-items:center;justify-content:center;color:var(--ink);text-wrap:balance}#zadani .ik{flex:none}
+#scena{position:relative;width:100%;min-height:0;--v:min(50vh,42vw)}
+#scena img{position:absolute;object-fit:contain;transition:transform .5s}
+#scena .kdo{width:calc(var(--v)*.78);height:calc(var(--v)*.78);left:50%;bottom:6%;translate:-50% 0;z-index:2}#scena .co{width:calc(var(--v)*.8);height:calc(var(--v)*.8);left:50%;bottom:0;translate:-50% 0;z-index:1}
+.na .kdo{bottom:calc(var(--v)*.42)!important;width:calc(var(--v)*.6)!important;height:calc(var(--v)*.6)!important}
+.vedle .kdo{left:calc(50% - var(--v)*.36)!important}.vedle .co{left:calc(50% + var(--v)*.38)!important;width:calc(var(--v)*.5)!important;height:calc(var(--v)*.5)!important;bottom:6%!important;z-index:3!important}
+.leti .kdo{bottom:36%!important}.pod .kdo{bottom:0!important}.pod .co{bottom:calc(var(--v)*.6)!important;width:calc(var(--v)*.5)!important;height:calc(var(--v)*.5)!important}
+#scena.voda{background:linear-gradient(#0000 20%,#3fb2cfcc 20%);border-radius:1.5rem}
+.leti .kdo{animation:vznasi 2.4s ease-in-out infinite}@keyframes vznasi{50%{translate:-50% -7%}}
+.hraje .kdo{animation:skace .5s ease-in-out 4}@keyframes skace{50%{transform:translateY(-12%) rotate(-5deg)}}
+.hraje.na .co,.hraje.jede img{animation:jede 2s ease-in-out}@keyframes jede{30%{transform:translateX(-25vw)}31%{transform:translateX(-25vw)}70%{transform:translateX(25vw)}}
+.spadne .kdo{animation:spadne 1.1s ease-in forwards}@keyframes spadne{30%{transform:translateY(-15%) rotate(8deg)}100%{transform:translateY(var(--pad,42%)) rotate(95deg)}}
+#volby{display:flex;gap:1.2rem;justify-content:center;flex-wrap:wrap}.volba{border:0;border-radius:1.5rem;background:#fff;display:flex;align-items:center;gap:.7rem;padding:.5rem 1.6rem .5rem .7rem;font:800 clamp(1.4rem,2.6vw,2.2rem)/1 var(--nadpis);color:var(--ink);box-shadow:0 .4rem 0 #12343a50}.volba svg{width:3.4rem;height:3.4rem}.volba.ta{outline:.35rem solid var(--hlubina)}.volba:disabled:not(.ta){opacity:.45}
+@media(max-aspect-ratio:1/1){#scena{--v:min(44vh,78vw)}#scena.vedle{--v:min(44vh,60vw)}.volba{padding-right:1rem}#volby{gap:.6rem}.volba svg{width:2.6rem;height:2.6rem}}
+@media(max-height:500px){.hraci{padding:.4rem .8rem;gap:.3rem}.volba{padding-block:.25rem}.volba svg{width:2.4rem;height:2.4rem}#scena{--v:46vh}}
+</style></head><body><main class="hraci"><button id="zadani" type="button"></button><div id="scena"></div><div id="volby"></div></main>
+<script src="../../js/kapi.js?v=17"></script>
+<script>
+const $ = s => document.querySelector(s);
+/* [kdo, s čím (nebo prázdné), jak stojí, otázka, může?, proč, druh: z = zvířata, v = všechno možné] */
+const SCENY = [
+  ['zvirata/ryba', 'doprava/kolo', 'na', 'Může ryba jet na kole?', 0, 'Ryba nemá nohy a potřebuje vodu.', 'z'],
+  ['vlacek/slon', 'zbozi/balonek', 'pod', 'Může slon odletět na balónku?', 0, 'Slon je moc těžký. Balónek ho neuzvedne.', 'z'],
+  ['zvirata/prase', '', 'leti', 'Může prase létat?', 0, 'Prase nemá křídla.', 'z'],
+  ['zvirata/sova', '', 'leti', 'Může sova létat?', 1, 'Sova má křídla a létá hlavně v noci.', 'z'],
+  ['zvirata/vcela', '', 'leti', 'Může včela létat?', 1, 'Včela létá z květu na květ.', 'z'],
+  ['zvirata/ryba', '', 'leti voda', 'Může ryba plavat ve vodě?', 1, 'Ryba ve vodě žije.', 'z'],
+  ['zvirata/kocka', 'doprava/autobus', 'na', 'Může kočka řídit autobus?', 0, 'Autobus řídí řidič. Kočka by nedosáhla na pedály.', 'z'],
+  ['vlacek/opice', 'zbozi/banan', 'vedle', 'Může opička sníst banán?', 1, 'Opice mají ovoce rády.', 'z'],
+  ['zvirata/kun', 'zbozi/jablko', 'vedle', 'Může kůň sníst jablko?', 1, 'Kůň si na jablku rád pochutná.', 'z'],
+  ['zvirata/medved', 'zbozi/auticko', 'vedle', 'Může medvěd sníst autíčko?', 0, 'Autíčko není k jídlu.', 'z'],
+  ['zvirata/krava', 'zbozi/vejce', 'vedle', 'Může kráva snést vejce?', 0, 'Vejce snáší slepice. Kráva dává mléko.', 'z'],
+  ['zvirata/slepice', 'zbozi/vejce', 'vedle', 'Může slepice snést vejce?', 1, 'Z některých vajec se vylíhnou kuřátka.', 'z'],
+  ['vlacek/lev', 'vlacek/iglu', 'vedle', 'Může lev bydlet v iglú?', 0, 'Lvi žijí tam, kde je teplo.', 'z'],
+  ['zvirata/pes', 'zbozi/mic', 'vedle', 'Může si pes hrát s míčem?', 1, 'Psi běhají za míčem moc rádi.', 'z'],
+  ['vlacek/dum', '', '', 'Může jít dům na procházku?', 0, 'Dům nemá nohy. Stojí pořád na místě.', 'v'],
+  ['doprava/lod', 'doprava/autobus', 'vedle', 'Může loď jezdit po silnici?', 0, 'Loď pluje po vodě. Po silnici jezdí auta.', 'v'],
+  ['doprava/raketa', '', 'leti', 'Může raketa letět do vesmíru?', 1, 'Rakety vozí do vesmíru astronauty.', 'v'],
+  ['doprava/traktor', '', 'leti', 'Může traktor létat?', 0, 'Traktor nemá křídla a je těžký. Jezdí po poli.', 'v'],
+  ['doprava/letadlo', '', 'leti', 'Může letadlo létat?', 1, 'Letadlo má křídla a silné motory.', 'v'],
+  ['satnik/snehule', 'satnik/slunce', 'pod', 'Může sluníčko roztavit sněhule?', 0, 'Sluníčko roztaví sníh, ale sněhule ne.', 'v'],
+  ['zbozi/zmrzlina', 'satnik/slunce', 'pod', 'Může na sluníčku roztát zmrzlina?', 1, 'Zmrzlina je studená a v teple se rozteče.', 'v'],
+  ['zbozi/kniha', 'zbozi/pizza', 'vedle', 'Může si kniha objednat pizzu?', 0, 'Kniha neumí mluvit ani jíst.', 'v'],
+  ['satnik/postava', 'satnik/destnik', 'vedle', 'Může kluk otevřít deštník?', 1, 'Deštník se hodí, když prší.', 'v'],
+  ['zbozi/brambora', 'doprava/kolobezka', 'na', 'Může brambora jezdit na koloběžce?', 0, 'Brambora roste v zemi a neumí se hýbat.', 'v'],
+  ['doprava/hasici', '', '', 'Může hasičské auto houkat?', 1, 'Houká, aby mu ostatní auta uhnula.', 'v'],
+  ['zbozi/jablko', '', 'leti', 'Může jablko spadnout nahoru?', 0, 'Všechno padá dolů na zem.', 'v']
+];
+const KDO = ['zvirata/ryba', 'vlacek/slon', 'zvirata/prase', 'zvirata/kocka', 'zvirata/zaba', 'zvirata/krava', 'zvirata/jezek', 'vlacek/lev', 'zbozi/rohlik', 'zbozi/okurka', 'zvirata/medved', 'kapi/klid'], S_CIM = [['doprava/kolo', 'na'], ['doprava/raketa', 'na'], ['doprava/traktor', 'na'], ['doprava/lod', 'na'], ['zbozi/balonek', 'pod'], ['satnik/destnik', 'vedle'], ['zbozi/pizza', 'vedle'], ['doprava/kolobezka', 'na'], ['vlacek/iglu', 'vedle'], ['zbozi/sluchatka', 'vedle'], ['zbozi/mic', 'vedle'], ['doprava/letadlo', 'na']];
+const ANO = '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="23" fill="#3fa845"/><path d="M12 25l9 9 16-19" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>', NE = '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="23" fill="#d8382c"/><path d="M15 15l18 18M33 15L15 33" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg>';
+let G, s, stoji, fronta = [], minule = '';
+const VYMYSL = 'Vymyslel jsem legrační obrázek. Může se to stát? Pověz mi proč.';
+const zad = () => G.uroven === 2 ? VYMYSL : s[3];
+const obr = (a, t) => a ? `<img class="${t}" src="../../img/${a}.webp" alt="" draggable="false">` : '';
+function nove() {
+  stoji = false;
+  if (G.uroven === 2) { let a, b; do { a = Kapi.vyber(KDO); b = Kapi.vyber(S_CIM); } while (a + b[0] === minule); minule = a + b[0]; s = [a, b[0], b[1]]; }
+  else { if (!fronta.length) { const d = SCENY.filter(x => x[6] === (G.uroven ? 'v' : 'z')), a = Kapi.zamichej(d.filter(x => x[4])), n = Kapi.zamichej(d.filter(x => !x[4])); fronta = Kapi.zamichej([...a.slice(0, 3), ...n.slice(0, 3)]); } s = fronta.pop(); }
+  $('#scena').className = s[2]; $('#scena').innerHTML = obr(s[0], 'kdo') + obr(s[1], 'co'); $('#zadani').innerHTML = `<span>${zad()}</span>${Kapi.ikona('zvuk')}`;
+  $('#volby').innerHTML = G.uroven === 2 ? '<button type="button" class="velke" id="jiny">Jiný obrázek</button>' : `<button type="button" class="volba" data-a="1">${ANO}Může</button><button type="button" class="volba" data-a="0">${NE}Nemůže</button>`;
+  Kapi.rekni(zad());
+}
+$('#zadani').onclick = () => Kapi.rekni(zad());
+$('#volby').onclick = async e => {
+  if (e.target.closest('#jiny')) { Kapi.zvuk('plop'); return nove(); }
+  const b = e.target.closest('.volba'); if (!b || stoji) return; stoji = true; const beh = G.beh, ok = +b.dataset.a === s[4]; b.classList.add('ta'); document.querySelectorAll('.volba').forEach(x => x.disabled = true);
+  $('#scena').classList.add(s[4] ? 'hraje' : 'spadne'); if (!ok) Kapi.zvuk('ne');
+  Kapi.rekni(ok ? `${s[4] ? 'Ano, to se může stát.' : 'Správně, to se stát nemůže.'} ${s[5]}` : `Podívej se ještě jednou. ${s[5]}`);
+  if (ok && G.bod()) return; await Kapi.pockej(ok ? 2600 : 2800); await Kapi.domluv(); if (beh !== G.beh) return; if (!ok) fronta.unshift(s); nove();
+};
+Kapi.hra({id: 'muze-nemuze', nazev: 'Může se to stát?', svet: 'skolka', kol: [6, 6, 0], urovne: ['zvířata', 'všechno možné', 'vymyšlené'], start(g) { G = g; fronta = []; nove(); }});
+</script></body></html>

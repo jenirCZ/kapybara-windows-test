@@ -6,19 +6,20 @@ body.hra{background:#f3dcc0}
 .hraci{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:.75rem 1.25rem;padding:.75rem 1.25rem 1rem;justify-items:center;align-items:center}
 #zadani{border:0;background:#fff;border-radius:1.4rem;padding:.5rem 1.25rem;font:800 clamp(1.2rem,2.5vw,2rem)/1.2 var(--nadpis);display:flex;gap:.75rem;align-items:center;justify-content:center;color:var(--ink);text-wrap:balance}#zadani .ik{flex:none}#zadani{grid-column:1/-1}
 #pokoj{position:relative;width:100%;height:100%;min-height:0;display:flex;align-items:end;justify-content:center;gap:2%}
-#okno{align-self:start;width:38%;aspect-ratio:1;max-height:60%;background:linear-gradient(#8fd3f5,#dff4fb);border:.7rem solid #fff;border-radius:1.2rem;box-shadow:0 .4rem 0 #c9a27a;overflow:hidden;display:grid;place-items:center}#okno img{width:84%;height:84%;object-fit:contain}#okno.dest,#okno.vitr{background:linear-gradient(#8ea4b5,#cfdbe2)}#okno.slunce{background:linear-gradient(#4fb6f0,#c9ecfb)}
-#ja{--v:min(54vh,25vw);position:relative;flex:none;height:var(--v);width:calc(var(--v)*.898);margin:auto 0 5%}#ja>img:not(.na){position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%}
-#ja .na{position:absolute;transform:translate(-50%,-50%);pointer-events:none;object-fit:contain;animation:skoc .3s}@keyframes skoc{0%{scale:1.4}}
+#vlevo{width:38%;height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;gap:.5rem;min-height:0}#burtik{height:44%;max-width:90%;object-fit:contain;object-position:50% 100%}
+#okno{height:48%;max-width:100%;aspect-ratio:1;background:linear-gradient(#8fd3f5,#dff4fb);border:.7rem solid #fff;border-radius:1.2rem;box-shadow:0 .4rem 0 #c9a27a;overflow:hidden;display:grid;place-items:center}#okno img{width:84%;height:84%;object-fit:contain}#okno.dest,#okno.vitr{background:linear-gradient(#8ea4b5,#cfdbe2)}#okno.slunce{background:linear-gradient(#4fb6f0,#c9ecfb)}
+#ja{--v:min(calc(100vh - 11rem),46vw);position:relative;flex:none;height:var(--v);width:calc(var(--v)*.6226)}#ja>img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#ja .na{animation:skoc .3s}@keyframes skoc{0%{scale:1.1;opacity:.3}}
 #ja.trese{animation:trese .12s linear 10}@keyframes trese{25%{translate:-.4rem 0}75%{translate:.4rem 0}}
 #skrin{display:grid;grid-template-columns:repeat(var(--s),minmax(0,1fr));gap:.75rem;width:100%;max-height:100%;background:#c98d55;border:.8rem solid #a96f3a;border-radius:1.6rem;padding:.75rem;align-content:center}
-.kus{border:0;background:#fff5e2;border-radius:1.2rem;padding:8%;aspect-ratio:1;max-height:calc((100vh - 13rem)/var(--r));width:100%;display:grid;place-items:center}.kus img{width:100%;height:100%;object-fit:contain;display:block;min-height:0;pointer-events:none}.kus.pryc{visibility:hidden}.k-duch.kus{background:none}
-@media(max-aspect-ratio:1/1){.hraci{grid-template:auto minmax(0,1fr) auto/1fr;gap:.6rem;padding:.75rem}#skrin{--s:var(--sv)!important;border-width:.5rem;padding:.5rem;gap:.5rem}.kus{max-height:none}#ja{--v:min(36vh,56vw)}}
-</style></head><body><main class="hraci"><button id="zadani" type="button"></button><div id="pokoj"><div id="okno"></div><div id="ja"></div></div><div id="skrin"></div></main>
+.kus{border:0;background:#fff5e2;border-radius:1.2rem;padding:8%;aspect-ratio:1;max-height:calc((100vh - 13rem)/var(--r));width:100%;display:grid;place-items:center}.kus img{width:100%;height:100%;object-fit:contain;display:block;min-height:0;pointer-events:none}.kus[data-tah="bryle"] img{translate:0 -24%}.kus.pryc{visibility:hidden}.k-duch.kus{background:none}
+@media(max-aspect-ratio:1/1){.hraci{grid-template:auto minmax(0,1fr) auto/1fr;gap:.6rem;padding:.75rem}#skrin{--s:var(--sv)!important;border-width:.5rem;padding:.5rem;gap:.5rem}.kus{max-height:calc(25vh/var(--rv))}#ja{height:min(100%,88vw);width:auto;aspect-ratio:660/1060}#okno{height:auto;width:min(100%,22vh)}}
+</style></head><body><main class="hraci"><button id="zadani" type="button"></button><div id="pokoj"><div id="vlevo"><div id="okno"></div><img id="burtik" src="../../img/kapi/klid.webp" alt="Buřtík" draggable="false"></div><div id="ja"></div></div><div id="skrin"></div></main>
 <script src="../../js/kapi.js?v=17"></script>
 <script>
 const $ = s => document.querySelector(s);
-/* kam se oblečení na Buřtíkovi kreslí: [x %, y %, šířka %, vrstva] */
-const NA = {kalhoty: [50, 82, 62, 2], kratasy: [50, 80, 62, 2], svetr: [50, 64, 84, 3], 'kraticke-tricko': [50, 64, 76, 3], snehule: [50, 97, 44, 4], holinky: [50, 96, 42, 4], sandaly: [50, 98, 40, 4], boty: [50, 98, 42, 4], 'zimni-bunda': [50, 69, 84, 5], plastenka: [50, 66, 90, 5], sala: [50, 58, 40, 6], cepice: [50, -3, 46, 7], ksiltovka: [50, -1, 44, 7], bryle: [50, 17, 50, 8], rukavice: [84, 66, 34, 8], destnik: [92, 40, 60, 1]};
+/* vrstvy oblečení na postavě; obrázky na-*.webp jsou už posazené přesně na tělo (podklady/obrazky/satnik.py) */
+const VRSTVA = {kalhoty: 2, kratasy: 2, svetr: 3, 'kraticke-tricko': 3, snehule: 4, holinky: 4, sandaly: 4, boty: 4, 'zimni-bunda': 5, plastenka: 5, sala: 6, bryle: 8, rukavice: 8, cepice: 9, ksiltovka: 9, destnik: 10};
 const POCASI = {
   snih: {t: 'Venku sněží. Co si vezmu na sebe?', ano: ['kalhoty', 'svetr', 'snehule', 'zimni-bunda', 'cepice', 'sala', 'rukavice'], ne: ['sandaly', 'kratasy', 'kraticke-tricko', 'ksiltovka'], zle: 'Brr, v tom by mi byla zima.'},
   dest: {t: 'Venku prší. Co si vezmu na sebe?', ano: ['kalhoty', 'plastenka', 'holinky', 'destnik'], ne: ['sandaly', 'kratasy', 'bryle'], zle: 'Ojoj, v tom bych byl celý mokrý.'},
@@ -33,24 +34,26 @@ function nove() {
   const n = [2, 3, 7][L]; chce = L === 2 ? [...p.ano] : Kapi.zamichej(p.ano.filter(x => L || x !== 'kalhoty')).slice(0, n);
   const jine = Kapi.zamichej(p.ne).slice(0, L === 0 ? 2 : L === 1 ? 3 : Math.max(1, 8 - chce.length > 2 ? 2 : 1)), V = Kapi.zamichej([...chce, ...jine]);
   $('#okno').className = k; $('#okno').innerHTML = `<img src="../../img/satnik/${k}.webp" alt="">`;
-  $('#ja').innerHTML = '<img src="../../img/kapi/bez-klid.webp" alt="Buřtík" draggable="false">'; $('#ja').className = '';
-  const s = V.length < 5 ? 2 : 3, sv = V.length < 5 ? 4 : V.length < 7 ? 3 : 5; const h = $('.hraci').style; h.setProperty('--s', s); h.setProperty('--r', Math.ceil(V.length / s)); h.setProperty('--sv', sv);
+  $('#ja').innerHTML = `<img src="../../img/satnik/na-postava.webp" alt="Dítě" draggable="false"><img src="../../img/satnik/na-hlava.webp" alt="" draggable="false" style="z-index:7">`; nalada('klid'); $('#ja').className = '';
+  const s = V.length < 5 ? 2 : 3, sv = V.length < 5 ? 4 : V.length < 7 ? 3 : 5; const h = $('.hraci').style; h.setProperty('--s', s); h.setProperty('--r', Math.ceil(V.length / s)); h.setProperty('--sv', sv); h.setProperty('--rv', Math.ceil(V.length / sv));
   $('#skrin').innerHTML = V.map(v => `<button type="button" class="kus" data-tah="${v}" aria-label="${v}"><img src="../../img/satnik/${v}.webp" alt="" draggable="false"></button>`).join('');
   $('#zadani').innerHTML = `<span>${p.t}</span>${Kapi.ikona('zvuk')}`; Kapi.rekni(p.t); ukaz();
 }
 $('#zadani').onclick = () => Kapi.rekni(p.t);
+const nalada = n => { $('#burtik').src = `../../img/kapi/${n}.webp`; };
 const ma = v => !!document.querySelector(`#ja [data-v="${v}"]`);
 const trese = () => { $('#ja').classList.remove('trese'); $('#ja').offsetWidth; $('#ja').classList.add('trese'); };
 function pust(el) {
   const v = el.dataset.tah; if (stoji || el.classList.contains('pryc')) return false; clearTimeout(napoveda);
-  if (!chce.includes(v)) { Kapi.zvuk('ne'); trese(); Kapi.rekni(p.zle); return false; }
+  if (!chce.includes(v)) { Kapi.zvuk('ne'); trese(); nalada('udiv'); setTimeout(() => stoji || nalada('klid'), 2200); Kapi.rekni(p.zle); return false; }
   if (G.uroven === 2) { const d = DRIV.find(([co, driv]) => co.includes(v) && chce.includes(driv) && !ma(driv)); if (d) { Kapi.zvuk('ne'); Kapi.rekni(d[2]); return false; } }
-  const [x, y, w, z] = NA[v]; el.classList.add('pryc'); Kapi.zvuk('plop');
-  $('#ja').insertAdjacentHTML('beforeend', `<img class="na" data-v="${v}" src="../../img/satnik/${v}.webp" alt="" draggable="false" style="left:${x}%;top:${y}%;width:${w}%;z-index:${z}">`);
+  el.classList.add('pryc'); Kapi.zvuk('plop');
+  $('#ja').insertAdjacentHTML('beforeend', `<img class="na" data-v="${v}" src="../../img/satnik/na-${v}.webp" alt="" draggable="false" style="z-index:${VRSTVA[v]}">`); const s = $('#ja [data-v="svetr"]'); if (s && (ma('zimni-bunda') || ma('plastenka'))) s.style.opacity = 0;
   if (chce.every(ma)) hotovo(); else ukaz(); return true;
 }
-async function hotovo() { stoji = true; const beh = G.beh; Kapi.rekni('Děkuju! Teď můžeme ven.'); if (!G.bod()) { await Kapi.pockej(2200); await Kapi.domluv(); if (beh === G.beh) nove(); } }
+async function hotovo() { stoji = true; nalada('radost'); const beh = G.beh; Kapi.rekni('Děkuju! Teď můžeme ven.'); if (!G.bod()) { await Kapi.pockej(2200); await Kapi.domluv(); if (beh === G.beh) nove(); } }
 const T = Kapi.tazeni({cil: '#ja', smi: el => !stoji && !el.classList.contains('pryc'), pust, tuk: pust});
 function ukaz() { clearTimeout(napoveda); napoveda = setTimeout(() => { const v = chce.find(v => !ma(v) && (G.uroven < 2 || !DRIV.some(([co, d]) => co.includes(v) && chce.includes(d) && !ma(d)))); if (!stoji && v && !document.querySelector('.vyhra')) { T.ukaz($(`#skrin [data-tah="${v}"]`), $('#ja')); ukaz(); } }, 9000); }
-Kapi.hra({id: 'oblekni-kapi', nazev: 'Oblékni Buřtíka', svet: 'skolka', kol: 4, urovne: ['2 věci', '3 věci', 'pěkně popořadě'], start(g) { G = g; nove(); }});
+Kapi.nacti('udiv', 'radost');
+Kapi.hra({id: 'oblekni-kapi', nazev: 'Oblékáme se ven', svet: 'skolka', kol: 4, urovne: ['2 věci', '3 věci', 'pěkně popořadě'], start(g) { G = g; nove(); }});
 </script></body></html>

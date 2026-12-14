@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=17">
+<style>
+body.hra{background:linear-gradient(#fdeccb,#f3cf9a)}
+.hraci{display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,.8fr) minmax(0,1fr);gap:.7rem 1.2rem;padding:.75rem 1rem 1rem;justify-items:center;align-items:center;overflow:hidden}
+#zadani{border:0;background:#fff;border-radius:1.4rem;padding:.5rem 1.25rem;font:800 clamp(1.15rem,2.3vw,1.9rem)/1.2 var(--nadpis);display:flex;gap:.75rem;align-items:center;justify-content:center;color:var(--ink);text-wrap:balance}#zadani .ik{flex:none}#zadani{grid-column:1/-1}
+.deska{width:100%;height:100%;min-height:0;position:relative;display:grid;place-items:center}.deska svg{position:absolute;inset:0;width:100%;height:100%;display:block}#vzor{background:#fff;border-radius:1.6rem;border:.5rem solid #fff;box-shadow:0 .4rem 0 #c9955a;height:calc(100% - 1rem)}
+.hrana{stroke:#12343a;stroke-width:2;stroke-linejoin:round}.zem{fill:#fff8e8;stroke:#c9955a;stroke-width:2}#stavba .sl{cursor:pointer}.pole{fill:#fff;fill-opacity:0;cursor:pointer}@media(hover:hover){.pole:hover{fill-opacity:.35}}
+.nova{animation:padne .25s ease-in}@keyframes padne{0%{translate:0 -60px;opacity:.3}}
+#vzor.ok svg,#stavba.ok svg{animation:hop .45s ease-in-out 2}@keyframes hop{50%{transform:translateY(-5%)}}
+#dole{grid-column:1/-1;display:flex;gap:.7rem;align-items:center;justify-content:center;flex-wrap:wrap}
+.kos{border:0;padding:.35rem;border-radius:1.1rem;background:#ffffffa8;width:4.9rem;height:4.9rem}.kos svg{width:100%;height:100%;display:block;pointer-events:none}.kos.ted{background:#fff;outline:.3rem solid var(--hlubina)}.kos.k-duch{background:none;outline:0}
+#pryc{display:grid;place-items:center;font:800 1.05rem/1 var(--nadpis);color:var(--ink);gap:.2rem}#pryc svg{width:2.2rem;height:2.2rem}
+@media(max-aspect-ratio:1/1){.hraci{grid-template:auto minmax(0,.75fr) minmax(0,1fr) auto/1fr}.kos{width:min(4.9rem,15vw);height:min(4.9rem,15vw)}#pryc{font-size:.8rem}#dole{gap:.4rem}#vzor{width:auto;aspect-ratio:1;max-width:100%}}
+@media(max-height:500px){.hraci{padding:.4rem .8rem;gap:.4rem .8rem}.kos{width:3.9rem;height:3.9rem;padding:.2rem}#dole .velke{min-height:44px;padding-block:.2rem}#pryc{font-size:.85rem}#pryc svg{width:1.5rem;height:1.5rem}}
+</style></head><body><main class="hraci"><button id="zadani" type="button"></button><div class="deska" id="vzor"></div><div class="deska" id="stavba"></div><div id="dole"></div></main>
+<script src="../../js/kapi.js?v=17"></script>
+<script>
+const $ = s => document.querySelector(s);
+const N = 3, BARVY = {cervena: ['#ff6b5e', '#d8382c', '#b02a20'], zluta: ['#ffe066', '#f2b90f', '#cf9600'], modra: ['#6db8ff', '#2e83dd', '#1f63b0'], zelena: ['#86dd7c', '#3fa845', '#2c8033']};
+const S = 60, VX = 104, VY = 60, VZ = 76;          // šířka a výška čtverce, výška kostky v obrázku
+let G, cil, stav, ted = 'cervena', rot = 0, stoji, napoveda, nova;
+/* stavba = pole sloupců [x][y] = barvy odspodu */
+const prazdna = () => Array.from({length: N}, () => Array.from({length: N}, () => []));
+const otoc = (x, y) => { for (let i = 0; i < rot; i++) [x, y] = [N - 1 - y, x]; return [x, y]; };
+const bod = (x, y, z) => [(x - y) * VX / 2, (x + y) * VY / 2 - z * VZ];
+const pol = (b, t) => `<polygon ${t} points="${b.map(p => bod(...p).map(v => v.toFixed(1)).join()).join(' ')}"/>`;
+const kostka = (x, y, z, b, t = '') => { const [a, l, p] = BARVY[b]; return `<g ${t}>${pol([[x, y + 1, z], [x + 1, y + 1, z], [x + 1, y + 1, z + 1], [x, y + 1, z + 1]], `class="hrana" fill="${l}"`)}${pol([[x + 1, y, z], [x + 1, y + 1, z], [x + 1, y + 1, z + 1], [x + 1, y, z + 1]], `class="hrana" fill="${p}"`)}${pol([[x, y, z + 1], [x + 1, y, z + 1], [x + 1, y + 1, z + 1], [x, y + 1, z + 1]], `class="hrana" fill="${a}"`)}</g>`; };
+function kresli(kam, st, hrat) {
+  const v = []; let zem = '';
+  for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) { const [a, b] = otoc(x, y); zem += pol([[a, b, 0], [a + 1, b, 0], [a + 1, b + 1, 0], [a, b + 1, 0]], 'class="zem"');
+    st[x][y].forEach((c, z) => v.push([a + b + z, kostka(a, b, z, c, hrat ? `class="sl ${nova === `${x}${y}${z}` ? 'nova' : ''}" data-p="${x}${y}"` : '')]));
+    if (hrat) { const z = st[x][y].length; v.push([a + b + z - .5, pol([[a, b, z], [a + 1, b, z], [a + 1, b + 1, z], [a, b + 1, z]], `class="pole" data-p="${x}${y}"`)]); } }
+  v.sort((p, q) => p[0] - q[0]); $(kam).innerHTML = `<svg viewBox="-165 -160 330 348" aria-hidden="true">${zem}${v.map(x => x[1]).join('')}</svg>`;
+}
+const kresliVse = () => { kresli('#vzor', cil); kresli('#stavba', stav, 1); };
+const seznam = st => { const v = []; st.forEach((r, x) => r.forEach((s, y) => s.forEach((b, z) => v.push([x, y, z, b])))); return v; };
+/* stejná stavba může stát na podložce i kousek vedle */
+const podpis = st => { const v = seznam(st), mx = Math.min(...v.map(k => k[0])), my = Math.min(...v.map(k => k[1])); return v.map(([x, y, z, b]) => `${x - mx}${y - my}${z}${b}`).sort().join(); };
+const videt = st => seznam(st).every(([x, y, z]) => { const je = (a, b, c) => st[a]?.[b]?.[c]; return !je(x + 1, y + 1, z + 1) && !(je(x + 1, y, z) && je(x, y + 1, z) && je(x, y, z + 1)); });
+function nove() {
+  const L = G.uroven, n = [3, 5, 7][L], kol = G.hotovo; stoji = false; rot = 0; nova = ''; let p;
+  do { cil = prazdna(); for (let i = 0; i < n - (kol ? 0 : 1); i++) { let x, y; do { x = L === 1 ? Kapi.nahodne(0, 1) : Kapi.nahodne(0, 2); y = L ? (L === 1 ? Kapi.nahodne(0, 1) : Kapi.nahodne(0, 2)) : 1; } while (cil[x][y].length >= 2); cil[x][y].push(Kapi.vyber(Object.keys(BARVY))); } p = podpis(cil); } while (!videt(cil) || new Set(seznam(cil).map(k => k[3])).size < 2 || p === nove.minule || !souvisi(cil)); nove.minule = p;
+  stav = prazdna(); $('#vzor').className = $('#stavba').className = 'deska'; kresliVse(); lista(); $('#zadani').innerHTML = `<span>Postav to stejně jako na obrázku.</span>${Kapi.ikona('zvuk')}`; Kapi.rekni('Postav to stejně jako na obrázku.');
+}
+function souvisi(st) { const s = []; st.forEach((r, x) => r.forEach((c, y) => c.length && s.push([x, y]))); const ok = [s[0]]; for (const a of ok) for (const b of s) if (!ok.includes(b) && Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) === 1) ok.push(b); return ok.length === s.length; }
+const JM = {cervena: 'červená', zluta: 'žlutá', modra: 'modrá', zelena: 'zelená'};
+const lista = () => { $('#dole').innerHTML = Object.keys(BARVY).map(b => `<button type="button" class="kos ${ted === b ? 'ted' : ''}" data-tah="${b}" aria-label="${JM[b]} kostka"><svg viewBox="-56 -80 112 144">${kostka(0, 0, 0, b)}</svg></button>`).join('') + `<button type="button" class="kos ${ted === 'pryc' ? 'ted' : ''}" id="pryc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7 9l5-5 5 5M4 20h16"/></svg>Sundat</button><button type="button" class="velke svetle" id="toc">Otočit</button>`; };
+const vyber = b => { ted = b; document.querySelectorAll('.kos').forEach(k => k.classList.toggle('ted', (k.dataset.tah || k.id) === b)); };
+$('#dole').addEventListener('pointerdown', e => { const k = e.target.closest('.kos'); if (k) vyber(k.dataset.tah || 'pryc'); });
+$('#dole').addEventListener('click', e => { if (e.target.closest('#toc')) { rot = (rot + 1) % 4; nova = ''; Kapi.zvuk('klik'); kresliVse(); } else { const k = e.target.closest('.kos'); if (k) vyber(k.dataset.tah || 'pryc'); } });
+function poloz(x, y, b) {
+  if (stoji) return false; const s = stav[x][y];
+  if (b === 'pryc') { if (!s.length) return false; s.pop(); nova = ''; Kapi.zvuk('klik'); kresli('#stavba', stav, 1); return true; }
+  if (s.length >= 2) { Kapi.zvuk('ne'); return false; } s.push(b); nova = `${x}${y}${s.length - 1}`; Kapi.zvuk('plop'); kresli('#stavba', stav, 1); zkontroluj(); return true;
+}
+$('#stavba').addEventListener('click', e => { const p = e.target.closest('[data-p]'); if (p) poloz(+p.dataset.p[0], +p.dataset.p[1], ted); });
+Kapi.tazeni({cil: '.pole', smi: () => !stoji, pust: (el, kam) => poloz(+kam.dataset.p[0], +kam.dataset.p[1], el.dataset.tah), tuk: el => vyber(el.dataset.tah)});
+async function zkontroluj() {
+  clearTimeout(napoveda); const beh = G.beh;
+  if (podpis(stav) !== podpis(cil)) { if (seznam(stav).length >= seznam(cil).length) napoveda = setTimeout(() => { if (beh === G.beh && !stoji && podpis(stav) !== podpis(cil)) { Kapi.zvuk('ne'); Kapi.rekni(seznam(stav).length > seznam(cil).length ? 'Máš tam moc kostek. Některou sundej.' : 'Ještě to není stejné. Podívej se na barvy a na to, co je nahoře.'); } }, 1200); return; }
+  stoji = true; $('#vzor').classList.add('ok'); $('#stavba').classList.add('ok'); Kapi.rekni('Ano, stojí úplně stejně!'); if (!G.bod()) { await Kapi.pockej(1500); await Kapi.domluv(); if (beh === G.beh) nove(); }
+}
+$('#zadani').onclick = () => Kapi.rekni('Postav to stejně jako na obrázku.');
+Kapi.hra({id: 'kostky', nazev: 'Stavba z kostek', svet: 'skolka', kol: 5, urovne: ['3 kostky', '5 kostek', '7 kostek'], start(g) { G = g; nove(); }});
+</script></body></html>

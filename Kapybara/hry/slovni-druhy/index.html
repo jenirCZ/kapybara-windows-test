@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=17">
+<style>
+body.hra{background:linear-gradient(#cdeefb,#b6e39b 45%)}
+.hraci{display:grid;grid-template:max-content max-content minmax(max-content,1fr) max-content/1fr;gap:.7rem;padding:.75rem 1rem 1rem;justify-items:center;overflow:auto}
+#druhy{grid-row:1;display:flex;gap:.4rem;flex-wrap:wrap;justify-content:center}#druhy:empty{display:none}.dr{border:0;border-radius:1rem;background:#ffffff90;padding:.55rem .9rem .4rem;min-height:44px;font:700 1.05rem/1 var(--nadpis);color:var(--ink)}.dr[aria-pressed=true]{background:var(--ink);color:#fff}
+#veta{grid-row:2;background:#fff;border-radius:1.6rem;padding:.8rem 1.2rem;display:flex;gap:.5rem .55rem;flex-wrap:wrap;justify-content:center;align-items:center;font:700 clamp(1.35rem,2.8vw,2.5rem)/1.2 var(--text);min-height:4.6rem;max-width:76rem}.w{border:0;border-radius:1rem;background:var(--citron);color:var(--ink);font:inherit;padding:.25rem .8rem;min-height:3.2rem}.w.sel{outline:.3rem solid var(--hlubina)}.w.pryc{visibility:hidden}.pevne{padding:.25rem .1rem}.tec{margin-left:-.45rem}
+#ohrady{grid-row:3;display:grid;grid-template-columns:repeat(var(--s),minmax(0,1fr));gap:.8rem;width:100%;max-width:80rem;min-height:0}
+.ohrada{--c:#e8a33d;border:0;position:relative;border-radius:1.4rem;background:#ffffffc8;border:.4rem solid var(--c);display:flex;flex-direction:column;align-items:center;gap:.4rem;padding:.6rem;min-height:5.6rem;color:var(--ink);overflow:hidden;text-align:center}.ohrada h2{margin:0;font:800 clamp(1.05rem,1.75vw,1.6rem)/1.1 var(--nadpis)}.ohrada small{font:600 clamp(.95rem,1.2vw,1.1rem)/1.2 var(--text)}.ohrada div{display:flex;flex-wrap:wrap;gap:.3rem .5rem;justify-content:center;margin:auto 0}.ohrada b{background:var(--c);color:#fff;border-radius:.8rem;padding:.2rem .7rem;font:700 clamp(1.1rem,1.7vw,1.6rem)/1.3 var(--text)}.ohrada.zatres{border-color:#d8382c}
+#zprava{grid-row:4;font:700 1.2rem/1.35 var(--text);margin:0;min-height:1.6rem;text-align:center;background:#ffffffd0;border-radius:1rem;padding:.4rem 1rem;max-width:60rem}#zprava:empty{visibility:hidden}
+@media(max-aspect-ratio:1/1){#ohrady{grid-template-columns:repeat(var(--sv),minmax(0,1fr));gap:.5rem}.dr{padding-inline:.6rem;font-size:.95rem}}
+@media(max-height:500px){.hraci{padding:.4rem .7rem;gap:.35rem}#veta{min-height:0;padding:.3rem .8rem;font-size:1.3rem}.w{min-height:44px}.ohrada{min-height:4.4rem;padding:.3rem;gap:.1rem;border-width:.25rem}.ohrada small{display:none}#zprava{font-size:1rem;padding:.2rem .8rem}}
+</style></head><body><main class="hraci"><div id="druhy" role="group" aria-label="Které slovní druhy procvičit"></div><div id="veta"></div><div id="ohrady"></div><p id="zprava" aria-live="polite"></p></main>
+<script src="../../js/kapi.js?v=17"></script>
+<script>
+const $ = s => document.querySelector(s);
+/* číslo slovního druhu: [název, jak se na něj ptám, barva, rada] */
+const DRUH = {1: ['podstatná jména', 'ten, ta, to', '#2b6cb8', 'Jde před něj dát ten, ta nebo to?'], 2: ['přídavná jména', 'jaký? který? čí?', '#b3402f', 'Zeptej se: jaký, který nebo čí?'], 3: ['zájmena', 'zastupují jméno', '#7a4bb0', 'Nezastupuje to slovo jméno člověka nebo věci?'], 4: ['číslovky', 'kolik? kolikátý?', '#0d7d77', 'Zeptej se: kolik?'], 5: ['slovesa', 'co dělá?', '#2d7d35', 'Zeptej se: co dělá?'], 6: ['příslovce', 'jak? kde? kdy?', '#a85a00', 'Zeptej se: jak, kde nebo kdy?'], 7: ['předložky', 'stojí před jménem', '#5b5f1a', 'Stojí to slovo před jménem a patří k němu?'], 8: ['spojky', 'spojují slova a věty', '#a02c6b', 'Spojuje to slovo dvě slova nebo dvě věty?']};
+/* slovo/číslo druhu */
+const VETY = ['Malá/2 myška/1 rychle/6 běží/5 do/7 díry/1.', 'Buřtík/1 a/8 žába/1 plavou/5 v/7 rybníce/1.', 'Hnědý/2 kůň/1 žere/5 čerstvou/2 trávu/1.', 'Tři/4 kachny/1 spí/5 pod/7 starou/2 vrbou/1.', 'My/3 večer/6 čteme/5 veselou/2 knihu/1.', 'Chytrá/2 liška/1 potichu/6 číhá/5 u/7 lesa/1.', 'Dva/4 psi/1 hlasitě/6 štěkají/5 na/7 zloděje/1.', 'Babička/1 peče/5 koláč/1 a/8 dědeček/1 myje/5 nádobí/1.', 'Ona/3 dnes/6 kreslí/5 krásný/2 obraz/1.', 'Včela/1 letí/5 na/7 voňavou/2 květinu/1.', 'Pes/1 skáče/5, ale/8 kočka/1 klidně/6 leží/5.', 'Pět/4 žáků/1 rychle/6 počítá/5 těžký/2 příklad/1.', 'Ty/3 píšeš/5 dlouhý/2 dopis/1 kamarádovi/1.', 'Velký/2 medvěd/1 spí/5 v/7 teplém/2 brlohu/1.', 'Vlak/1 jede/5 přes/7 vysoký/2 most/1.', 'Ježek/1 sbírá/5 jablka/1 i/8 hrušky/1.', 'Venku/6 fouká/5 studený/2 vítr/1.', 'Bílá/2 koza/1 stojí/5 na/7 střeše/1.', 'Slon/1 má/5 velké/2 uši/1 a/8 dlouhý/2 chobot/1.', 'Oni/3 hrají/5 fotbal/1 na/7 zelené/2 louce/1.', 'Čtyři/4 motýli/1 tiše/6 sedí/5 na/7 modrém/2 květu/1.', 'Zítra/6 pojedeme/5 do/7 staré/2 školy/1.'].map(v => v.split(' ').map(s => { const [, t, d, z] = s.match(/^(.+)\/(\d)(.*)$/); return {t, d: +d, z}; }));
+let G, s, vyber = new Set(Kapi.pamet.cti('slovni-druhy', [1, 2, 5, 7, 8])), stoji, sel, fronta = [], zbyva, chyb;
+const jake = () => G.uroven === 0 ? [1, 5] : G.uroven === 1 ? [1, 2, 5] : [...vyber].sort();
+const zprava = t => $('#zprava').textContent = t;
+function nove() {
+  const D = jake(); stoji = false; sel = null; chyb = {}; let p = 0; do { if (!fronta.length) fronta = Kapi.zamichej(VETY); s = fronta.pop(); } while (new Set(s.filter(w => D.includes(w.d)).map(w => w.d)).size < Math.min(2, D.length) && p++ < 60);
+  zbyva = s.filter(w => D.includes(w.d)).length;
+  $('#druhy').innerHTML = G.uroven < 2 ? '' : Object.entries(DRUH).map(([k, d]) => `<button type="button" class="dr" data-d="${k}" aria-pressed="${vyber.has(+k)}">${d[0]}</button>`).join('');
+  $('#veta').innerHTML = s.map((w, i) => D.includes(w.d) ? `<button type="button" class="w" data-tah="${i}">${w.t}</button>${w.z ? `<span class="pevne tec">${w.z}</span>` : ''}` : `<span class="pevne">${w.t}${w.z}</span>`).join('');
+  const n = D.length, o = $('#ohrady'); o.style.setProperty('--s', n < 6 ? n : 4); o.style.setProperty('--sv', n < 3 ? n : 2);
+  o.innerHTML = D.map(k => `<button type="button" class="ohrada" data-d="${k}" style="--c:${DRUH[k][2]}"><h2>${DRUH[k][0]}</h2><small>${DRUH[k][1]}</small><div></div></button>`).join(''); zprava('Přetáhni žlutá slova do správné ohrady.');
+}
+$('#druhy').onclick = e => { const b = e.target.closest('.dr'); if (!b) return; const k = +b.dataset.d; if (vyber.has(k)) { if (vyber.size < 3) return zprava('Nech aspoň dva slovní druhy.'); vyber.delete(k); } else vyber.add(k); Kapi.pamet.uloz('slovni-druhy', [...vyber]); Kapi.zvuk('klik'); G.znovu(); };
+function pust(el, o) {
+  if (stoji || el.classList.contains('pryc')) return false; const w = s[+el.dataset.tah]; oznac(null);
+  if (w.d !== +o.dataset.d) { Kapi.zvuk('ne'); o.classList.remove('zatres'); o.offsetWidth; o.classList.add('zatres'); chyb[el.dataset.tah] = (chyb[el.dataset.tah] || 0) + 1; zprava(`${w.t}: ${chyb[el.dataset.tah] > 1 ? DRUH[w.d][3] : `„${w.t}“ sem nepatří. ${DRUH[o.dataset.d][3]}`}`.replace(/^[^:]+: „/, '„')); return false; }
+  el.classList.add('pryc'); o.querySelector('div').insertAdjacentHTML('beforeend', `<b>${w.t}</b>`); Kapi.zvuk('plop'); zprava(''); if (!--zbyva) hotovo(); return true;
+}
+const oznac = el => { document.querySelectorAll('.w').forEach(x => x.classList.toggle('sel', x === el)); sel = el; };
+async function hotovo() { stoji = true; const beh = G.beh; zprava('Výborně, všechna slova jsou ve správné ohradě.'); if (!G.bod()) { await Kapi.pockej(2200); if (beh === G.beh) nove(); } }
+/* slovo jde přetáhnout, nebo na něj ťuknout a potom ťuknout na ohradu */
+let posun; addEventListener('pointerdown', e => posun = [e.clientX, e.clientY], true);
+$('#veta').addEventListener('click', e => { const w = e.target.closest('.w'); if (w && !stoji && (!e.detail || Math.hypot(e.clientX - posun[0], e.clientY - posun[1]) < 12)) oznac(sel === w ? null : w); });
+$('#ohrady').addEventListener('click', e => { const o = e.target.closest('.ohrada'); if (o && sel) pust(sel, o); });
+Kapi.tazeni({cil: '.ohrada', smi: el => !stoji && !el.classList.contains('pryc'), pust, tuk: () => {}});
+Kapi.hra({id: 'slovni-druhy', nazev: 'Farma slovních druhů', svet: 'skola', kol: 5, urovne: ['2 druhy', '3 druhy', 'vlastní výběr'], start(g) { G = g; fronta = []; nove(); }});
+</script></body></html>

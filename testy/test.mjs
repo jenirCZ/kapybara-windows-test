@@ -66,6 +66,14 @@ const HRY = {
   vahy: [3, `if(!stoji)$('[data-n="'+v+'"]').click()`],
   'pod-hladinou': [3, `if(!stoji){y=u.kam;kresli();$('#ok').click()}`],
   bubny: [2, `if(faze==='cekam'){faze='ty';zapis=[];let t=performance.now();const r=rytmus,P=performance.now;for(const d of r){performance.now=()=>t;uder();t+=d*210+(Math.random()-.5)*60}delete performance.now}`],
+  kostky: [3, `if(!stoji){const c=seznam(cil);stav=prazdna();c.forEach(([x,y,z,b])=>poloz(x,y,b))}`],
+  'muze-nemuze': [2, `if(!stoji)$('[data-a="'+s[4]+'"]').click()`],
+  malovani: [3, `if(!${VYHRA}){cara([200,300],[700,300]);kreslil=true;pust()}`],
+  'kouzelna-slova': [2, `if(!stoji)$('[data-k="'+s[5]+'"]').click()`],
+  'slovni-druhy': [3, `if(!stoji)for(const w of document.querySelectorAll('.w:not(.pryc)'))pust(w,$('.ohrada[data-d="'+s[+w.dataset.tah].d+'"]'))`],
+  'rozbal-krychli': [3, `if(!stoji){if(G.uroven===0)$('[data-a="'+u.ano+'"]').click();else if(G.uroven===1)$('button.sit[data-s="1"]').click();else{nakres=SITE[nalezene.length];slozVlastni()}}`],
+  'word-pond': [4, `if(!stoji){if(G.uroven<2)$('.li[data-w="'+s[0]+'"]').click();else if(G.uroven===2)$('.sl[data-w="'+s[0]+'"]').click();else for(const p of s[0].replace(/ /g,''))[...document.querySelectorAll('.pi:not(.pryc)')].find(b=>b.textContent===p).click()}`],
+  detektiv: [3, `if(!stoji){sel=pachatel;$('#obvin').disabled=false;$('#obvin').click()}`],
   'oprav-robota': [3, `if(!jede&&!hotovo&&!krokuje){prog=M.d.map(x=>({...x}));blok=M.dA&&M.dA.map(x=>({...x}));naStart();kresliProg();$('#jed').click()}`]
 };
 const STRANKY = A.stranky ? A.stranky.split(',') : ['index', 'skolka', 'skola', 'ucitele', ...Object.keys(HRY).map(h => `hry/${h}/index`)];
@@ -99,6 +107,7 @@ const TAH = {
   'ctu-a-delam': [0, "$('[data-tah=\"'+Object.keys(cil)[0]+'\"]')", "$('[data-m=\"'+Object.values(cil)[0]+'\"]')", "!!$('.misto .vec')"],
   poslechni: [0, "[...document.querySelectorAll('.vec')].find(e=>hodi(e.dataset.tah))", "$('#batoh')", "!!$('#uvnitr .ma')"], svacina: [0, "$('#stul .j')", "$('.mis')", "!!$('.mis .j')"], motyl: [0, "$('#miska .sk')", "$('.cil')", "!!$('.cil .sk')"],
   'pod-hladinou': [0, "$('#kapi')", "document.querySelectorAll('.d')[2]", "y===6"],
+  kostky: [0, "$('.kos')", "document.querySelectorAll('.pole')[4]", "seznam(stav).length===1"], 'slovni-druhy': [0, "$('.w')", "$('.ohrada[data-d=\"'+s[+$('.w').dataset.tah].d+'\"]')", "!!$('.w.pryc')"],
   rodinka: [0, "$('.vec')", "$('.misto')", "!!$('.misto .vec')"], 'kde-je-kapi': [0, "$('.tah')", "$('.bod[data-m=\"'+ukol.ja+'\"]')", "!!$('.bod .tah')"], zahony: [0, "$('#zahon span')", "document.querySelectorAll('#zahon span')[max*(a-1)+b-1]", "r===a&&s===b"]
 };
 if (CO.includes('tah')) for (const [id, [u, co, kam, plati]] of Object.entries(TAH).filter(([h]) => !A.stranky || STRANKY.some(p => p.includes(h)))) for (const dotyk of [false, true]) for (const [w, h] of [[1920, 1080], [390, 844]]) {
