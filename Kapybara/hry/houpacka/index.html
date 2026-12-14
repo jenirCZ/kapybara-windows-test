@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=14">
+<style>
+body.hra{background:linear-gradient(#bfe8fb,#e9f8e0 62%,#8fd67a 62.1%,#6cbf6a)}
+.hraci{--j:min(4.2rem,7.2vh,6.1vw);display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:.5rem;padding:.75rem 1rem 1rem;justify-items:center}
+#rovnice{background:#fff;border-radius:1.4rem;padding:.35rem 1.5rem .15rem;font:800 clamp(2rem,4.6vw,3.6rem)/1.2 var(--nadpis);white-space:nowrap}#rovnice i{display:inline-grid;place-items:center;min-width:1.25em;font-style:normal;border-radius:.3em;background:#ffe9a6;color:#c24d00;padding:0 .15em}
+#scena{position:relative;width:min(100%,74rem);align-self:stretch}
+#stojan{position:absolute;left:50%;bottom:0;transform:translateX(-50%);height:21%;aspect-ratio:1.5}
+#prkno{position:absolute;left:3%;right:3%;bottom:21%;height:1.1rem;border-radius:1rem;background:linear-gradient(#e0ab70,#b9773f);transform-origin:50% 100%;transition:transform .6s cubic-bezier(.4,1.6,.5,1)}
+.bedna{position:absolute;bottom:100%;width:calc(var(--j)*5 + 2.2rem);background:#fff3d6;border:.35rem solid #b9773f;border-radius:1rem 1rem .4rem .4rem;padding:.45rem;display:grid;gap:.35rem;justify-items:center}
+#leva{left:1.5%}#prava{right:1.5%}
+.ram{display:grid;grid-template-columns:repeat(5,var(--j));grid-auto-rows:var(--j);gap:.12rem;background:#fff;border-radius:.6rem;padding:.2rem}.ram+.ram{margin-top:0}
+.ram span{border:.12rem solid #b9773f50;border-radius:.4rem;display:grid;place-items:center;padding:0}.ram img{width:92%;height:92%;object-fit:contain;pointer-events:none;display:block}.ram .pr{border:0;background:#ffe9a6;border-radius:.4rem;padding:0;width:100%;height:100%;display:grid;place-items:center}
+.cislo{font:800 clamp(1.8rem,4vw,3rem)/1 var(--nadpis);padding-top:.15em}
+.zavreno{width:calc(var(--j)*5);height:calc(var(--j)*2.4);display:grid;place-items:center;border-radius:.6rem;background:repeating-linear-gradient(#d69c62 0 1.4rem,#c48a50 1.4rem 1.55rem);color:#fff;font:800 calc(var(--j)*1.9)/1 var(--nadpis);padding-top:.12em;text-shadow:0 .12rem 0 #7a4a25}
+#dole{display:flex;align-items:end;gap:1rem;justify-content:center;width:100%}
+#kapi{width:min(8rem,17vh,22vw);flex:none}#kapi .foto img{width:100%}
+#kosik{width:min(13rem,30vw,30vh);border:0;background:none;padding:0}#kosik svg{display:block;width:100%;overflow:visible;pointer-events:none}
+.jab{width:calc(var(--j)*1.5);height:calc(var(--j)*1.5)}
+#kosik{position:relative}.vkosi{position:absolute;width:38%;aspect-ratio:1;border:0;background:none;padding:0}.vkosi img{width:100%;display:block;pointer-events:none}
+#karty{display:grid;grid-template-columns:repeat(9,auto);gap:.5rem}.cis{border:0;background:#fff;border-radius:1rem;width:min(4.6rem,7.6vw);height:min(5.2rem,13vh);font:800 2.4rem/1 var(--nadpis);padding:.2em 0 0;box-shadow:0 .35rem 0 #0c5a6050;color:var(--ink)}.hraci.dvacet{--j:min(3.1rem,4.7vh,6.1vw)}
+@media(max-width:700px){#dole{flex-wrap:nowrap}#karty{grid-template-columns:repeat(5,auto)}.cis{width:13vw;height:3.6rem;font-size:1.9rem}.bedna{padding:.3rem;width:calc(var(--j)*5 + 1.4rem)}#leva{left:0}#prava{right:0}#kapi{width:17vw}}
+</style></head><body><main class="hraci"><div id="rovnice" aria-live="polite"></div>
+<div id="scena"><svg id="stojan" viewBox="0 0 150 100" aria-hidden="true"><path d="M75 4L128 100H22z" fill="#ff8a1f" stroke="#c96308" stroke-width="5" stroke-linejoin="round"/><circle cx="75" cy="10" r="9" fill="#12343a"/></svg>
+<div id="prkno"><div class="bedna" id="leva"></div><div class="bedna" id="prava"></div></div></div>
+<div id="dole"><div id="kapi"></div><div id="zdroj"></div></div></main>
+<script src="../../js/kapi.js?v=14"></script>
+<script>
+const $ = s => document.querySelector(s);
+const JABLKO = '<img src="../../img/zbozi/jablko.webp" alt="" draggable="false">';
+let G, celek, zname, dano, stoji, minule, napoveda, hlida;
+const nalada = n => $('#kapi').innerHTML = Kapi.foto(n);
+/* desítkové rámečky: jablka se plní po pěti, takže je počet vidět bez počítání */
+const ramecky = (n, f, vsech) => Array.from({length: Math.ceil(vsech / 10)}, (_, r) => `<span class="ram">${Array.from({length: 10}, (_, i) => `<span>${r * 10 + i < n ? f(r * 10 + i) : ''}</span>`).join('')}</span>`).join('');
+function kresli() {
+  const L = G.uroven, vsech = L === 2 ? 20 : 10;
+  $('#leva').innerHTML = L ? `<span class="zavreno">${celek}</span>` : `<b class="cislo">${celek}</b>${ramecky(celek, () => JABLKO, vsech)}`;
+  $('#prava').innerHTML = `<b class="cislo">${zname}${dano ? ' + ' + dano : ''}</b>${ramecky(zname + dano, i => i < zname ? JABLKO : L ? `<span class="pr">${JABLKO}</span>` : `<button class="pr" type="button" data-tah="zpet" aria-label="Sundat jablko">${JABLKO}</button>`, vsech)}`;
+  const sedi = zname + dano === celek;
+  $('#rovnice').innerHTML = `${celek} = ${zname} + <i>${sedi ? dano : '?'}</i>`; $('#prkno').style.transform = `rotate(${Math.max(-9, Math.min(9, (zname + dano - celek) * 1.8))}deg)`;
+}
+function nove() {
+  const L = G.uroven; stoji = false; dano = 0; clearTimeout(hlida); $('.hraci').classList.toggle('dvacet', L === 2); nalada('klid');
+  do { if (L === 2) { celek = Kapi.nahodne(11, 18); zname = Kapi.nahodne(celek - 9, 9); } else { celek = Kapi.nahodne(L ? 5 : 4, 10); zname = Kapi.nahodne(1, celek - 1); } } while (celek + '/' + zname === minule); minule = celek + '/' + zname;
+  $('#zdroj').innerHTML = L ? `<div id="karty">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => `<button class="cis" type="button" data-tah="${i}">${i}</button>`).join('')}</div>`
+    : `<div id="kosik">${[[4, -4], [30, -20], [58, -4]].map(([x, y]) => `<button class="vkosi" type="button" style="left:${x}%;top:${y}%" data-tah="jablko" aria-label="Jablko z košíku">${JABLKO}</button>`).join('')}<svg viewBox="0 0 250 150"><path d="M18 64h214l-22 74q-85 14-170 0z" fill="#c98a50"/><path d="M14 58h222v18H14z" fill="#e0ab70"/><path d="M28 94h194M34 116h182" stroke="#99592f" stroke-width="6" stroke-linecap="round"/></svg></div>`;
+  kresli(); Kapi.rekni(ZADANI()); ukaz();
+}
+const ZADANI = () => G.uroven ? 'Které číslo houpačku vyrovná?' : 'Přidávej jablka, dokud se houpačka nevyrovná.';
+$('#rovnice').onclick = $('#kapi').onclick = () => Kapi.rekni(ZADANI());
+function pust(el) {
+  if (stoji) return false; clearTimeout(napoveda); clearTimeout(hlida); const co = el.dataset.tah;
+  if (co === 'zpet') return false;
+  if (co === 'jablko') { if (zname + dano >= 10) { Kapi.rekni('Bedna je plná.'); return false; } dano++; Kapi.zvuk('plop'); kresli(); if (zname + dano === celek) { stoji = true; hlida = setTimeout(hotovo, 900); } return true; }
+  dano = +co; stoji = true; Kapi.zvuk('plop'); kresli(); hlida = setTimeout(zname + dano === celek ? hotovo : vrat, 1100); return true;
+}
+/* číslo nesedí: houpačka ukáže, na kterou stranu, a kartička se vrátí */
+async function vrat() { const beh = G.beh; Kapi.zvuk('ne'); nalada('udiv'); Kapi.rekni(zname + dano < celek ? 'To je málo, houpačka padá doleva.' : 'To je moc, houpačka padá doprava.'); await Kapi.pockej(2200); if (beh !== G.beh) return; dano = 0; stoji = false; nalada('klid'); kresli(); }
+async function hotovo() { const beh = G.beh; nalada('radost'); Kapi.rekni('Houpačka je v rovnováze!'); if (!G.bod()) { await Kapi.pockej(2000); await Kapi.domluv(); if (beh === G.beh) nove(); } }
+const T = Kapi.tazeni({cil: '#prava', smi: () => !stoji, pust});
+/* jablko tažené pryč z bedny (nebo ťuknutí na něj) se vrátí do košíku */
+addEventListener('pointerup', e => { if (zpet && !stoji) { const q = $('#prava').getBoundingClientRect(), venku = e.clientX < q.left - 20 || e.clientX > q.right + 20 || e.clientY < q.top - 20 || e.clientY > q.bottom + 20, tuk = Math.hypot(e.clientX - zpet.x, e.clientY - zpet.y) < 12; if (venku || tuk) uber(); } zpet = null; }, true);
+let zpet = null; addEventListener('pointerdown', e => { zpet = e.target.closest('[data-tah=zpet]') ? {x: e.clientX, y: e.clientY} : null; }, true);
+addEventListener('click', e => { if (!e.detail && !stoji && e.target.closest('[data-tah=zpet]')) uber(); });
+function uber() { if (!dano) return; dano--; Kapi.zvuk('klik'); kresli(); }
+function ukaz() { clearTimeout(napoveda); napoveda = setTimeout(() => { if (!stoji && !dano && !document.querySelector('.vyhra')) { T.ukaz($(G.uroven ? '.cis:nth-child(5)' : '.vkosi:nth-child(2)'), $('#prava')); ukaz(); } }, 7000); }
+Kapi.nacti('radost', 'udiv');
+Kapi.hra({id: 'houpacka', nazev: 'Houpačka čísel', svet: 'skola', kol: 6, urovne: ['jablka', 'čísla do 10', 'čísla do 20'], start(g) { G = g; nove(); }});
+</script></body></html>

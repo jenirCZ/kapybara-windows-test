@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=14">
+<style>
+body.hra{background:radial-gradient(circle at 50% 30%,#ffe3ee,#ffb9d0)}
+.hraci{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:.75rem;padding:.75rem 1rem 1rem;justify-items:center}
+#nahrdelnik{position:relative;height:100%;width:min(100%,76vh);width:min(100%,calc((100dvh - 14rem)*1.55))}
+#kapi{position:absolute;left:50%;top:2%;height:74%;aspect-ratio:480/600;transform:translateX(-50%)}#kapi .foto,#kapi img{height:100%;width:100%;object-fit:contain}
+#snura{position:absolute;inset:0;width:100%;height:100%;overflow:visible}#snura path{fill:none;stroke:#a5562f;stroke-width:.3rem;stroke-linecap:round}
+.mis{position:absolute;width:var(--k);height:var(--k);transform:translate(-50%,-50%);border-radius:50%}.mis svg,.zk svg{width:100%;height:100%;display:block;overflow:visible;pointer-events:none}
+.mis.prazdne{background:#fff9;box-shadow:inset 0 0 0 .2rem #a5562f80}.mis.prazdne.ted{background:#fff;box-shadow:0 0 0 .3rem var(--citron);animation:tep 1.2s ease-in-out infinite}@keyframes tep{50%{transform:translate(-50%,-50%) scale(1.14)}}
+.mis.novy svg{animation:skoc .35s ease-out}@keyframes skoc{0%{transform:scale(.4)}70%{transform:scale(1.15)}}
+#miska{display:flex;gap:clamp(.75rem,3vw,2rem);align-items:center;background:#fff;border-radius:3rem;padding:.75rem 1.75rem;box-shadow:0 .5rem 0 #a5562f40}
+.zk{width:min(6rem,17vw);height:min(6rem,17vw);border:0;background:none;padding:0}
+#dal[hidden]{display:none}
+@media(max-width:600px){#miska.hodne{gap:.5rem;padding:.6rem .9rem}.hodne .zk{width:13vw;height:13vw}.hodne .velke{padding:.5rem .8rem .375rem;font-size:1.0625rem}}
+@media(max-height:500px){.zk{width:4.8rem;height:4.8rem}#miska{padding:.4rem 1.5rem}}
+</style></head><body><main class="hraci"><div id="nahrdelnik"><div id="kapi"></div><svg id="snura" aria-hidden="true"><path/></svg><div id="mista"></div></div>
+<div id="miska"></div></main>
+<script src="../../js/kapi.js?v=14"></script>
+<script>
+const $ = s => document.querySelector(s);
+/* každý korálek má vlastní barvu i tvar, takže vzor poznají i děti, které hůř rozlišují barvy */
+const tvar = (d, a, b) => `<svg viewBox="-50 -50 100 100"><g fill="${a}" stroke="${b}" stroke-width="4" stroke-linejoin="round">${d}</g><ellipse cx="-13" cy="-19" rx="13" ry="7" fill="#fff" opacity=".55" transform="rotate(-28 -13 -19)"/><circle r="6" fill="#0003"/></svg>`;
+const KORALKY = {
+  koule: tvar('<circle r="43"/>', '#ff5a4f', '#c93228'), kostka: tvar('<rect x="-38" y="-38" width="76" height="76" rx="14"/>', '#2f9be8', '#1a6fb0'),
+  hvezda: tvar('<path d="M0-47L13-17 46-14 21 8 29 41 0 23-29 41-21 8-46-14-13-17z"/>', '#ffc91f', '#d18f00'), srdce: tvar('<path d="M0 42C-70-2-42-50 0-22 42-50 70-2 0 42z"/>', '#a468f0', '#6f35b8')
+};
+const VZORY = [['AB'], ['AAB', 'ABB', 'AABB'], ['ABC', 'ABBC', 'AABC']], DELKA = 11;
+let G, vzor, rada, dalsi, stoji, druhy, vlastni, minule, napoveda;
+/* místa na šňůrce: stejně daleko od sobě po oblouku */
+function rozmisti() {
+  const q = $('#nahrdelnik').getBoundingClientRect(), W = q.width, H = q.height, b = [], N = 400; let d = 0;
+  for (let i = 0; i <= N; i++) { const t = Math.PI * i / N, x = W / 2 - Math.cos(t) * W * .45, y = H * .3 + Math.sin(t) * H * .58; if (i) d += Math.hypot(x - b[i - 1].x, y - b[i - 1].y); b.push({x, y, d}); }
+  $('#snura path').setAttribute('d', 'M' + b.map(p => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join('L')); const k = Math.min(d / DELKA * .94, H * .22); $('#nahrdelnik').style.setProperty('--k', k + 'px');
+  [...$('#mista').children].forEach((m, i) => { const c = d * (i + .5) / DELKA, p = b.find(x => x.d >= c); m.style.left = p.x + 'px'; m.style.top = p.y + 'px'; });
+}
+addEventListener('resize', () => rada && rozmisti());
+const nalada = n => $('#kapi').innerHTML = Kapi.foto(n);
+function kresli(novy = -1) {
+  $('#mista').innerHTML = Array.from({length: DELKA}, (_, i) => `<span class="mis ${rada[i] ? (i === novy ? 'novy' : '') : 'prazdne'} ${!rada[i] && i === dalsi ? 'ted' : ''}" data-i="${i}">${rada[i] ? KORALKY[rada[i]] : ''}</span>`).join(''); rozmisti();
+}
+function nove() {
+  stoji = false; nalada('klid'); vlastni = G.uroven === 3; const b = Kapi.zamichej(Object.keys(KORALKY));
+  if (vlastni) { druhy = b; rada = []; dalsi = 0; }
+  else {
+    let v; do v = Kapi.vyber(VZORY[G.uroven]) + '|' + b.slice(0, 3).join(); while (v === minule); minule = v;
+    vzor = [...v.split('|')[0]].map(c => b['ABC'.indexOf(c)]); druhy = Kapi.zamichej([...new Set(vzor)]);
+    dalsi = Math.max(DELKA - 4, vzor.length * 2 - 1); rada = Array.from({length: dalsi}, (_, i) => vzor[i % vzor.length]);
+  }
+  $('#miska').innerHTML = druhy.map(d => `<button class="zk" type="button" data-tah="${d}" aria-label="${d}">${KORALKY[d]}</button>`).join('') + (vlastni ? '<button class="velke" id="dal" type="button" hidden>Pokračuj</button>' : '');
+  $('#miska').classList.toggle('hodne', vlastni); if (vlastni) $('#dal').onclick = pokracuj; kresli(); Kapi.rekni(ZADANI()); ukaz();
+}
+const ZADANI = () => vlastni ? 'Vymysli vlastní vzor a já budu pokračovat.' : 'Navlékni korálky tak, jak se střídají.';
+$('#kapi').onclick = () => Kapi.rekni(ZADANI());
+function navlekni(el, kam) {
+  if (stoji || +kam.dataset.i !== dalsi) return false; const d = el.dataset.tah; clearTimeout(napoveda);
+  if (!vlastni && d !== vzor[dalsi % vzor.length]) { Kapi.zvuk('ne'); nalada('udiv'); Kapi.rekni('Podívej se, jak se korálky střídají.'); setTimeout(() => stoji || nalada('klid'), 1500); ukaz(); return false; }
+  rada[dalsi] = d; Kapi.zvuk('plop'); kresli(dalsi++);
+  if (vlastni) { $('#dal').hidden = dalsi < 2; if (dalsi === 5) pokracuj(); } else if (dalsi === DELKA) hotovo(); return true;
+}
+/* Buřtík zopakuje vzor, který dítě vymyslelo */
+async function pokracuj() {
+  if (stoji) return; stoji = true; $('#dal').hidden = true; vzor = rada.slice(0, dalsi); const beh = G.beh; Kapi.rekni('To je krásný vzor! Teď já.'); await Kapi.pockej(900);
+  while (dalsi < DELKA) { if (beh !== G.beh) return; rada[dalsi] = vzor[dalsi % vzor.length]; Kapi.zvuk('plop'); kresli(dalsi++); await Kapi.pockej(420); }
+  if (beh === G.beh) hotovo();
+}
+async function hotovo() { stoji = true; nalada('radost'); const beh = G.beh; if (!vlastni) Kapi.rekni('Paráda!'); if (!G.bod()) { await Kapi.pockej(2000); if (beh === G.beh) nove(); } }
+const T = Kapi.tazeni({cil: '.mis.ted', smi: () => !stoji, pust: navlekni});
+function ukaz() { clearTimeout(napoveda); napoveda = setTimeout(() => { if (!stoji && !document.querySelector('.vyhra')) { T.ukaz($(vlastni ? '.zk' : `[data-tah=${vzor[dalsi % vzor.length]}]`), $('.mis.ted')); ukaz(); } }, 8000); }
+Kapi.nacti('radost', 'udiv');
+Kapi.hra({id: 'koralky', nazev: 'Korálkový náhrdelník', svet: 'skolka', kol: 5, urovne: ['2 korálky', 'Těžší vzor', '3 korálky', 'Můj vzor'], start(g) { G = g; nove(); }});
+</script></body></html>

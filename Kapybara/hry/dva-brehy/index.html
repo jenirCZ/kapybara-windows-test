@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=14">
+<style>
+body.hra{background:#2fb9ae}
+.hraci{display:grid;grid-template-columns:minmax(5.625rem,1fr) minmax(0,2.200fr) minmax(5.625rem,1fr)}
+.breh{border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.375rem;font:800 clamp(3.25rem,9vw,7.75rem)/1 var(--nadpis);position:relative;transition:filter .15s}
+.breh small{font:600 clamp(.9375rem,1.600vw,1.25rem)/1.2 var(--nadpis)}@media(hover:hover){.breh:hover{filter:brightness(1.050)}}
+#bi{background:#8fd67a;border-radius:0 38% 46% 0/0 50% 50% 0}#by{background:#ffd23f;border-radius:38% 0 0 46%/50% 0 0 50%}
+.proud{position:relative;overflow:hidden;display:grid;grid-template-rows:1fr auto;align-items:center;justify-items:center;padding:.75rem}
+.proud>svg{position:absolute;inset:0;width:100%;height:100%}
+#vor{position:relative;display:grid;justify-items:center;transition:transform .7s cubic-bezier(.5,0,.6,1),opacity .5s;z-index:1}
+#vor .foto{width:min(40vw,clamp(8.125rem,30vh,16.25rem));margin-bottom:-.625rem}
+#slovo{background:#c98a50;border-radius:1.125rem;padding:1.125rem 2.125rem .75rem;font:700 clamp(2.25rem,6.500vw,4.875rem)/1.1 var(--text);box-shadow:inset 0 -.625rem 0 #99592f,inset 0 .5rem 0 #e0ab70;white-space:nowrap;color:#2b1405}
+#slovo em{font-style:normal;display:inline-block;min-width:.6em;text-align:center;border-bottom:.375rem solid #2b1405;line-height:.9}#slovo em.ano{background:#fff;border-radius:.625rem;border-color:var(--list2)}
+#pravidlo{position:relative;z-index:1;min-height:4.75rem;display:grid;place-items:center;text-align:center;font-size:clamp(1.125rem,2vw,1.5rem);line-height:1.3}
+#pravidlo span{background:#fff;padding:.75rem 1.375rem;border-radius:1.25rem}
+</style></head><body><main class="hraci">
+<button class="breh" id="bi" type="button" aria-label="Měkké i nebo í">i í<small>měkké</small></button>
+<div class="proud"><svg viewBox="0 0 400 400" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#a9ece1" stroke-width="5" stroke-linecap="round" opacity=".6"><path d="M60 40q20-8 40 0t40 0M260 90q20-8 40 0t40 0M40 190q20-8 40 0t40 0M290 250q20-8 40 0t40 0M70 330q20-8 40 0t40 0M230 370q20-8 40 0t40 0"/></g></svg>
+<div id="vor"></div><div id="pravidlo" aria-live="polite"></div></div>
+<button class="breh" id="by" type="button" aria-label="Tvrdé y nebo ý">y ý<small>tvrdé</small></button></main>
+<script src="../../js/kapi.js?v=14"></script>
+<script>
+const $ = s => document.querySelector(s);
+/* Slovo se správným písmenem v hranatých závorkách. Přidej další, hra si pravidlo odvodí sama.
+   Jen slova s tvrdou (h ch k r d t n) nebo měkkou (ž š č ř c j ď ť ň) souhláskou před i/y. */
+const SLOVA = [
+ 'r[y]ba k[y]tka d[ý]m t[y]kev d[ý]ně h[ý]bat ch[y]ba ruk[y] noh[y] hrad[y] bot[y] mot[ý]l t[ý]den korun[y]',
+ 'ž[i]dle ž[i]rafa š[i]ška č[í]slo ř[í]zek c[i]bule c[i]tron j[í]dlo j[i]tro kuř[i]čka ž[í]la š[í]pek č[i]stý uč[i]tel',
+ 'd[í]tě d[i]vadlo t[i]cho n[i]tka kn[i]ha hod[i]na n[í]zko t[í]ha lod[i]čka t[i]síc tučňác[i] pejsc[i] vlc[i] kluc[i]',
+ 'kočk[y] knih[y] hodin[y] zahrad[y] jahod[y] r[ý]ma k[ý]chat h[y]nout r[y]bník d[ý]chat t[y]čka k[ý]ta'
+].map(r => r.split(' '));
+const SADY = [[...SLOVA[0], ...SLOVA[1]], [...SLOVA[0], ...SLOVA[2], ...SLOVA[3]], SLOVA.flat()];
+let G, fronta = [], w, stoji;
+const rozbor = x => { const m = x.match(/^(.*)\[(.)\](.*)$/); let h = m[1].slice(-1); if (m[1].endsWith('ch')) h = 'ch'; return {pred: m[1], v: m[2], po: m[3], h, mekke: 'ií'.includes(m[2])}; };
+function pravidlo(o) {
+  if (o.mekke && 'dtn'.includes(o.h)) return `Slyšíme měkce „${{d: 'ď', t: 'ť', n: 'ň'}[o.h]}i“, píšeme <b>${o.h}${o.v}</b>.`;
+  return o.mekke ? `<b>${o.h.toUpperCase()}</b> je měkká souhláska, píšeme po ní měkké <b>${o.v}</b>.` : `<b>${o.h[0].toUpperCase() + o.h.slice(1)}</b> je tvrdá souhláska, píšeme po ní tvrdé <b>${o.v}</b>.`;
+}
+function nove() {
+  if (!fronta.length) fronta = Kapi.zamichej(SADY[G.uroven]).map(rozbor);
+  w = fronta.shift(); stoji = false; const v = $('#vor');
+  v.style.transition = 'none'; v.style.transform = 'translateY(-130%)'; v.style.opacity = 0;
+  v.innerHTML = `${Kapi.foto('vor')}<div id="slovo">${w.pred}<em>&nbsp;</em>${w.po}</div>`; $('#slovo').setAttribute('aria-label', `${w.pred} mezera ${w.po}`);
+  $('#pravidlo').innerHTML = ''; v.offsetWidth; v.style.transition = ''; v.style.transform = ''; v.style.opacity = 1;
+}
+async function odpoved(mekke) {
+  if (stoji) return; stoji = true; const beh = G.beh, ok = mekke === w.mekke;
+  const em = $('#slovo em'); em.textContent = w.v; em.className = 'ano';
+  $('#vor .foto').outerHTML = Kapi.foto(ok ? 'radost' : 'udiv'); $('#pravidlo').innerHTML = `<span>${ok ? '' : 'Tentokrát ne. '}${pravidlo(w)}</span>`;
+  Kapi.rekni(w.pred + w.v + w.po);
+  let konec = false;
+  if (ok) konec = G.bod(); else { Kapi.zvuk('ne'); $('#vor').classList.add('zatres'); fronta.splice(2, 0, w); }
+  await Kapi.pockej(ok ? 1500 : 3600); if (beh !== G.beh) return; $('#vor').classList.remove('zatres');
+  if (konec) return; $('#vor').style.transform = `translateX(${w.mekke ? '-' : ''}130%)`; $('#vor').style.opacity = 0; await Kapi.pockej(600); if (beh === G.beh) nove();
+}
+$('#bi').onclick = () => odpoved(true); $('#by').onclick = () => odpoved(false);
+addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'i') odpoved(true); if (e.key === 'ArrowRight' || e.key === 'y') odpoved(false); });
+Kapi.nacti('vor', 'radost', 'udiv');
+Kapi.hra({id: 'dva-brehy', nazev: 'Dva břehy', svet: 'skola', kol: 10, urovne: ['Ryba, žirafa', 'Dy, ty, ny', 'Všechno'], start(g) { G = g; fronta = []; nove(); }});
+</script></body></html>

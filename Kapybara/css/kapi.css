@@ -1,0 +1,205 @@
+/* KAPYBARA – společný vzhled. Autor projektu: Mgr. Jan Liška
+   Svět: teplý rybníček, kde se kapybara koupe s mandarinkami. */
+@import url('https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Grandstander:wght@600;800&display=swap');
+:root{
+  --ink:#12343a; --hlubina:#0c5a60; --voda:#2fb9ae; --voda2:#7fdccf; --pena:#e3f8f3;
+  --mandarinka:#ff8a1f; --citron:#ffd23f; --leknin:#ff6f9c; --list:#3fae5a; --list2:#2c8a45; --list3:#8fd67a;
+  --nadpis:'Grandstander','Baloo 2','Trebuchet MS',sans-serif; --text:'Andika','Trebuchet MS',sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box;min-width:0}
+/* Všechny rozměry jsou v rem. Na projektoru a velkém panelu se zvětší kořen a s ním celý web i hry:
+   do 1540 px beze změny, Full HD 1,25×, 4K panel 2,5×. Při nízkém okně (telefon naležato) se naopak zmenší. */
+html{font-size:100%;font-size:max(100%,min(1.04vw,1.95vh));scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+/* háček u ď v nadpisovém písmu přesahuje do mezery („Pojď si“), širší mezery to srovnají */
+*{word-spacing:.13em}
+body{margin:0;background:var(--pena);color:var(--ink);font:1.125rem/1.5 var(--text);overflow-x:clip}
+h1,h2,h3{font-family:var(--nadpis);font-weight:800;line-height:1.08;margin:0;text-wrap:balance}
+p{margin:0}img{max-width:100%;height:auto}a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:.25rem solid var(--citron);outline-offset:3px;box-shadow:0 0 0 3px var(--ink)}
+.ik{width:1.625rem;height:1.625rem;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;display:block}
+.sirka{width:min(75rem,100% - 2rem);margin-inline:auto}
+
+/* ---- maskot ---- */
+.kapi{display:block;width:100%;height:auto;overflow:visible}
+.pad{overflow:visible}.k-pusa{fill:none;stroke:#3a2013;stroke-width:5.500;stroke-linecap:round;stroke-linejoin:round}
+.zije .k-hlava{animation:kyv 5s ease-in-out infinite;transform-origin:9.375rem 14.375rem}
+.zije .k-oci,.zije .k-mandarinka{transform-box:fill-box}
+.zije .k-usi{animation:usi 4.500s ease-in-out infinite;transform-origin:9.375rem 5rem}
+.k-zzz{animation:zzz 2.400s ease-in-out infinite}
+@keyframes kyv{50%{transform:translateY(.25rem) rotate(-1.500deg)}}
+@keyframes usi{0%,88%,100%{transform:none}92%{transform:scaleX(1.050)}96%{transform:scaleX(.970)}}
+@keyframes zzz{50%{transform:translate(.375rem,-.5rem)}}
+@keyframes houpe{50%{transform:translateY(-.5rem)}}
+
+.foto,.foto img{display:block;width:100%;height:auto}.foto img{user-select:none;-webkit-user-drag:none}
+.hop{animation:hop .7s ease-out}@keyframes hop{25%{transform:translateY(-2.125rem) scale(.98,1.030)}55%{transform:translateY(0) scale(1.050,.94)}75%{transform:translateY(-.5625rem)}}
+
+/* ---- hlavička webu ---- */
+.web{position:relative;z-index:5}
+.web .sirka{display:flex;align-items:center;gap:.5rem 1.25rem;flex-wrap:wrap;padding-block:.875rem}
+.logo{display:flex;align-items:center;gap:.625rem;text-decoration:none;font:800 1.875rem/1 var(--nadpis);margin-right:auto}
+.logo img{width:3.625rem;flex:none}
+.web nav{display:flex;gap:.375rem;flex-wrap:wrap}
+.web nav a{font:600 1.125rem/1 var(--nadpis);text-decoration:none;padding:.8125rem 1rem;border-radius:6.1875rem}
+@media(hover:hover){.web nav a:hover{background:#fff7}}.web nav a[aria-current]{background:var(--ink);color:#fff}
+
+/* tlačítka Ztlumit a Celá obrazovka: vždy vpravo nahoře */
+.ovladani{display:flex;gap:.5rem;flex:none}.ovl{box-shadow:0 .25rem 0 #0c5a6040;transition:transform .1s}.ovl:active{transform:translateY(.1875rem)}
+.web .ovl{width:3.25rem;height:3.25rem}
+
+/* ---- úvodní scéna ---- */
+.scena{position:relative;overflow:hidden;background:linear-gradient(#ffd35c,#ffe9a6 38%,#d9f3cf 56%);isolation:isolate}
+.scena>.krajina{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.scena h1{font-size:clamp(2.125rem,5.200vw,4rem);text-align:center;margin:clamp(.375rem,2vh,1.625rem) auto .375rem;max-width:15em;padding-inline:1rem}
+.scena .pod{text-align:center;font-size:clamp(1.0625rem,1.600vw,1.3125rem);max-width:34em;margin:0 auto;padding-inline:1rem}
+.bublina{position:relative;z-index:3;width:fit-content;max-width:min(27rem,calc(100% - 2rem));margin:1.125rem auto -.5rem;left:min(15.5rem,50vw - 13.5rem);rotate:5deg;background:#fff;border-radius:2.1rem 2.3rem 2.2rem 1.9rem;padding:1rem 1.75rem .875rem;text-align:center;font:600 1.375rem/1.28 var(--nadpis);box-shadow:0 .375rem 0 #0c5a6026;cursor:pointer;text-wrap:balance;transform-origin:8% 110%;animation:puk .5s ease-out backwards}
+.bublina b{display:block;font-weight:800}
+.bublina::after{content:"";position:absolute;left:1.6rem;top:calc(100% - .5rem);width:3.2rem;height:2.6rem;background:#fff;clip-path:polygon(22% 0,100% 0,62% 45%,0 100%,20% 50%)}
+.puk{animation:puk .45s ease-out}@keyframes puk{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.060);opacity:1}}
+.rybnik{display:grid;grid-template-columns:1fr minmax(13.75rem,.95fr) 1fr;align-items:end;gap:clamp(.5rem,2vw,2.25rem);padding-block:.5rem clamp(1.625rem,5vh,3.75rem)}
+.uprostred{position:relative;align-self:end;margin-bottom:2.125rem}
+.uprostred .foto{width:min(100%,20.625rem);margin:auto;cursor:pointer}
+.uprostred .hladina{position:absolute;left:-14%;right:-14%;bottom:-1.875rem;width:128%;height:40%}
+.more{position:absolute;z-index:-1;left:50%;width:100vw;margin-left:-50vw;top:56%;height:100rem;background:linear-gradient(#8fe5d6,var(--voda) 13.75rem)}.rybnik .list{position:relative;z-index:1}
+.more .breh{position:absolute;bottom:calc(100% - 2px);left:0;width:100%;height:3rem}.more .vlny{position:absolute;inset:1.875rem 0 auto;width:100%;height:25rem}
+.rakos{position:absolute;top:-7.5rem;width:min(7vw,5.25rem)}.rakos.vlevo{left:0}.rakos.vpravo{right:0;transform:scaleX(-1)}
+.para{position:absolute;inset:0;pointer-events:none}.para svg{position:absolute;bottom:22%;width:1.875rem;opacity:0;animation:para 5s linear infinite;overflow:visible}.para path{fill:none;stroke:#fff;stroke-width:8;stroke-linecap:round}
+@keyframes para{20%{opacity:.5}100%{opacity:0;transform:translate(.625rem,-6.875rem)}}
+.list{position:relative;display:block;text-decoration:none;text-align:center;animation:houpe 6s ease-in-out infinite}
+.list:nth-child(3){animation-delay:-3s}
+.ostrov{position:relative;display:block;aspect-ratio:206/180}.ostrov>svg{position:absolute;inset:auto 0 0;width:100%}
+/* věci stojí na listu ve skupince: velká vzadu, dvě menší vpředu, každá má pod sebou stín */
+.ostrov i{position:absolute;z-index:2}.ostrov i img{display:block;width:100%;position:relative}
+.ostrov i::before,.leknin .plocha::after{content:"";position:absolute;left:8%;right:8%;bottom:-5%;height:17%;border-radius:50%;background:radial-gradient(closest-side,#0b3d2ab0,#0b3d2a00)}
+.ostrov .vzadu{width:50%;left:25%;bottom:37%;z-index:1}.ostrov .vlevo{width:34%;left:7%;bottom:26%}.ostrov .vpravo{width:32%;right:9%;bottom:26%}
+.cedule{display:block;position:relative;z-index:2;margin:-19% auto 0;width:max-content;max-width:94%;background:#fff;border-radius:1.5rem;padding:.875rem 1.625rem .75rem;box-shadow:0 .375rem 0 #0c5a6040;transition:transform .15s}
+.cedule b{display:block;font:800 clamp(1.5rem,2.700vw,2.25rem)/1 var(--nadpis)}.cedule span{font-size:1rem}
+@media(hover:hover){.list:hover .cedule,.list:focus-visible .cedule{transform:translateY(-.3125rem) rotate(-1deg)}}
+.list.skolka .cedule{background:var(--leknin);color:#3b0418}.list.skola .cedule{background:var(--citron)}
+
+/* ---- pás „hraj hned“ ---- */
+.hned{background:var(--voda);margin-top:-1px;position:relative;padding-block:clamp(1.875rem,5vw,4rem)}
+.hned h2,.sekce h2{font-size:clamp(1.75rem,3.600vw,2.75rem)}
+.hra-rada{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16.875rem),1fr));gap:1.125rem;margin-top:1.375rem}
+.hra-karta{display:grid;grid-template-columns:5.75rem 1fr;gap:.875rem;align-items:center;background:#fff;border-radius:1.625rem;padding:.875rem 1.125rem .875rem .75rem;text-decoration:none;box-shadow:0 .375rem 0 var(--hlubina);transition:transform .12s,box-shadow .12s}
+@media(hover:hover){.hra-karta:hover{transform:translateY(-.25rem);box-shadow:0 .625rem 0 var(--hlubina)}}.hra-karta:active{transform:translateY(.3125rem);box-shadow:0 1px 0 var(--hlubina)}
+.hra-karta h3{font-size:1.4375rem}.hra-karta p{font-size:1rem;line-height:1.35;margin-top:.25rem}.hra-karta small{font-size:.9375rem;color:var(--hlubina);font-weight:700}
+.hra-karta img{width:5.75rem}
+
+.sekce{padding-block:clamp(2.125rem,5vw,4.5rem)}
+.pro{display:grid;grid-template-columns:minmax(0,1.100fr) minmax(0,1fr);gap:clamp(1.5rem,5vw,4.5rem);align-items:start}
+.pro dl{margin:0;display:grid;gap:1.25rem}.pro dt{font:800 1.375rem/1.2 var(--nadpis)}.pro dd{margin:.25rem 0 0}
+.velke{display:inline-flex;align-items:center;justify-content:center;gap:.625rem;min-height:3.625rem;padding:.75rem 1.75rem .625rem;border:0;border-radius:1.25rem;background:var(--mandarinka);color:#2e1400;font:800 1.375rem/1.15 var(--nadpis);text-decoration:none;box-shadow:0 .375rem 0 #b9530a;transition:transform .1s,box-shadow .1s}
+@media(hover:hover){.velke:hover{filter:brightness(1.050)}}.velke:active{transform:translateY(.3125rem);box-shadow:0 1px 0 #b9530a}
+.velke.svetle{background:#fff;box-shadow:0 .375rem 0 #0c5a6050}.velke:disabled{opacity:.45;cursor:default}
+.autor{color:#ffd23f;font-weight:700;display:inline-block;padding:.625rem 0;text-underline-offset:.25rem}@media(hover:hover){.autor:hover{color:#fff}}
+.pata{background:var(--ink);color:#e3f8f3;padding-block:1.625rem;font-size:1rem}
+.pata .sirka{display:flex;gap:.625rem 1.75rem;flex-wrap:wrap}.pata .sirka>:first-child{margin-right:auto}
+
+/* ---- ilustrovaný úvod sekce (školka, 1. stupeň) ---- */
+.obzor{position:relative;overflow:hidden;isolation:isolate}
+.ve-skolce{background:linear-gradient(#a9e3f5,#dff5f0 55%,#fff6d8 80%)}.ve-skole{background:linear-gradient(#ffd35c,#ffe9a6 45%,#fff6d8 75%)}
+.obzor .pozadi{position:absolute;z-index:-3;inset:0 0 5rem;width:100%;height:calc(100% - 5rem)}.obzor .predek{position:absolute;z-index:-2;left:0;bottom:-1px;width:100%;height:7.5rem}
+.obzor .kviti{position:absolute;z-index:-1;left:4%;bottom:3.9rem;width:min(23rem,60%)}
+.mrak{animation:mrak 14s ease-in-out infinite alternate}@keyframes mrak{to{translate:40px 0}}
+.obzor .uvod{grid-template-columns:minmax(0,1fr) auto auto;gap:0;align-items:end;padding:0 0 2.6rem}
+.obzor .napis{align-self:center;padding-bottom:3.5rem}.obzor .napis h1{font-size:clamp(2.375rem,4.8vw,4rem);white-space:nowrap}.obzor .napis p{max-width:25rem;padding:0;text-wrap:balance}
+.dum{width:min(21vw,19rem,38vh);margin:0 -1rem 2.9rem 0;display:block}.ve-skole .dum{width:min(26vw,23rem,44vh)}
+.skupinka{position:relative;width:min(30vw,27rem,56vh);padding-inline:min(5.4vw,5rem,10vh)}.skupinka>img{position:absolute}
+.skupinka::before{content:"";position:absolute;left:4%;right:4%;bottom:-2%;height:9%;border-radius:50%;background:radial-gradient(closest-side,#0b3d2a80,#0b3d2a00)}
+.skupinka .vl{width:34%;left:0;bottom:-3%}.skupinka .vp{width:31%;right:0;bottom:-3%}.skupinka .leti{width:21%;left:3%;top:12%;animation:houpe 3.5s ease-in-out infinite}
+
+/* ---- Školka: lekníny ---- */
+.tun{background:var(--voda)}.rybnik .list{position:relative;z-index:1}
+.uvod{display:grid;grid-template-columns:minmax(0,1fr) clamp(8.125rem,24vw,16.875rem);gap:1.5rem;align-items:end;padding-top:.5rem}
+.uvod h1{font-size:clamp(2.375rem,6vw,4.5rem)}.uvod p{font-size:clamp(1.125rem,1.700vw,1.3125rem);max-width:34em;margin-top:.75rem;padding-bottom:1.625rem}
+.legenda{display:flex;flex-wrap:wrap;gap:.5rem 1.375rem;align-items:center;font-size:1.0625rem}.legenda span{display:inline-flex;align-items:center;gap:.5rem}.legenda svg{width:2.125rem}
+.oblast{padding-block:1.25rem 1.875rem}.oblast h2{font-size:clamp(1.625rem,3vw,2.375rem);margin-bottom:.375rem}
+.lekniny{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1.625rem 1.25rem}
+.leknin{background:none;border:0;padding:0;text-align:center;text-decoration:none;display:flex;flex-direction:column;justify-content:flex-start;transition:transform .2s}
+.leknin .plocha{position:relative;display:block;aspect-ratio:1/.95}
+.leknin .plocha>svg.pad{position:absolute;inset:auto 0 0;width:100%}
+.leknin .plocha::after{left:24%;right:24%;bottom:24%;height:11%}
+.leknin img{position:absolute;z-index:1;left:50%;bottom:27%;width:64%;transform:translateX(-50%);transition:transform .2s}
+.leknin .kvet{position:absolute;z-index:2;width:30%;right:1%;bottom:3%}
+.leknin b{display:block;font:800 clamp(1.125rem,1.600vw,1.3125rem)/1.12 var(--nadpis);margin-top:.5rem;text-wrap:balance}
+@media(hover:hover){.leknin:hover img{transform:translateX(-50%) translateY(-.5rem) scale(1.060)}}
+.leknin.roste b{font-weight:600}.leknin.roste img{width:56%}
+@media(max-width:1000px){.lekniny{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){.lekniny{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem .875rem}}
+
+/* ---- 1. stupeň ---- */
+.reka{background:var(--citron)}
+.filtr{position:sticky;top:0;z-index:4;background:var(--ink);color:#fff;padding-block:.75rem}
+.filtr .sirka{display:flex;gap:.625rem 1.625rem;flex-wrap:wrap;align-items:center}
+.filtr div div{display:flex;gap:.375rem;flex-wrap:wrap}
+.filtr button{border:0;background:#ffffff1f;color:#fff;border-radius:.875rem;min-height:2.875rem;padding:.5rem .9375rem .375rem;font:600 1.125rem/1 var(--nadpis)}
+.filtr .tridy button{min-width:2.875rem;font-size:1.4375rem;font-weight:800}
+@media(hover:hover){.filtr button:hover{background:#ffffff38}}.filtr button[aria-pressed=true]{background:var(--citron);color:var(--ink)}
+.predmet{padding-block:1.875rem}.predmet h2{font-size:clamp(1.75rem,3.400vw,2.625rem);margin-bottom:1rem}
+.karty{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,15.625rem),1fr));gap:1.125rem}
+.karta{--b:#fff;position:relative;display:flex;flex-direction:column;text-align:left;text-decoration:none;border:0;padding:1.125rem 1.25rem 1.125rem;border-radius:1.625rem;background:#fff;overflow:hidden;transition:transform .12s}
+.karta .vrsek{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.5rem}
+.karta img{width:5.5rem;transition:transform .2s}@media(hover:hover){.karta:hover img{transform:scale(1.100) rotate(-4deg)}}
+.karta h3{font-size:1.4375rem}.karta p{font-size:1.0312rem;line-height:1.4;margin-top:.375rem}
+.karta .trida{font:600 .9375rem/1.2 var(--nadpis);background:#12343a14;border-radius:6.1875rem;padding:.4375rem .6875rem .3125rem;white-space:nowrap}
+.karta.hraje{background:var(--b);box-shadow:0 .4375rem 0 #12343a}.karta.hraje:active{transform:translateY(.3125rem)}
+.karta.hraje .trida{background:#fffc}.karta .stav{margin-top:auto;padding-top:.875rem;font:600 1rem/1.2 var(--nadpis);display:flex;align-items:center;gap:.4375rem}.karta .stav svg{width:1.875rem}
+.nic{padding:2.5rem 0;font-size:1.25rem}
+
+/* ---- okno s popisem chystané hry ---- */
+dialog{border:0;border-radius:1.875rem;padding:0;width:min(38.75rem,100% - 1.5rem);color:var(--ink);background:#fff;max-height:92vh;max-height:92dvh}
+dialog::backdrop{background:#0c5a60c9}
+dialog .hl{background:var(--voda2);padding:1.25rem 1.5rem;display:grid;grid-template-columns:5.75rem 1fr 3rem;gap:.875rem;align-items:center}
+dialog .hl h2{font-size:1.75rem}dialog .tel{padding:1.25rem 1.5rem 1.625rem;display:grid;gap:.875rem}
+dialog h3{font-size:1.1875rem}dialog ul{margin:.375rem 0 0;padding-left:1.25rem;font-size:1rem}dialog li+li{margin-top:.375rem}
+.kul{width:3rem;height:3rem;border:0;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none;text-decoration:none}
+
+/* ---- rámec hry ---- */
+body.hra{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:var(--voda2);-webkit-user-select:none;user-select:none}
+.lista{display:flex;align-items:center;gap:.5rem .75rem;padding:.625rem .875rem;background:var(--hlubina);color:#fff;flex-wrap:wrap;position:relative;z-index:5}
+.lista h1{font-size:1.4375rem;margin-right:auto;padding-top:.25rem}.lista .kul{color:var(--hlubina)}
+.urovne{display:flex;gap:.25rem;background:#0000002e;padding:.25rem;border-radius:1rem}
+.urovne button{border:0;background:none;color:#fff;min-height:2.5rem;padding:.375rem .875rem .25rem;border-radius:.75rem;font:600 1.0625rem/1 var(--nadpis)}
+.urovne button[aria-pressed=true]{background:var(--citron);color:var(--ink)}
+.postup{display:flex;gap:.25rem}.postup i{width:1.0625rem;height:1.0625rem;border-radius:50%;background:#ffffff38;transition:.25s}.postup i.ma{background:var(--mandarinka);transform:scale(1.150)}
+.hraci{flex:1;min-height:0;position:relative}
+.vyhra{position:fixed;inset:0;z-index:20;background:#0c5a60d9;display:grid;place-items:center;padding:1rem;overflow:auto}
+.vyhra>div{background:var(--pena);border-radius:2.125rem;padding:1.375rem 1.75rem 1.875rem;width:min(26.875rem,100%);display:grid;gap:.8125rem;text-align:center}
+.vyhra .foto{width:9.375rem;margin:auto}.vyhra h2{font-size:2.75rem}
+.konfety{position:fixed;inset:0;z-index:21;pointer-events:none;overflow:hidden}.konfety i{position:absolute;top:-4.375rem;width:2.375rem;animation:pad 3s linear forwards}
+@keyframes pad{to{transform:translateY(115vh) rotate(var(--r))}}
+.k-duch{position:fixed!important;margin:0!important;z-index:15;pointer-events:none;filter:drop-shadow(0 .6rem .35rem #0c5a6050);transition:none;animation:none!important}.k-duch.k-leti{transition:transform .25s ease-in}.k-duch.k-ukazka{opacity:.6;transition:transform 1.4s ease-in-out}.k-vzato{opacity:.25}
+[data-tah]{touch-action:none;cursor:grab}
+.zatres{animation:zatres .35s}@keyframes zatres{25%{transform:translateX(-.5625rem)}75%{transform:translateX(.5625rem)}}
+
+@media(max-width:760px){
+  .obzor .uvod{grid-template-columns:1fr auto;padding-bottom:2rem}.obzor .napis{grid-column:1/-1;text-align:center;padding:.5rem 0 .75rem}.obzor .napis p{margin:.5rem auto 0;max-width:22rem}
+  .dum,.ve-skole .dum{width:38vw;margin:0 0 2.6rem}.skupinka{width:52vw;padding-inline:9vw}.obzor .kviti{bottom:3.4rem}.obzor .predek{height:6.5rem}
+  .rybnik{grid-template-columns:1fr 1fr;gap:.375rem .625rem}.uprostred{grid-column:1/-1;order:-1;margin-bottom:1.5rem}.uprostred .foto{width:min(56vw,15.625rem)}
+  .cedule{padding:.75rem .75rem .5625rem;width:94%;max-width:none}.cedule span{font-size:.875rem;line-height:1.2;display:block;margin-top:3px}
+  .pro{grid-template-columns:1fr}.web nav{flex-wrap:nowrap;gap:2px}.web nav a{padding:.75rem .5625rem;font-size:1rem;white-space:nowrap}.web .sirka{justify-content:center}.logo{margin-right:auto;width:auto}.web nav{order:3;width:100%;justify-content:center}.bublina{left:0;rotate:-3deg;margin:.75rem auto 1.75rem;font-size:1.1875rem}.bublina::after{left:54%}
+  .filtr .sirka{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.filtr div div{flex-wrap:nowrap}.filtr .sirka>div,.filtr button{flex:none}
+  .lista{padding:.5rem}.lista h1{font-size:1.1875rem}.lista h1{flex:1 1 calc(100% - 11rem);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lista .urovne{order:5;margin-right:auto}.urovne button{padding-inline:.6rem}.lista .postup{order:6;margin-left:auto}.postup i{width:.8125rem;height:.8125rem}.lista .kul{width:2.75rem;height:2.75rem}
+}
+/* tablet na výšku: nabídka do druhého řádku, tlačítka zůstanou vpravo nahoře */
+@media(min-width:761px) and (max-width:900px) and (min-height:501px){.lista h1{flex:1 1 calc(100% - 14rem);margin:0}.lista .urovne{order:5;margin-right:auto}.lista .postup{order:6}.web nav{order:3;width:100%;justify-content:center}.obzor .napis h1{font-size:2.375rem}}
+
+/* nízké okno (notebook s lištami prohlížeče, projektor 16:9): školka i škola musí být vidět bez posouvání */
+@media(min-width:761px) and (max-height:820px){
+  .obzor .uvod{padding-bottom:2.1rem}.obzor .napis h1{font-size:min(4.8vw,9vh)}
+  .scena h1{font-size:min(5.2vw,7.4vh);margin-top:0}.web .sirka{padding-block:.5rem}
+  .rybnik{width:min(75rem,100% - 2rem,150vh);padding-bottom:1.25rem;gap:1.5vw}.uprostred .foto{width:min(100%,41vh)}
+  .bublina{font-size:min(1.375rem,3.1vh);left:min(15.5rem,33vh,50vw - 13.5rem);margin-top:.5rem;margin-bottom:-2.2rem;padding:.75rem 1.5rem .625rem}
+  .cedule{padding:.625rem 1.5rem .5rem}.cedule b{font-size:min(2.7vw,5vh)}
+}
+@media(max-width:380px){.logo{font-size:1.5rem;gap:.4rem}.logo img{width:2.75rem}.web .ovl{width:2.875rem;height:2.875rem}}
+@media(max-width:420px){.lista .urovne{gap:0;padding:.2rem}.lista .urovne button{font-size:.9375rem;padding-inline:.45rem}.postup{gap:.15rem}.lista .postup i{width:.6rem;height:.6rem}.lista h1{font-size:1.0625rem}}
+/* telefon naležato */
+@media(max-height:500px) and (min-width:560px){html{font-size:max(11px,3.1vh)}body:not(.hra){font-size:16px}.lista{flex-wrap:nowrap;padding:.375rem .75rem}.lista .kul{width:44px;height:44px}.urovne button{min-height:40px;font-size:15px}.bublina{display:none}}
+/* Školní PC s Windows mívají „Efekty animace“ vypnuté kvůli výkonu a prohlížeč to hlásí jako reduced-motion.
+   Buřtíkovo dýchání a drobný pohyb proto necháváme, vypne se jen velký pohyb (konfety řeší kapi.js, posouvání tady). */
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.mrak{animation:none}}
+@media print{.web nav,.pata,.filtr{display:none}body{background:#fff;font-size:.75rem}}

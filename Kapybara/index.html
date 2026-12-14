@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kapybara – hry pro školku a 1. stupeň</title>
+<meta name="description" content="Hravé vzdělávací hry pro mateřské školy a 1. stupeň ZŠ. Bez reklam a registrace, podle nového RVP. Autor: Mgr. Jan Liška.">
+<meta name="author" content="Mgr. Jan Liška"><meta name="theme-color" content="#ffd35c">
+<link rel="icon" href="img/kapi/ikona.png"><link rel="apple-touch-icon" href="img/kapi/ikona.png"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="css/kapi.css?v=14"></head><body>
+<div class="scena">
+  <svg class="krajina" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <circle cx="1300" cy="250" r="84" fill="#fff3c4"/><circle cx="1300" cy="250" r="58" fill="#fff"/>
+    <g fill="#fff" opacity=".85"><path d="M-10 350q10-44 56-34q22-40 66-18q42-14 52 26q36 2 34 26z"/><path d="M1130 390q6-26 36-22q16-24 42-10q28-6 32 16q22 2 20 16z"/></g>
+    <path d="M0 520Q190 330 420 450T860 430T1440 400V900H0z" fill="#b9e3a0"/>
+    <path d="M0 590Q260 450 560 540T1080 520T1440 500V900H0z" fill="#84cf7d"/>
+    <g fill="#57ad5e"><path d="M60 590q-40-110 20-160q62 50 22 160z"/><path d="M140 590q-30-84 14-122q48 38 18 122z"/><path d="M1300 560q-42-126 22-180q70 54 24 180z"/><path d="M1395 560q-32-92 16-134q52 42 20 134z"/></g>
+    <g fill="#6f4526"><path d="M78 560h9v44h-9zM152 560h8v40h-8zM1320 530h10v50h-10zM1409 530h8v44h-8z"/></g>
+    </svg>
+  <header class="web" id="hlavicka"></header>
+  <main>
+    <h1>Kam si dnes půjdeme hrát?</h1>
+    <p class="bublina" id="bublina"><b>Ahoj! Já jsem kapybara a jmenuji se Buřtík.</b> <span>Pojď si se mnou hrát!</span></p>
+    <div class="rybnik sirka">
+      <a class="list skolka" href="skolka.html"><span class="ostrov"><span class="p"></span><i class="vzadu"><img src="img/zbozi/medved.webp" alt=""></i><i class="vlevo"><img src="img/hry/slova.webp" alt=""></i><i class="vpravo"><img src="img/zbozi/mic.webp" alt=""></i></span><span class="cedule"><b>Mateřská škola</b><span>3 až 6 let, bez čtení</span></span></a>
+      <div class="uprostred"><div class="more" aria-hidden="true"><svg class="breh" viewBox="0 0 1440 60" preserveAspectRatio="none"><path d="M0 34Q360 0 720 18T1440 10V60H0z" fill="#f2e3b3"/><path d="M0 48Q360 14 720 32T1440 24V60H0z" fill="#8fe5d6"/></svg><svg class="rakos vlevo" viewBox="0 0 90 220" aria-hidden="true"><g fill="none" stroke="#2c8a45" stroke-width="9" stroke-linecap="round"><path d="M22 215Q28 120 18 50M54 215q0-90 20-140M38 215q-4-60-28-96"/></g><g fill="#7a4a25"><rect x="9" y="14" width="18" height="54" rx="9"/><rect x="65" y="36" width="18" height="50" rx="9"/></g></svg><svg class="rakos vpravo" viewBox="0 0 90 220" aria-hidden="true"><g fill="none" stroke="#2c8a45" stroke-width="9" stroke-linecap="round"><path d="M22 215Q28 120 18 50M54 215q0-90 20-140M38 215q-4-60-28-96"/></g><g fill="#7a4a25"><rect x="9" y="14" width="18" height="54" rx="9"/><rect x="65" y="36" width="18" height="50" rx="9"/></g></svg><svg class="vlny" viewBox="0 0 1440 400" preserveAspectRatio="xMidYMin slice"><g fill="none" stroke="#dff9f3" stroke-width="6" stroke-linecap="round" opacity=".7"><path d="M90 90q40-12 80 0t80 0M1150 70q40-12 80 0t80 0M520 260q36-12 72 0t72 0M930 200q30-10 60 0t60 0M240 220q30-10 60 0t60 0"/></g></svg></div><div id="maskot" class="zije"></div>
+        <svg class="hladina" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60Q60 30 200 30T400 60Q400 120 200 120T0 60z" fill="#5fcfc2"/><path d="M50 62q60-18 150-18t150 18" fill="none" stroke="#e6fbf6" stroke-width="6" stroke-linecap="round"/><path d="M110 88q40-10 90-10t90 10" fill="none" stroke="#e6fbf6" stroke-width="5" stroke-linecap="round" opacity=".7"/></svg>
+        <div class="para"><svg viewBox="0 0 30 90" style="left:4%;animation-delay:0s"><path d="M15 88Q2 68 15 48T15 6"/></svg><svg viewBox="0 0 30 90" style="left:88%;animation-delay:-2s"><path d="M15 88Q2 68 15 48T15 6"/></svg><svg viewBox="0 0 30 90" style="left:18%;animation-delay:-3.4s"><path d="M15 88Q2 68 15 48T15 6"/></svg></div></div>
+      <a class="list skola" href="skola.html"><span class="ostrov"><span class="p"></span><i class="vzadu"><img src="img/doprava/raketa.webp" alt=""></i><i class="vlevo"><img src="img/zbozi/kniha.webp" alt=""></i><i class="vpravo"><img src="img/zbozi/pastelky.webp" alt=""></i></span><span class="cedule"><b>1. stupeň ZŠ</b><span>1. až 5. třída</span></span></a>
+    </div>
+  </main>
+</div>
+<section class="hned"><div class="sirka"><h2>Tyhle hry už jdou hrát</h2><div class="hra-rada" id="hraj"></div></div></section>
+<section class="sekce"><div class="sirka pro">
+  <div><h2>Pro učitele a rodiče</h2><p style="margin:.875rem 0 1.5rem">Každá hra má u sebe napsané, který výsledek učení z nového RVP rozvíjí. V přehledu najdete hotové i chystané hry na jednom místě a můžete si ho vytisknout.</p><a class="velke" href="ucitele.html">Přehled her podle RVP</a></div>
+  <dl><div><dt>Nic se neinstaluje</dt><dd>Hry běží v prohlížeči na interaktivní tabuli, tabletu, počítači i telefonu.</dd></div>
+  <div><dt>Bez účtů a bez jmen</dt><dd>Děti se nepřihlašují. Postup zůstává jen v zařízení, na kterém hrají.</dd></div>
+  <div><dt>Chyba není trest</dt><dd>Nikde neubývají životy ani neběží časomíra. Dítě vidí, co opravit, a zkusí to znovu.</dd></div></dl>
+</div></section>
+<footer class="pata" id="pata"></footer>
+<script src="js/kapi.js?v=14"></script><script src="js/katalog.js?v=14"></script><script src="js/rvp.js?v=14"></script><script src="js/web.js?v=14"></script>
+<script>
+$('#maskot').innerHTML = Kapi.foto('zive');
+document.querySelectorAll('.list .p').forEach(p => p.outerHTML = PAD(1));
+$('#hraj').innerHTML = HRY.filter(h => h.hotovo).map(kartaHraj).join('');
+/* na Buřtíka i na bublinu se dá ťuknout: poskočí a řekne další větu */
+const VETY = [['Ahoj! Já jsem kapybara a jmenuji se Buřtík.', 'Pojď si se mnou hrát!'], ['Hihi, to lechtá!', 'Ťukni ještě jednou.'], ['Nejradši mám teplou vodu a mandarinky.', 'A co máš nejradši ty?'], ['Chodíš do školky, nebo do školy?', 'Ťukni na svůj leknín.']];
+let veta = 0;
+$('#maskot').onclick = $('#bublina').onclick = () => {
+  const m = $('#maskot'), b = $('#bublina'), [a, c] = VETY[veta++ % VETY.length];
+  b.innerHTML = `<b>${a}</b> <span>${c}</span>`; for (const [e, t] of [[m, 'hop'], [b, 'puk']]) { e.classList.remove(t); e.offsetWidth; e.classList.add(t); }
+  Kapi.zvuk('plop'); Kapi.rekni(`${a} ${c}`);
+};
+</script></body></html>

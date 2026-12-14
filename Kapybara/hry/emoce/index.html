@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=14">
+<style>
+body.hra{background:#ffe08a}
+.hraci{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:.875rem;padding:1.125rem;text-align:center}
+#pribeh{display:flex;align-items:center;justify-content:center;gap:1rem;background:#fff;border:0;border-radius:1.75rem;padding:1rem 1.5rem;margin:auto;font-size:clamp(1.25rem,2.4vw,2rem);line-height:1.3;max-width:60rem;text-align:left}
+#pribeh img{width:min(17rem,32vh,34vw);border-radius:32%;flex:none}#pribeh .ik{width:2.125rem;height:2.125rem;flex:none;color:var(--hlubina)}
+#tvare{display:flex;justify-content:center;gap:clamp(.5rem,2vw,1.75rem);min-height:0}
+.tvar{flex:0 1 18.75rem;border:0;background:#fff8;border-radius:2.125rem;padding:.875rem;display:flex;flex-direction:column;min-height:0;transition:transform .15s}
+@media(hover:hover){.tvar:hover{transform:translateY(-.3125rem)}}.tvar .foto{flex:1;min-height:0;display:block;width:100%}.tvar .foto{position:relative}.tvar .foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}#pribeh b{display:block}.tvar b{font:800 clamp(1.0625rem,2vw,1.625rem)/1.1 var(--nadpis);padding-top:.5rem;visibility:hidden}
+.tvar.ano{background:#fff;box-shadow:0 0 0 .4375rem var(--list)}.tvar.ano b{visibility:visible}.tvar.mimo{opacity:.35;pointer-events:none}.tvar.mimo b{visibility:visible}
+#dal{min-height:4rem;display:flex;gap:1rem;align-items:center;justify-content:center;flex-wrap:wrap;font-size:1.25rem}
+/* na šířku (projektor, panel, notebook): velký obrázek vlevo, obličeje vpravo */
+@media(min-aspect-ratio:5/4){
+  .hraci{grid-template:minmax(0,1fr) auto/minmax(0,34%) minmax(0,1fr);gap:1rem 1.5rem;padding:1.25rem 1.5rem}
+  #pribeh{grid-row:1/3;flex-direction:column;justify-content:center;text-align:center;align-self:stretch;margin:0;padding:1rem;gap:min(1rem,2vh);font-size:clamp(1.125rem,2.1vw,2rem);min-height:0}
+  #pribeh img{width:auto;max-width:100%;min-height:0;flex:0 1 auto;max-height:62%;aspect-ratio:1}
+  .tvar{align-self:center;height:min(100%,28rem);flex-basis:21rem}#tvare{align-items:center}
+}
+@media(min-aspect-ratio:5/4) and (min-height:690px){#tvare.ctyri{display:grid;height:100%;align-content:stretch;grid-template:repeat(2,minmax(0,1fr))/repeat(2,minmax(0,1fr));gap:1rem;align-items:stretch}#tvare.ctyri .tvar{height:auto;min-width:0;align-self:stretch}#tvare:not(.ctyri) .tvar{height:min(100%,34rem);flex-basis:27rem}}
+@media(min-aspect-ratio:5/4) and (max-height:689px){.tvar{padding:.5rem;height:min(100%,24rem)}#tvare{gap:.625rem}.hraci{padding:.875rem 1rem;gap:.5rem 1rem}}
+/* na výšku (tablet, telefon): obličeje dva a dva */
+@media(max-aspect-ratio:5/4){#tvare{flex-wrap:wrap;align-content:center}.tvar{flex:0 1 46%;height:48%;padding:.625rem}.tvar b{display:none}.tvar.ano b,.tvar.mimo b{display:block}#dal:empty{display:none}}
+@media(max-width:600px){#pribeh img{width:min(8rem,20vh)}#pribeh{padding:.625rem .75rem;gap:.625rem;font-size:1.125rem}#dal{min-height:0;gap:.625rem;flex-wrap:nowrap;font-size:1.125rem}.hraci{padding:.75rem;gap:.625rem}}
+@media(max-aspect-ratio:5/4) and (min-width:601px){#pribeh{font-size:1.625rem}}
+</style></head><body><main class="hraci"><button type="button" id="pribeh"></button><div id="tvare"></div><div id="dal" aria-live="polite"></div></main>
+<script src="../../js/kapi.js?v=14"></script>
+<script>
+const $ = s => document.querySelector(s);
+const NAZVY = {radost: 'Raduje se', smutek: 'Je smutný', vztek: 'Zlobí se', strach: 'Bojí se', udiv: 'Diví se', unava: 'Je unavený'};
+const ZE = {radost: 'se raduje', smutek: 'je smutný', vztek: 'se zlobí', strach: 'se bojí', udiv: 'se diví', unava: 'je unavený'};
+/* a = co všechno platí (pocity nejsou vždycky jednoznačné), q = otázka k povídání */
+const SITUACE = [
+  {t: 'Buřtík dostal k narozeninám velký dárek.', img: 'darek', a: ['radost', 'udiv'], q: 'Co udělalo radost tobě?'},
+  {t: 'Buřtík pustil balonek a ten odletěl vysoko do nebe.', img: 'balonek', a: ['smutek', 'vztek'], q: 'Co by mu teď pomohlo, aby mu bylo líp?'},
+  {t: 'Buřtík postavil hrad z kostek a někdo ho schválně zbořil.', img: 'hrad', a: ['vztek', 'smutek'], q: 'Co můžeš udělat, když se zlobíš?'},
+  {t: 'Venku je bouřka a hlasitě hřmí.', img: 'bourka', a: ['strach', 'udiv'], q: 'Kdo ti pomůže, když se bojíš?'},
+  {t: 'Z vajíčka vykouklo malé kačátko.', img: 'kacatko', a: ['udiv', 'radost'], q: 'Co tě naposledy překvapilo?'},
+  {t: 'Buřtík celý den běhal s míčem a teď je večer.', img: 'vecer', a: ['unava'], q: 'Co ti pomáhá usnout?'},
+  {t: 'Buřtík se ztratil mamince v obchodě.', img: 'obchod', a: ['strach', 'smutek'], q: 'Co uděláš, když se ztratíš?'},
+  {t: 'Buřtík dostal od kamaráda medvěda velké objetí.', img: 'objeti', a: ['radost'], q: 'Koho objímáš nejradši?'},
+  {t: 'Buřtík si zlomil svoji nejmilejší pastelku.', img: 'pastelka', a: ['smutek', 'vztek'], q: 'Dá se to nějak spravit?'},
+  {t: 'Buřtík čeká a čeká, ale nikdo ho nepustí na koloběžku.', img: 'kolobezka', a: ['vztek', 'smutek'], q: 'Jak se můžeme domluvit, kdo je na řadě?'},
+  {t: 'V pokojíčku je tma a něco tam šustí.', img: 'tma', a: ['strach'], q: 'Co může ve tmě šustit?'},
+  {t: 'Za okny napadl první sníh.', img: 'snih', a: ['radost', 'udiv'], q: 'Co se dá dělat na sněhu?'}
+];
+let G, zasoba = [], s, vybrano;
+function nove() {
+  if (!zasoba.length) zasoba = Kapi.zamichej(SITUACE);
+  s = zasoba.pop(); vybrano = false;
+  const spatne = Kapi.zamichej(Object.keys(NAZVY).filter(k => !s.a.includes(k))), n = [2, 4][G.uroven];
+  const moznosti = Kapi.zamichej(G.uroven ? [...s.a, ...spatne].slice(0, n) : [s.a[0], spatne[0]]);
+  $('#pribeh').innerHTML = `<img src="../../img/emoce/${s.img}.webp" alt=""><span>${s.t} <b>Jak mu asi je?</b></span>${Kapi.ikona('zvuk')}`;
+  $('#tvare').innerHTML = moznosti.map(k => `<button type="button" class="tvar" data-k="${k}" aria-label="${NAZVY[k]}">${Kapi.foto('em-' + k, NAZVY[k])}<b>${NAZVY[k]}</b></button>`).join('');
+  $('#tvare').classList.toggle('ctyri', moznosti.length > 2); $('#dal').innerHTML = ''; rekni();
+}
+const rekni = () => Kapi.rekni(s.t + ' Jak mu asi je?');
+$('#pribeh').onclick = rekni;
+$('#tvare').onclick = e => {
+  const b = e.target.closest('.tvar'); if (!b || vybrano) return; const k = b.dataset.k;
+  if (!s.a.includes(k)) { Kapi.zvuk('ne'); b.classList.add('mimo'); Kapi.rekni(NAZVY[k] + '? Zkus se podívat ještě jednou.'); return; }
+  vybrano = true; b.classList.add('ano');
+  const jine = s.a.filter(x => x !== k).map(x => ZE[x]);
+  const konec = G.bod(); Kapi.rekni(`Ano. ${NAZVY[k]}.${jine.length ? ` Někdo by řekl, že ${jine[0]}. To může být taky.` : ''} ${s.q}`);
+  $('#dal').innerHTML = `<span>${s.q}</span>` + (konec ? '' : '<button class="velke" type="button" id="bDal">Dál</button>');
+  if (!konec) $('#bDal').onclick = nove;
+};
+Kapi.hra({id: 'emoce', nazev: 'Jak je Buřtíkovi?', svet: 'skolka', kol: 6, urovne: ['2 obličeje', '4 obličeje'], start(g) { G = g; Kapi.nacti(...Object.keys(NAZVY).map(k => 'em-' + k)); nove(); }});
+</script></body></html>

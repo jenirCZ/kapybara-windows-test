@@ -1,0 +1,23 @@
+name: Windows
+on: {push: {branches: [main]}, workflow_dispatch: {}}
+permissions: {contents: read}
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {jmeno: chrome, prohlizec: 'C:/Program Files/Google/Chrome/Application/chrome.exe', dalsi: ''}
+          - {jmeno: edge-bez-animaci-125, prohlizec: 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', dalsi: '--bez-animaci --lupa=1.25'}
+    name: ${{ matrix.jmeno }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - run: node testy/test.mjs --koren=Kapybara --ven=vysledky "--prohlizec=${{ matrix.prohlizec }}" ${{ matrix.dalsi }} --velikosti=1920x1080,1920x950,1366x650,1536x730,1280x720,3840x2160
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: '${{ matrix.jmeno }}', path: vysledky, retention-days: 7}

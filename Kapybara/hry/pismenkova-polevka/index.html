@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=14">
+<style>
+body.hra{background:linear-gradient(#fff0c9,#ffd9a0)}
+.hraci{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,30%) minmax(0,1fr);gap:1rem 1.5rem;padding:1rem 1.5rem 0}
+#obraz{grid-row:1/3;align-self:center;border:0;background:#fff;border-radius:2.2rem;padding:1.25rem;box-shadow:0 .5rem 0 #a5562f40;display:grid;justify-items:center;gap:.5rem;color:var(--hlubina)}#obraz img{width:100%;max-height:48vh;object-fit:contain;pointer-events:none}#obraz .ik{width:2.4rem;height:2.4rem}
+#slovo{display:flex;gap:.6rem;justify-content:center;min-height:calc(min(7.5rem,15vh,15vw) + .4rem);align-items:center}
+.okno{min-width:var(--p);height:var(--p);border-radius:1.1rem;background:#fff8;border:.25rem dashed #a5562f;display:grid;place-items:center}.okno.plne{border-style:solid;border-color:var(--list);background:#fff}
+.okno,.pis{--p:min(7.5rem,15vh,15vw);font:800 calc(var(--p)*.62)/1 var(--nadpis);color:var(--ink);padding:.12em .18em 0}.okno{--p:min(7.5rem,15vh,calc((64vw - 2rem)/var(--n)*.88))}.slab .okno{--p:min(7.5rem,15vh,15vw)}.hraci.slab .okno{min-width:calc(var(--p)*1.55)}.hraci.slab .pis{width:auto;min-width:calc(var(--p)*1.45)}
+#hrnec{position:relative;min-height:0}
+#hrnec:before{content:"";position:absolute;left:0;right:0;top:9%;bottom:-4rem;border-radius:2rem 2rem 8rem 8rem;background:linear-gradient(90deg,#c93b4c,#f2606f 35%,#d94658);box-shadow:inset 0 -2rem 0 #0002}
+#hladina{position:absolute;left:3%;right:3%;top:3%;bottom:14%;border-radius:50%/42%;background:radial-gradient(ellipse at 50% 35%,#ffc35c,#f59a2b);box-shadow:0 0 0 .9rem #f7929c,inset 0 .8rem 1.2rem #a5400060}
+.pis{position:absolute;width:var(--p);height:var(--p);border:0;border-radius:1.1rem;background:#fff6d8;box-shadow:0 .35rem 0 #c9781f;transform:translate(-50%,-50%);animation:plav 3.2s ease-in-out infinite alternate}@keyframes plav{to{translate:0 .5rem;rotate:4deg}}
+.pis{translate:0}
+@media(max-aspect-ratio:1/1){.hraci{grid-template:auto auto minmax(0,1fr)/1fr;padding:.75rem .75rem 0}#obraz{grid-row:auto;justify-self:center;grid-template-columns:auto auto;align-items:center;padding:.5rem 1.25rem}#obraz img{width:min(40vw,24vh)}#slovo{min-height:5rem}.okno,.pis{--p:min(6rem,14.5vw)}.okno{--p:min(6rem,14.5vw,calc((100vw - 2rem)/var(--n)*.9))}#slovo{gap:min(.6rem,1.2vw)}.slab .okno{--p:min(6rem,14.5vw)}}
+@media(max-height:500px){#slovo{min-height:4rem}.hraci{padding-top:.6rem;gap:.6rem 1.25rem}}
+</style></head><body><main class="hraci"><button id="obraz" type="button" aria-label="Přečíst slovo"></button><div id="slovo"></div><div id="hrnec"><div id="hladina"></div></div></main>
+<script src="../../js/kapi.js?v=14"></script>
+<script>
+const $ = s => document.querySelector(s);
+/* [obrázek, slovo po slabikách, jak se řekne]; písmena se skládají velká tiskací */
+const SLABIKY = [['zvirata/zaba', 'žá-ba'], ['zvirata/ryba', 'ry-ba'], ['zvirata/koza', 'ko-za'], ['zvirata/sova', 'so-va'], ['zvirata/krava', 'krá-va'], ['zvirata/kachna', 'kach-na'], ['zvirata/liska', 'liš-ka'], ['zvirata/kocka', 'koč-ka'], ['zvirata/ovce', 'ov-ce'], ['zvirata/vcela', 'vče-la'], ['zvirata/medved', 'med-věd'], ['zvirata/motyl', 'mo-týl'], ['zbozi/banan', 'ba-nán'], ['zbozi/batoh', 'ba-toh'], ['zbozi/kniha', 'kni-ha'], ['zbozi/cibule', 'ci-bu-le'], ['zbozi/jahody', 'ja-ho-dy'], ['doprava/raketa', 'ra-ke-ta'], ['doprava/letadlo', 'le-tad-lo'], ['vlacek/houba', 'hou-ba'], ['vlacek/opice', 'o-pi-ce']];
+const KRATKA = [['zvirata/pes', 'pes'], ['zvirata/mys', 'myš'], ['zvirata/kun', 'kůň'], ['zbozi/mic', 'míč'], ['zbozi/syr', 'sýr'], ['vlacek/lev', 'lev'], ['vlacek/dum', 'dům'], ['doprava/lod', 'loď'], ['zvirata/koza', 'koza'], ['zvirata/sova', 'sova'], ['zvirata/ryba', 'ryba'], ['zvirata/zaba', 'žába'], ['doprava/auto', 'auto'], ['zvirata/ovce', 'ovce']];
+const SHLUKY = [['vlacek/vlk', 'vlk'], ['vlacek/slon', 'slon'], ['doprava/vlak', 'vlak'], ['vlacek/tygr', 'tygr'], ['zvirata/krava', 'kráva'], ['zvirata/vcela', 'včela'], ['zvirata/kocka', 'kočka'], ['zvirata/liska', 'liška'], ['zbozi/kniha', 'kniha'], ['vlacek/hrnek', 'hrnek'], ['zbozi/hruska', 'hruška'], ['zbozi/mrkev', 'mrkev'], ['zbozi/chleba', 'chleba'], ['zbozi/svestka', 'švestka'], ['doprava/traktor', 'traktor'], ['satnik/destnik', 'deštník']];
+const SADY = [SLABIKY, KRATKA, SHLUKY], NAVIC = {0: [2, 2], 1: [2, 2], 2: [3, 3]};
+let G, zasoba = [], slovo, dily, stoji, napoveda;
+const cele = () => slovo[1].replaceAll('-', '');
+function nove() {
+  const L = G.uroven; if (!zasoba.length || zasoba.L !== L) { zasoba = Kapi.zamichej(SADY[L]); zasoba.L = L; }
+  stoji = false; slovo = zasoba.pop(); $('.hraci').classList.toggle('slab', !L);
+  dily = (L ? [...slovo[1]] : slovo[1].split('-')).map(d => d.toLocaleUpperCase('cs'));
+  const cizi = Kapi.zamichej([...new Set(SADY[L].flatMap(s => L ? [...s[1]] : s[1].split('-')).map(d => d.toLocaleUpperCase('cs')))].filter(d => !dily.includes(d))).slice(0, NAVIC[L][0]);
+  $('#obraz').innerHTML = `<img src="../../img/${slovo[0]}.webp" alt="" draggable="false" onload="rozmisti()">${Kapi.ikona('zvuk')}`;
+  $('#slovo').style.setProperty('--n', dily.length); $('#slovo').innerHTML = dily.map((_, i) => `<span class="okno" data-i="${i}"></span>`).join('');
+  const vse = Kapi.zamichej([...dily, ...cizi]);
+  $('#hladina').innerHTML = vse.map((d, i) => `<button class="pis" type="button" data-tah="${d}" style="animation-delay:-${i * .7}s">${d}</button>`).join(''); rozmisti();
+  Kapi.rekni(`Slož slovo. ${vyslov()}`); ukaz();
+}
+const vyslov = () => cele()[0].toLocaleUpperCase('cs') + cele().slice(1) + '.';
+/* písmena plavou v řadách vedle sebe; když se do hrnce nevejdou, zmenší se */
+function rozmisti() {
+  const P = [...document.querySelectorAll('.pis')], q = $('#hladina').getBoundingClientRect(), n = P.length; if (!n) return;
+  P.forEach(p => p.style.removeProperty('--p')); const vyska = P[0].offsetHeight, pomer = Math.max(...P.map(p => p.offsetWidth)) / vyska; let v = vyska, naRadu, rad;
+  for (;; v -= 2) { naRadu = Math.max(1, Math.min(n, Math.floor(q.width * .8 / (v * pomer * 1.14)))); rad = Math.ceil(n / naRadu); if (rad * v * 1.2 <= q.height * .82 || v < 30) break; }
+  naRadu = Math.ceil(n / rad); const sx = Math.min(v * pomer * 1.35, q.width * .82 / naRadu), sy = Math.min(v * 1.6, q.height * .84 / rad);
+  P.forEach((p, i) => { const r = i / naRadu | 0, vRade = r === rad - 1 ? n - r * naRadu : naRadu; p.style.setProperty('--p', v + 'px'); p.style.left = q.width / 2 + (i % naRadu - (vRade - 1) / 2) * sx + 'px'; p.style.top = q.height / 2 + (r - (rad - 1) / 2) * sy + 'px'; });
+}
+new ResizeObserver(() => slovo && rozmisti()).observe($('#hladina'));          // i když se obrázek dotáhne až později
+$('#obraz').onclick = () => Kapi.rekni(vyslov());
+function pust(el, kam) {
+  if (stoji || kam.classList.contains('plne')) return false; clearTimeout(napoveda); const d = el.dataset.tah;
+  if (dily[+kam.dataset.i] !== d) { Kapi.zvuk('ne'); kam.classList.add('zatres'); setTimeout(() => kam.classList.remove('zatres'), 400); ukaz(); return false; }
+  kam.textContent = d; kam.classList.add('plne'); el.remove(); Kapi.zvuk('plop'); if (!$('.okno:not(.plne)')) hotovo(); return true;
+}
+async function hotovo() { stoji = true; const beh = G.beh; Kapi.rekni(`Mňam! ${vyslov()}`); if (!G.bod()) { await Kapi.pockej(1900); await Kapi.domluv(); if (beh === G.beh) nove(); } }
+const T = Kapi.tazeni({cil: '.okno:not(.plne)', smi: () => !stoji, pust});
+function ukaz() { clearTimeout(napoveda); napoveda = setTimeout(() => { const o = $('.okno:not(.plne)'); if (!stoji && o && !document.querySelector('.vyhra')) { T.ukaz(document.querySelector(`.pis[data-tah="${dily[+o.dataset.i]}"]`), o); ukaz(); } }, 12000); }
+Kapi.hra({id: 'pismenkova-polevka', nazev: 'Písmenková polévka', svet: 'skola', kol: 6, urovne: ['slabiky', 'krátká slova', 'delší slova'], start(g) { G = g; nove(); }});
+</script></body></html>

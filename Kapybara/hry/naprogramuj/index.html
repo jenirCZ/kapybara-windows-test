@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=14">
+<style>
+body.hra{background:#8d78e6}
+.hraci{display:grid;grid-template-columns:minmax(0,1.150fr) minmax(18.75rem,1fr);gap:1.125rem;padding:1.125rem;align-items:center}
+#mapa{display:grid;gap:.3125rem;position:relative;margin:auto;width:min(100%,calc(100vh - 7.5rem));width:min(100%,calc(100dvh - 7.5rem));aspect-ratio:1;background:var(--hlubina);padding:.5rem;border-radius:1.625rem}
+.pole{border-radius:.8125rem;background:#7fdccf;position:relative;display:grid;place-items:center}.pole:nth-child(odd){background:#93e5da}
+.pole.kamen{background:none}.pole.stopa::after{content:"";position:absolute;width:26%;aspect-ratio:1;border-radius:50%;background:#e6fbf6;opacity:.9}.pole svg{width:88%}.pole .ml{width:60%;overflow:visible;transition:.25s}.pole .ml.sebr{transform:scale(0) translateY(-2.5rem)}
+#kapi{position:absolute;display:grid;place-items:center;transition:left .38s ease-in-out,top .38s ease-in-out;pointer-events:none;z-index:2}#kapi .foto{width:108%}
+#kapi.naraz{animation:zatres .3s 2}
+.panel{background:#fff;border-radius:1.875rem;padding:1.125rem;display:grid;gap:.875rem;max-height:100%;overflow:auto}
+.panel h2{font-size:1.4375rem}#ukol{font-size:1.0625rem;line-height:1.35}
+#program{display:grid;grid-template-columns:repeat(auto-fill,minmax(3.75rem,1fr));gap:.5rem}
+.slot{aspect-ratio:1;border-radius:1rem;border:3px dashed #b9a5ff;display:grid;place-items:center;position:relative;background:none;padding:0}
+.slot.plny{border:0;background:#b9a5ff}.slot.bezi{background:var(--citron);transform:scale(1.080)}.slot.chyba{background:var(--leknin)}
+.slot.vybrany{box-shadow:0 0 0 .3125rem var(--mandarinka)}
+#kolik{display:flex;gap:.375rem;align-items:center;font:600 1.125rem/1 var(--nadpis)}#kolik[hidden]{display:none}#kolik span{margin-right:auto}
+#kolik button{border:0;border-radius:.875rem;background:#ffe3c4;flex:0 1 3.25rem;height:3.25rem;padding:.2rem 0 0;font:800 1.5rem/1 var(--nadpis);display:grid;place-items:center}#kolik button[data-n="0"]{background:#ffd0de;padding:0}
+#kolik button[aria-pressed=true]{background:var(--mandarinka)}#kolik button:disabled{opacity:.4}.rada{animation:rada 1s ease-in-out infinite}@keyframes rada{50%{transform:scale(1.12);box-shadow:0 0 0 .4rem var(--citron)}}
+.slot svg{width:2.125rem;height:2.125rem}.slot b{position:absolute;right:-.3125rem;bottom:-.375rem;background:var(--ink);color:#fff;border-radius:6.1875rem;font:800 1.0625rem/1 var(--nadpis);padding:.375rem .5rem .25rem}
+#prikazy{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem}#prikazy button{border:0;border-radius:1.125rem;background:var(--voda2);min-height:4rem;display:grid;place-items:center;box-shadow:0 .3125rem 0 var(--hlubina)}#prikazy button:active{transform:translateY(.25rem);box-shadow:0 1px 0 var(--hlubina)}
+#prikazy svg{width:2.375rem;height:2.375rem;stroke-width:3.400}.radek{display:flex;gap:.625rem;flex-wrap:wrap}.radek .velke{flex:1;padding-inline:.875rem;white-space:nowrap}
+@media(max-width:760px){.hraci{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);padding:.5rem;gap:.5rem;align-items:start}#mapa{width:min(100%,40vh);width:min(100%,40dvh);padding:.375rem;border-radius:1.25rem}
+.panel{padding:.75rem;gap:.5rem;border-radius:1.4rem}.panel h2{display:none}#ukol{font-size:1rem;line-height:1.25}#program{grid-template-columns:repeat(6,1fr);gap:.375rem}.slot{aspect-ratio:auto;height:2.6rem;border-radius:.75rem}.slot svg{width:1.6rem;height:1.6rem}.slot b{font-size:.875rem;padding:.3rem .375rem .15rem;right:-.15rem;bottom:-.3rem}
+#kolik{gap:.25rem;font-size:1rem}#kolik span{display:none}#kolik button{flex:1}#kolik button{height:2.75rem;font-size:1.25rem}#prikazy button{min-height:2.9rem}.radek .velke{min-height:2.9rem;font-size:1.125rem;padding:.3rem .5rem .2rem}}
+@media(max-width:760px) and (max-height:700px){#mapa{width:min(100%,34vh);width:min(100%,34dvh)}}
+@media(max-height:500px) and (min-width:560px){.panel{padding:.7rem .9rem;gap:.5rem}.panel h2{display:none}#program{grid-template-columns:repeat(8,1fr)}.slot svg{width:1.6rem;height:1.6rem}#prikazy button,.radek .velke{min-height:3.2rem}.radek .velke{padding:.2rem .6rem 0}}
+</style></head><body><main class="hraci"><div id="mapa"></div>
+<section class="panel"><p id="ukol" aria-live="polite"></p><h2>Program</h2><div id="program"></div><div id="kolik" hidden></div><div id="prikazy"></div>
+<div class="radek"><button class="velke" id="jed" type="button">Spustit</button><button class="velke svetle" id="smaz" type="button">Smazat vše</button></div></section></main>
+<script src="../../js/kapi.js?v=14"></script>
+<script>
+const $ = s => document.querySelector(s);
+/* K = Buřtík, M = mandarinka, # = kámen, . = voda. m = kolik příkazů se vejde do programu.
+   Novou mapu přidáš jako další řádek; tester v podklady/test-map.mjs ověří, že jde vyřešit. */
+const MAPY = [[
+  {r: ['....', '....', 'K.M.', '....'], m: 4, u: 'Ťukej na šipky a slož program. Pak ho spusť.'},
+  {r: ['....', '.M..', '....', '.K..'], m: 4, u: 'Teď nahoru za mandarinkou.'},
+  {r: ['..M.', '....', 'K...', '....'], m: 6, u: 'Tady musí Buřtík zatočit.'},
+  {r: ['....', '.M..', '.#M.', '.K..'], m: 6, u: 'Pozor na kameny, přes ty Buřtík neproplave.'},
+  {r: ['M..M', '.##.', '.##.', 'K...'], m: 8, u: 'Dvě mandarinky. Na pořadí nezáleží.'}
+], [
+  {r: ['.....', '.....', 'K...M', '.....', '.....'], m: 1, u: 'Mandarinka je čtyři políčka daleko. Ťukni na šipku doprava a potom na číslo čtyři.', x: 1, rada: ['p', 4]},
+  {r: ['....M', '.....', '.....', '.....', 'K....'], m: 2, u: 'Teď dva příkazy. U každého vyber, kolikrát se má zopakovat.', x: 1},
+  {r: ['M...M', '.###.', '.###.', '.###.', 'K....'], m: 2, u: 'Projeď kolem kamenů.', x: 1},
+  {r: ['..M..', '.#.#.', 'M...M', '.#.#.', 'K.M..'], m: 4, u: 'Čtyři mandarinky, jen čtyři příkazy.', x: 1},
+  {r: ['K..#M', '##.#.', 'M..#.', '.###.', '.....'], m: 6, u: 'Had mezi kameny. Kudy to jde?', x: 1}
+], [
+  {r: ['....M', '.###.', '.#...', '##.#.', 'K..#.'], m: 7, u: 'Bludiště! Najdi cestu a kamenům se vyhni.', x: 1},
+  {r: ['....#M', '.##.#.', '.#....', '.#.##.', '...#..', 'K.##..'], m: 9, u: 'Prohlédni si celou cestu, než začneš skládat.', x: 1},
+  {r: ['...#..M', '.#.#.#.', '.#...#.', '.#####.', '.#.....', '.#.####', 'K#.....'], m: 9, u: 'Pozor na slepou uličku.', x: 1},
+  {r: ['.....#M', '.###.#.', '...#...', '.#.###.', '.....#.', '####.#.', 'K....#.'], m: 11, u: 'Dlouhá cesta. Klidně ji zkoušej po kouskách.', x: 1},
+  {r: ['......M', '######.', '...#...', '.#.#.##', '.#.#...', '.#.###.', 'K#....M'], m: 12, u: 'Poslední bludiště. Jsou v něm dvě mandarinky.', x: 1}
+]];
+const SM = {n: [0, -1, 'M12 19V5M5 12l7-7 7 7', 'nahoru'], d: [0, 1, 'M12 5v14M5 12l7 7 7-7', 'dolů'], l: [-1, 0, 'M19 12H5M12 5l-7 7 7 7', 'doleva'], p: [1, 0, 'M5 12h14M12 5l7 7-7 7', 'doprava']};
+const sip = k => `<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="${SM[k][2]}"/></svg>`;
+let G, M, vyb = -1, stopa = new Set(), prog = [], bezi = false, x, y, smer = 1, sebrano;
+$('#prikazy').innerHTML = ['l', 'n', 'd', 'p'].map(k => `<button type="button" data-k="${k}" aria-label="Přidat krok ${SM[k][3]}">${sip(k)}</button>`).join('');
+function kresliMapu() {
+  const n = M.r.length; $('#mapa').style.gridTemplate = `repeat(${n},minmax(0,1fr))/repeat(${n},minmax(0,1fr))`; sebrano = new Set();
+  $('#mapa').innerHTML = M.r.flatMap((r, j) => [...r].map((c, i) => `<div class="pole ${c === '#' ? 'kamen' : ''} ${stopa.has(i + ',' + j) ? 'stopa' : ''}" data-p="${i},${j}">${c === 'M' ? `<svg class="ml" viewBox="-30 -46 60 78">${Kapi.mandarinka(0, 0, 28)}</svg>` : c === '#' ? '<svg viewBox="0 0 100 90" aria-hidden="true"><path d="M8 78Q0 30 38 12q44-12 54 30q6 26-2 36q-40 12-82 0z" fill="#8a9ba0"/><path d="M60 14q28 6 32 30q4 24-2 34q-18 6-34 6q28-28 4-70z" fill="#6b7d83"/><path d="M26 30q10-10 22-8" stroke="#c3ced1" stroke-width="7" stroke-linecap="round" fill="none"/></svg>' : ''}</div>`)).join('') + `<div id="kapi">${Kapi.foto('plave')}</div>`;
+  M.r.forEach((r, j) => { const i = r.indexOf('K'); if (i >= 0) { x = i; y = j; } }); smer = 1; postav();
+}
+function postav() { const n = M.r.length, k = $('#kapi'); k.style.width = k.style.height = `calc((100% - 1rem)/${n})`; k.style.left = `calc(.5rem + (100% - 1rem)/${n}*${x})`; k.style.top = `calc(.5rem + (100% - 1rem)/${n}*${y})`; k.firstElementChild.style.transform = `scaleX(${smer})`; }
+/* v opakování a v bludišti: ťukneš na šipku, příkaz zůstane vybraný a pod programem se zvolí, kolikrát se zopakuje */
+function kresliProg(stav = {}) {
+  $('#program').innerHTML = Array.from({length: G.uroven === 2 ? Math.min(M.m, prog.length + 1) : M.m}, (_, i) => { const p = prog[i], ted = stav.i === i; return p ? `<button type="button" class="slot plny ${ted ? stav.c : ''} ${M.x && i === vyb && !bezi ? 'vybrany' : ''}" data-i="${i}" aria-label="${SM[p.k][3]} ${p.n}krát">${sip(p.k)}${M.x ? `<b>${ted && stav.c === 'bezi' ? `${stav.o || 1}/${p.n}` : `${p.n}×`}</b>` : ''}</button>` : '<span class="slot"></span>'; }).join('');
+  const v = M.x && !bezi && prog[vyb], K = $('#kolik'); K.hidden = !M.x;
+  if (M.x) K.innerHTML = `<span>Kolikrát?</span>${Array.from({length: M.r.length - 1}, (_, i) => `<button type="button" data-n="${i + 1}" aria-pressed="${!!v && v.n === i + 1}" class="${v && M.rada && v.k === M.rada[0] && v.n !== M.rada[1] && i + 1 === M.rada[1] ? 'rada' : ''}" ${v ? '' : 'disabled'}>${i + 1}</button>`).join('')}<button type="button" data-n="0" ${v ? '' : 'disabled'} aria-label="Smazat vybraný příkaz"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10.500 11v5M13.500 11v5"/></svg></button>`;
+  document.querySelectorAll('#prikazy button').forEach(b => b.classList.toggle('rada', !!M.rada && !prog.length && !bezi && b.dataset.k === M.rada[0]));
+  $('#jed').disabled = !prog.length || bezi;
+}
+function nove() { M = MAPY[G.uroven][G.hotovo]; prog = []; vyb = -1; stopa.clear(); bezi = false; $('#ukol').textContent = M.u; kresliMapu(); kresliProg(); Kapi.rekni(M.u); }
+$('#prikazy').onclick = e => { const b = e.target.closest('[data-k]'); if (!b || bezi) return; if (prog.length >= M.m) { Kapi.zvuk('ne'); $('#ukol').textContent = M.x ? 'Program je plný. Vyber příkaz a zvyš jeho číslo.' : 'Program je plný. Ťuknutím příkaz odebereš.'; return; } prog.push({k: b.dataset.k, n: 1}); vyb = prog.length - 1; Kapi.zvuk('klik'); kresliProg(); };
+/* ťuknutí na příkaz v programu: v lehké úrovni ho smaže, jinde ho vybere k úpravě */
+$('#program').onclick = e => { const b = e.target.closest('[data-i]'); if (!b || bezi) return; const i = +b.dataset.i; if (M.x) vyb = i; else prog.splice(i, 1); Kapi.zvuk('klik'); kresliProg(); };
+$('#kolik').onclick = e => { const b = e.target.closest('[data-n]'); if (!b || bezi || !prog[vyb]) return; const n = +b.dataset.n; if (n) prog[vyb].n = n; else { prog.splice(vyb, 1); vyb = Math.min(vyb, prog.length - 1); } Kapi.zvuk('klik'); kresliProg(); };
+$('#smaz').onclick = () => { if (bezi) return; prog = []; vyb = -1; stopa.clear(); kresliMapu(); kresliProg(); };
+$('#jed').onclick = async () => {
+  if (bezi) return; bezi = true; stopa.clear(); kresliMapu(); const beh = G.beh, cil = M.r.join('').split('M').length - 1; await Kapi.pockej(250);
+  const zpet = async (t, i) => { Kapi.zvuk('ne'); $('#ukol').textContent = t; Kapi.rekni(t); kresliProg({i, c: 'chyba'}); await Kapi.pockej(1500); if (beh !== G.beh) return; bezi = false; if (i >= 0) vyb = i; kresliMapu(); kresliProg({i, c: 'chyba'}); };
+  for (let i = 0; i < prog.length; i++) { const p = prog[i]; kresliProg({i, c: 'bezi'});
+    for (let o = 0; o < p.n; o++) { if (p.n > 1) kresliProg({i, c: 'bezi', o: o + 1});
+      const nx = x + SM[p.k][0], ny = y + SM[p.k][1]; if (SM[p.k][0]) smer = SM[p.k][0];
+      if (!M.r[ny]?.[nx] || M.r[ny][nx] === '#') { postav(); $('#kapi').classList.add('naraz'); return zpet(M.r[ny]?.[nx] ? 'Bum, kámen! Oprav růžový příkaz.' : 'Tudy Buřtík z rybníčku nemůže. Oprav růžový příkaz.', i); }
+      $(`[data-p="${x},${y}"]`).classList.add('stopa'); stopa.add(x + ',' + y); x = nx; y = ny; postav(); await Kapi.pockej(430); if (beh !== G.beh) return;
+      const ml = $(`[data-p="${x},${y}"] .ml`); if (ml && !sebrano.has(x + ',' + y)) { sebrano.add(x + ',' + y); ml.classList.add('sebr'); Kapi.zvuk('plop'); }
+      if (sebrano.size === cil) { kresliProg(); const u = `Povedlo se! Program má ${prog.length} ${prog.length === 1 ? 'příkaz' : prog.length < 5 ? 'příkazy' : 'příkazů'}.`; $('#ukol').textContent = u; Kapi.rekni(u); if (!G.bod()) { await Promise.all([Kapi.pockej(1700), Kapi.domluv()]); if (beh === G.beh) nove(); } return; }
+    } }
+  zpet('Program skončil, ale mandarinky ještě zbývají. Přidej další kroky.', -1);
+};
+Kapi.hra({id: 'naprogramuj', nazev: 'Naprogramuj Buřtíka', svet: 'skola', kol: 5, urovne: ['Po krocích', 'Opakování', 'Bludiště'], start(g) { G = g; nove(); }});
+</script></body></html>

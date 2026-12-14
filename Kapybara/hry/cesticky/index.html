@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=14">
+<style>
+#platno{width:100%;height:100%;display:block;touch-action:none;background:linear-gradient(#7fdccf,#2fb9ae);cursor:grab}
+#platno:active{cursor:grabbing}.cesta{fill:none;stroke-linecap:round;stroke-linejoin:round}
+#jede{pointer-events:none}.puls{animation:puls 1.600s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes puls{50%{transform:scale(1.250);opacity:.2}}
+</style></head><body><main class="hraci"><svg id="platno" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Táhni Buřtíka po cestičce k mandarince"></svg></main>
+<script src="../../js/kapi.js?v=14"></script>
+<script>
+/* Cesty od nejjednodušší. Novou přidáš jako další řádek (SVG path, plátno 1000 × 600). */
+const CESTY = [[
+  'M130 300H870', 'M130 130L870 470', 'M130 400Q500 60 870 400', 'M130 200Q500 560 870 200', 'M500 90V510', 'M160 480Q160 130 500 130T850 480'
+], [
+  'M120 300Q212 120 305 300T490 300T675 300T860 300', 'M120 420L270 180L420 420L570 180L720 420L870 180', 'M120 430Q120 190 245 190T370 430Q370 190 495 190T620 430Q620 190 745 190T870 430',
+  'M130 130H430V470H700V130H870', 'M140 150H800Q900 150 900 230T800 310H220Q120 310 120 390T220 470H860', 'M870 120Q340 60 340 220T600 330T380 490T130 470'
+], [
+  'M110 430C300 430 420 430 420 270C420 130 270 130 270 270C270 430 420 430 560 430C740 430 820 430 820 270C820 130 670 130 670 270C670 430 780 430 900 430',
+  'M500 300C500 260 560 260 560 310C560 380 440 380 440 300C440 200 630 200 630 320C630 450 370 450 370 290C370 130 710 130 710 330C710 530 290 520 290 320',
+  'M130 300C130 120 400 120 500 300S870 480 870 300S600 120 500 300S130 480 130 320',
+  'M120 160H330V440H540V160H750V440H890', 'M120 470L250 130L380 470Q440 560 500 470L620 130Q680 50 740 130L870 470', 'M130 480C130 330 330 330 330 480S530 630 530 440S330 260 480 160S880 80 870 300'
+]];
+const P = document.querySelector('#platno'); let G, cesta, delka, kde, tahne = false, hotovo = false, smer = 1, min;
+function nove() {
+  kde = 0; tahne = hotovo = false; smer = 1;
+  const d = CESTY[G.uroven][G.hotovo % CESTY[G.uroven].length], s = [70, 60, 54][G.uroven];
+  P.innerHTML = `<g fill="none" stroke="#e3f8f3" stroke-width="6" stroke-linecap="round" opacity=".45"><path d="M60 70q24-9 48 0t48 0M820 560q24-9 48 0t48 0M470 40q24-9 48 0t48 0M60 560q24-9 48 0t48 0"/></g>
+    <path class="cesta" d="${d}" stroke="#0c5a60" stroke-width="${s + 14}" opacity=".25"/><path class="cesta" d="${d}" stroke="#f2e3b3" stroke-width="${s}"/>
+    <path class="cesta" d="${d}" stroke="#c9a75e" stroke-width="6" stroke-dasharray="2 22"/><path id="stopa" class="cesta" d="${d}" stroke="#ff8a1f" stroke-width="20"/>
+    <g id="konec"></g><circle id="kruh" class="puls" r="58" fill="none" stroke="#fff" stroke-width="8"/><g id="jede"></g>`;
+  cesta = P.querySelector('#stopa'); delka = cesta.getTotalLength(); cesta.style.strokeDasharray = delka;
+  const k = cesta.getPointAtLength(delka); P.querySelector('#konec').innerHTML = Kapi.mandarinka(k.x, k.y, 34);
+  P.querySelector('#jede').innerHTML = '<image href="../../img/kapi/plave.webp" x="-84" y="-76" width="168" height="127"/>';
+  posun();
+}
+function posun() {
+  const b = cesta.getPointAtLength(kde), c = cesta.getPointAtLength(Math.min(delka, kde + 14));
+  if (c.x - b.x > 2) smer = 1; else if (c.x - b.x < -2) smer = -1;
+  P.querySelector('#jede').setAttribute('transform', `translate(${b.x} ${b.y}) scale(${smer} 1)`);
+  const kr = P.querySelector('#kruh'); kr.setAttribute('cx', b.x); kr.setAttribute('cy', b.y); kr.style.display = tahne ? 'none' : '';
+  cesta.style.strokeDashoffset = delka - kde;
+}
+let prst = null; // na velkém panelu se může dotknout víc dětí najednou, vede jen první prst
+const misto = e => { const m = P.getScreenCTM().inverse(); return new DOMPoint(e.clientX, e.clientY).matrixTransform(m); };
+P.onpointerdown = e => { if (hotovo || tahne) return; const q = misto(e), b = cesta.getPointAtLength(kde); if (Math.hypot(q.x - b.x, q.y - b.y) < 95) { tahne = true; prst = e.pointerId; min = q; P.setPointerCapture(e.pointerId); Kapi.zvuk('klik'); posun(); } };
+/* rychlý tah prstem dostane jen pár bodů, proto se mezi nimi dopočítává po malých krocích */
+P.onpointermove = e => {
+  if (!tahne || hotovo || e.pointerId !== prst) return; const q = misto(e), od = min, kroku = Math.max(1, Math.ceil(Math.hypot(q.x - od.x, q.y - od.y) / 18)); min = q;
+  for (let i = 1; i <= kroku && tahne && !hotovo; i++) krok({x: od.x + (q.x - od.x) * i / kroku, y: od.y + (q.y - od.y) * i / kroku});
+};
+function krok(q) {
+  /* hledá nejbližší bod jen kousek vpředu, takže nejde přeskočit smyčku */
+  let nej = kde, nv = 1e9; for (let l = kde; l <= Math.min(delka, kde + 85); l += 4) { const b = cesta.getPointAtLength(l), v = Math.hypot(b.x - q.x, b.y - q.y); if (v < nv) { nv = v; nej = l; } }
+  if (nv > [90, 75, 65][G.uroven]) { tahne = false; posun(); return; }
+  kde = nej; if (delka - kde < 14) kde = delka; posun(); if (kde === delka) cil();
+}
+P.onpointerup = P.onpointercancel = e => { if (e.pointerId !== prst) return; tahne = false; if (!hotovo) posun(); };
+async function cil() {
+  hotovo = true; tahne = false; P.querySelector('#konec').innerHTML = ''; P.querySelector('#kruh').style.display = 'none'; Kapi.rekni(Kapi.vyber(['Mňam!', 'Krásně!', 'Paráda!', 'Mám ji!']));
+  const beh = G.beh; if (!G.bod()) { await Kapi.pockej(1300); if (beh === G.beh) nove(); }
+}
+Kapi.hra({id: 'cesticky', nazev: 'Cestičky', svet: 'skolka', kol: 6, urovne: ['Rovně', 'Vlnky', 'Smyčky'], zadani: 'Chyť mě prstem a veď mě po cestičce k mandarince.', start(g) { G = g; nove(); }});
+</script></body></html>

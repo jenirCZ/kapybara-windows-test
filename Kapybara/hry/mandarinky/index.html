@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=14">
+<style>
+body.hra{background:linear-gradient(#ffe9a6,#d9f3cf 45%,#5fcfc2 45.100%,#2fb9ae)}
+.hraci{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.200fr) minmax(0,1fr);gap:.625rem;padding:.875rem 1.125rem 1.125rem;align-items:end}
+#karta{justify-self:center;align-self:center;background:#fff;border:0;border-radius:2.125rem;width:min(100%,18.125rem);aspect-ratio:1;position:relative;box-shadow:0 .5rem 0 #0c5a6040}
+.kostka{position:absolute;inset:0}#karta i{position:absolute;width:19%;aspect-ratio:1;border-radius:50%;background:var(--hlubina);transform:translate(-50%,-50%)}
+#kapi{height:100%;display:flex;align-items:end;justify-content:center;min-height:0;background:none;border:0;padding:0}
+#kapi svg{height:100%;width:100%;max-height:calc(100vh - 7.5rem);max-height:calc(100dvh - 7.5rem)}
+.pravo{display:grid;gap:1.125rem;justify-items:center}
+#kos{border:0;background:none;padding:0;width:min(100%,15.625rem);position:relative}
+#kos,#kapi{touch-action:none;cursor:grab}
+#karta.dve{aspect-ratio:1/2;width:min(100%,11.5rem,calc((100vh - 9rem)/2));background:none;box-shadow:none}#karta.dve .kostka{position:absolute;inset:0 0 51%;background:#fff;border-radius:1.8rem;box-shadow:0 .5rem 0 #0c5a6040}#karta.dve .kostka+.kostka{inset:51% 0 0}
+.duch{position:fixed;left:0;top:0;width:0;height:0;z-index:15;pointer-events:none}.duch svg{position:absolute;width:7rem;left:-3.5rem;top:-4.4rem;overflow:visible;filter:drop-shadow(0 .5rem .3rem #0c5a6050)}
+.duch.leti{transition:transform .3s ease-in}.duch.ukazka{opacity:.6;transition:transform 1.5s ease-in-out}
+.tahne,.tahne *{cursor:grabbing!important}.tahne #kapi svg{filter:drop-shadow(0 0 1rem #fff)}
+.dole{display:flex;gap:.625rem;flex-wrap:wrap;justify-content:center}
+@media(max-width:700px){.hraci{grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr) auto}#kapi{grid-column:1/-1}#karta{order:2;width:min(100%,9.375rem);border-radius:1.375rem}#karta.dve{aspect-ratio:2/1;width:min(100%,11.5rem)}#karta.dve .kostka{inset:0 51% 0 0;border-radius:1rem}#karta.dve .kostka+.kostka{inset:0 0 0 51%}.pravo{order:3;gap:.5rem}#kos{width:8.125rem}.velke{min-height:3.125rem;padding:.5rem 1rem .375rem;font-size:1.1875rem}}
+</style></head><body>
+<main class="hraci"><button id="karta" type="button"></button>
+<button id="kapi" type="button" aria-label="Sundat mandarinku"></button>
+<div class="pravo"><button id="kos" type="button" aria-label="Košík. Přetáhni mandarinku na Buřtíka."></button><div class="dole"><button class="velke" id="ok" type="button">Hotovo</button></div></div></main>
+<script src="../../js/kapi.js?v=14"></script>
+<script>
+const $ = s => document.querySelector(s);
+const SLOVA = ['nula', 'jedna', 'dvě', 'tři', 'čtyři', 'pět', 'šest', 'sedm', 'osm', 'devět', 'deset'];
+const MAX = [3, 6, 10];
+let cil = 0, pocet = 0, minule = 0, stoji = false, G;
+
+$('#kos').innerHTML = `<svg viewBox="0 0 250 190" style="width:100%;display:block">${[[62,84],[112,70],[166,74],[206,92],[90,100],[140,98],[182,108]].map(([x, y], i) => Kapi.mandarinka(x - 8, y, 29, i * 13 - 30)).join('')}
+  <path d="M18 104h214l-22 74q-85 14-170 0z" fill="#c98a50"/><path d="M14 98h222v18H14z" fill="#e0ab70"/><path d="M28 134h194M34 156h182" stroke="#99592f" stroke-width="6" stroke-linecap="round"/><path d="M78 118l8 64M125 118v68M172 118l-8 64" stroke="#99592f" stroke-width="5"/></svg>`;
+
+/* tečky jako na hrací kostce; od sedmi výš dvě kostky: pětka a zbytek */
+const KOSTKA = ['', 'e', 'ai', 'aei', 'acgi', 'acegi', 'acdfgi'], MISTO = k => { const n = 'abcdefghi'.indexOf(k); return [[25, 50, 75][n % 3], [25, 50, 75][n / 3 | 0]]; };
+const kostka = n => `<span class="kostka">${[...KOSTKA[n]].map(k => { const [x, y] = MISTO(k); return `<i style="left:${x}%;top:${y}%"></i>`; }).join('')}</span>`;
+const puntiky = n => n < 7 ? kostka(n) : kostka(5) + kostka(n - 5);
+const kresli = (n = 'klid') => { Kapi.vez($('#kapi'), n, pocet, `Buřtík má na hlavě: ${pocet}`); $('#ok').disabled = !pocet; };
+function nove() {
+  const m = MAX[G.uroven], od = G.uroven === 2 ? 4 : 1;
+  do cil = Kapi.nahodne(od, m); while (cil === minule);
+  minule = cil; pocet = 0; stoji = false; $('#karta').innerHTML = puntiky(cil); $('#karta').classList.toggle('dve', cil > 6); $('#karta').setAttribute('aria-label', `Kostka, počet puntíků: ${cil}`); kresli(); ukazCestu();
+}
+$('#karta').onclick = () => Kapi.rekni('Polož mi na hlavu tolik mandarinek, kolik je tu puntíků.');
+/* Mandarinky se přetahují: z košíku na Buřtíka, nebo z hlavy pryč. Na velkém panelu může táhnout i víc dětí najednou. */
+const tahy = new Map();
+const nadKapi = e => { const q = $('#kapi').getBoundingClientRect(); return e.clientX > q.left && e.clientX < q.right && e.clientY > q.top && e.clientY < q.bottom; };
+function duch(x, y) { const d = document.createElement('div'); d.className = 'duch'; d.innerHTML = `<svg viewBox="-34 -50 68 86">${Kapi.mandarinka(0, 0, 30)}</svg>`; document.body.append(d); d.kam = (x, y) => d.style.transform = `translate(${x}px,${y}px)`; d.kam(x, y); return d; }
+function pridej() { if (stoji || pocet >= 10) return; pocet++; Kapi.zvuk('plop'); Kapi.rekni(SLOVA[pocet]); kresli(); }
+function chyt(e, zHlavy) {
+  if (stoji || e.button > 0 || zHlavy && !pocet) return; e.preventDefault(); clearTimeout(napoveda);
+  if (zHlavy) { pocet--; kresli(); } Kapi.zvuk('klik');
+  tahy.set(e.pointerId, {d: duch(e.clientX, e.clientY), zHlavy, beh: G.beh, kolo: cil}); document.body.classList.add('tahne');
+}
+$('#kos').onpointerdown = e => chyt(e, false);
+$('#kapi').onpointerdown = e => chyt(e, true);
+addEventListener('pointermove', e => { const t = tahy.get(e.pointerId); if (t) t.d.kam(e.clientX, e.clientY); });
+function pust(e) {
+  const t = tahy.get(e.pointerId); if (!t) return; tahy.delete(e.pointerId); if (!tahy.size) document.body.classList.remove('tahne');
+  const na = nadKapi(e), plati = t.beh === G.beh && t.kolo === cil && !stoji;
+  if (plati && t.zHlavy && (na || e.type === 'pointercancel')) { pocet++; kresli(); t.d.remove(); return; }        // vrátil ji zpátky na hlavu
+  if (plati && !t.zHlavy && na && e.type === 'pointerup') { t.d.remove(); pridej(); return; }
+  const k = $('#kos').getBoundingClientRect(); t.d.classList.add('leti'); t.d.kam(k.left + k.width / 2, k.top + k.height * .4); setTimeout(() => t.d.remove(), 320);   // jinak odletí do košíku
+}
+addEventListener('pointerup', pust); addEventListener('pointercancel', pust);
+/* z klávesnice: Enter na košíku přidá, Enter na Buřtíkovi sundá */
+$('#kos').onclick = e => { if (!e.detail) pridej(); };
+$('#kapi').onclick = e => { if (!e.detail && !stoji && pocet) { pocet--; Kapi.zvuk('klik'); kresli(); } };
+/* než si dítě vezme první mandarinku, jedna průhledná ukáže cestu */
+let napoveda;
+function ukazCestu() {
+  clearTimeout(napoveda); napoveda = setTimeout(() => {
+    if (stoji || pocet || tahy.size || document.querySelector('.vyhra')) return;
+    const a = $('#kos').getBoundingClientRect(), b = $('#kapi').getBoundingClientRect(), d = duch(a.left + a.width / 2, a.top + a.height * .4); d.classList.add('ukazka'); d.offsetWidth;
+    d.kam(b.left + b.width / 2, b.top + b.height * .25); setTimeout(() => d.remove(), 1700); ukazCestu();
+  }, 5000);
+}
+$('#ok').onclick = async () => {
+  if (stoji) return; stoji = true;
+  if (pocet === cil) {
+    kresli('radost'); Kapi.rekni(`Ano! ${SLOVA[cil]}.`); const beh = G.beh;
+    if (!G.bod()) { await Kapi.pockej(1700); if (beh === G.beh) nove(); }
+  } else {
+    Kapi.zvuk('ne'); kresli('udiv'); $('#kapi').classList.add('zatres');
+    Kapi.rekni(pocet < cil ? 'Ještě to není ono. Něco mi chybí.' : 'Ojoj, to je moc. Nějakou mi sundej.');
+    await Kapi.pockej(1300); $('#kapi').classList.remove('zatres'); kresli(); stoji = false;
+  }
+};
+Kapi.hra({id: 'mandarinky', nazev: 'Mandarinky na hlavě', svet: 'skolka', kol: 6, urovne: ['do 3', 'do 6', 'do 10'], zadani: 'Polož mi na hlavu tolik mandarinek, kolik je tu puntíků.', start(g) { G = g; nove(); }});
+</script></body></html>
