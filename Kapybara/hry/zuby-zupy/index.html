@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=17">
+<style>
+body.hra{background:linear-gradient(#ffd9c9,#ffb59c)}
+.hraci{display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:min(1.4rem,3vh);padding:.8rem 1rem 1rem;justify-items:center}
+#zadani{border:0;background:#fff;border-radius:1.4rem;padding:.5rem 1.25rem;font:800 clamp(1.2rem,2.5vw,2rem)/1.2 var(--nadpis);display:flex;gap:.75rem;align-items:center;justify-content:center;color:var(--ink);text-wrap:balance}#zadani .ik{flex:none}
+#slovo{border:0;background:#fff;border-radius:2rem;padding:.35em .7em .2em;white-space:nowrap;font:800 clamp(2.6rem,min(11vh,15vw),7rem)/1.1 var(--nadpis);color:var(--ink);display:flex;align-items:center;gap:.12em;box-shadow:0 .5rem 0 #a5533680}#slovo .ik{width:.42em;height:.42em;margin-left:.2em;color:var(--hlubina)}
+.mez{display:inline-block;min-width:.62em;text-align:center;border-bottom:.09em dashed var(--mandarinka);line-height:1}.mez.ma{color:#c2410c;border-color:transparent}
+#volby{display:grid;gap:1rem;justify-items:center;align-content:start;width:100%}.rada{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center}
+.v{border:0;border-radius:1.4rem;background:#fff;color:var(--ink);font:800 clamp(1.8rem,6vh,3.6rem)/1.1 var(--nadpis);white-space:nowrap;padding:.35em .8em .22em;box-shadow:0 .4rem 0 #a5533680;display:flex;gap:.3em;align-items:center;min-height:3.6rem}.v .ik{width:.6em;height:.6em;color:var(--hlubina)}.v.pis{min-width:2.2em;justify-content:center}.v.ano{background:#c9f2b4}.v:disabled{opacity:.4}
+#rada{font:700 clamp(1.1rem,2.6vh,1.6rem)/1.35 var(--text);text-align:center;max-width:34em;margin:0;min-height:1.35em;color:#5b2410}
+.poslech{border:0;background:var(--citron);border-radius:50%;width:3.4rem;height:3.4rem;display:grid;place-items:center;align-self:center}.dvoj{display:flex;gap:.4rem;align-items:center}
+@media(max-height:500px){.hraci{padding:.4rem .8rem;gap:.5rem}#volby{gap:.45rem}.v{min-height:44px}.poslech{width:44px;height:44px}}
+</style></head><body><main class="hraci"><button id="zadani" type="button"></button><button id="slovo" type="button"></button><div id="volby"></div></main>
+<script src="../../js/kapi.js?v=17"></script>
+<script>
+const $ = s => document.querySelector(s);
+/* [slovo s chybějící hláskou v závorce, souhláska, která se plete, pomocné slovo, slovo, které nepomůže]
+   Pomůže tvar, kde je hned za hláskou samohláska. Nepomůže tvar, kde je za ní zase souhláska. */
+const SLOVA = [[
+  ['zu[b]', 'p', 'zu[b]y', 'zou[b]ky'], ['du[b]', 'p', 'du[b]y', 'dou[b]ky'], ['chlé[b]', 'p', 'chle[b]a', ''], ['hra[d]', 't', 'hra[d]y', 'hrá[d]ky'], ['le[d]', 't', 'le[d]y', ''], ['ho[d]', 't', 'ho[d]y', ''], ['lis[t]', 'd', 'lis[t]y', ''],
+  ['obě[d]', 't', 'obě[d]y', ''], ['sou[d]', 't', 'sou[d]y', 'sou[d]ky'], ['plo[t]', 'd', 'plo[t]y', 'plů[t]ky'], ['kabá[t]', 'd', 'kabá[t]y', 'kabá[t]ky'], ['kou[t]', 'd', 'kou[t]y', 'kou[t]ky'], ['slou[p]', 'b', 'slou[p]y', 'slou[p]ky'], ['holu[b]', 'p', 'holu[b]i', ''], ['čá[p]', 'b', 'čá[p]i', '']
+], [
+  ['mrá[z]', 's', 'mra[z]y', 'mrá[z]ky'], ['nů[ž]', 'š', 'no[ž]e', 'no[ž]ky'], ['le[v]', 'f', 'l[v]i', ''], ['ruká[v]', 'f', 'ruká[v]y', 'ruká[v]ky'], ['no[s]', 'z', 'no[s]y', ''], ['le[s]', 'z', 'le[s]y', ''], ['vů[z]', 's', 'vo[z]y', ''], ['my[š]', 'ž', 'my[š]i', 'my[š]ky'],
+  ['ko[š]', 'ž', 'ko[š]e', 'ko[š]ky'], ['obra[z]', 's', 'obra[z]y', 'obrá[z]ky'], ['sní[h]', 'ch', 'sně[h]u', ''], ['stra[ch]', 'h', 'stra[ch]y', ''], ['hrá[ch]', 'h', 'hra[ch]u', ''], ['bře[h]', 'ch', 'bře[h]y', ''], ['kre[v]', 'f', 'kr[v]e', '']
+], [
+  ['hou[b]ka', 'p', 'hou[b]a', 'hou[b]ky'], ['tu[ž]ka', 'š', 'tu[ž]ek', 'tu[ž]ky'], ['kní[ž]ka', 'š', 'kní[ž]ek', 'kní[ž]ky'], ['mi[s]ka', 'z', 'mi[s]ek', 'mi[s]ky'], ['hru[š]ka', 'ž', 'hru[š]ek', 'hru[š]ky'], ['ba[b]ka', 'p', 'ba[b]ek', 'ba[b]ky'], ['ka[p]ka', 'b', 'ka[p]ek', 'ka[p]ky'], ['lá[t]ka', 'd', 'lá[t]ek', 'lá[t]ky'],
+  ['sla[d]ký', 't', 'sla[d]it', 'sla[d]ce'], ['tě[ž]ký', 'š', 'tí[ž]e', 'tě[ž]ce'], ['pohá[d]ka', 't', 'pohá[d]ek', 'pohá[d]ky'], ['ry[b]ka', 'p', 'ry[b]a', 'ry[b]ky'], ['ma[s]ka', 'z', 'ma[s]ek', 'ma[s]ky'], ['stu[ž]ka', 'š', 'stu[ž]ek', 'stu[ž]ky'], ['jaho[d]ka', 't', 'jaho[d]a', 'jaho[d]ky']
+]];
+const cele = t => t.replace(/[[\]]/g, ''), hl = t => t.match(/\[(.+?)\]/)[1], sMezerou = (t, p = '') => t.replace(/\[.+?\]/, `<span class="mez ${p ? 'ma' : ''}">${p || '&nbsp;'}</span>`);
+const rici = t => t[0].toLocaleUpperCase('cs') + t.slice(1) + '.';
+const PARY = {b: 'p', p: 'b', d: 't', t: 'd', z: 's', s: 'z', ž: 'š', š: 'ž', v: 'f', h: 'ch', ch: 'h'};
+let G, s, faze, stoji, fronta = [];
+const zad = (t, cti = t) => { $('#zadani').innerHTML = `<span>${t}</span>${Kapi.ikona('zvuk')}`; $('#zadani').onclick = () => Kapi.rekni(cti); Kapi.rekni(cti); };
+function nove() {
+  if (!fronta.length) fronta = Kapi.zamichej(SLOVA[G.uroven]); s = fronta.pop(); stoji = false; faze = 1; kresliSlovo(); zad('Které slovo ti poradí?', `${rici(cele(s[0]))} Které slovo ti poradí?`);
+  /* nepomáhá-li žádný zdrobnělý tvar, nabídne se jako druhá možnost stejné slovo (na konci se hláska zase plete) */
+  const moznosti = Kapi.zamichej([[s[2], 1], [s[3] && hl(s[3]) === hl(s[0]) ? s[3] : s[0], 0]]);
+  $('#volby').innerHTML = `<div class="rada">${moznosti.map(([t, d]) => `<span class="dvoj"><button type="button" class="poslech" data-t="${cele(t)}" aria-label="Poslechnout">${Kapi.ikona('zvuk')}</button><button type="button" class="v" data-d="${d}" data-t="${cele(t)}">${sMezerou(t)}</button></span>`).join('')}</div><p id="rada"></p>`;
+}
+function kresliSlovo(p) { $('#slovo').innerHTML = `<span>${sMezerou(s[0], p)}</span>${Kapi.ikona('zvuk')}`; $('#slovo').onclick = () => Kapi.rekni(rici(cele(s[0]))); }
+function druha() { faze = 2; const P = [hl(s[0]), s[1]].sort((a, b) => a.localeCompare(b, 'cs')); zad('Co slyšíš? Doplň písmeno.', `${rici(cele(s[2]))} Co slyšíš? Doplň písmeno.`);
+  $('#volby').innerHTML = `<div class="rada"><span class="dvoj"><button type="button" class="poslech" data-t="${cele(s[2])}" aria-label="Poslechnout">${Kapi.ikona('zvuk')}</button><span class="v ano">${sMezerou(s[2])}</span></span></div><div class="rada">${P.map(p => `<button type="button" class="v pis" data-p="${p}">${p}</button>`).join('')}</div><p id="rada"></p>`; }
+$('#volby').onclick = async e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if (b.classList.contains('poslech')) return Kapi.rekni(rici(d.t)); if (stoji) return; const beh = G.beh;
+  if (faze === 1) {
+    if (d.d === '1') { Kapi.zvuk('plop'); b.classList.add('ano'); stoji = true; await Kapi.pockej(500); if (beh !== G.beh) return; stoji = false; return druha(); }
+    Kapi.zvuk('ne'); b.disabled = true; const t = 'Tady se ta hláska pořád plete. Hledej slovo, kde je hned za ní samohláska.'; $('#rada').textContent = t; return Kapi.rekni(t);
+  }
+  if (!d.p) return; if (d.p !== hl(s[0])) { Kapi.zvuk('ne'); b.disabled = true; $('#rada').textContent = 'Poslechni si pomocné slovo ještě jednou.'; Kapi.rekni(`Poslechni si pomocné slovo ještě jednou. ${rici(cele(s[2]))}`); return; }
+  stoji = true; b.classList.add('ano'); kresliSlovo(d.p); document.querySelector('#volby .v.ano').innerHTML = sMezerou(s[2], d.p); $('#rada').textContent = `${cele(s[2])}, proto ${cele(s[0])}`; Kapi.rekni(`Ano! ${rici(cele(s[2]))} ${rici(cele(s[0]))}`);
+  if (!G.bod()) { await Kapi.pockej(2200); await Kapi.domluv(); if (beh === G.beh) nove(); }
+};
+Kapi.hra({id: 'zuby-zupy', nazev: 'Zub, nebo zup?', svet: 'skola', kol: 8, urovne: ['b–p, d–t', 'ostatní páry', 'uvnitř slova'], start(g) { G = g; fronta = []; nove(); }});
+</script></body></html>

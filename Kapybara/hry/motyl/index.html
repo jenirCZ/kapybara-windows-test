@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=17">
+<style>
+body.hra{background:linear-gradient(#bfe9ff,#e3f7cf)}
+.hraci{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:.6rem;padding:.75rem 1rem 1rem;justify-items:center;overflow:hidden}
+#zadani{border:0;background:#fff;border-radius:1.4rem;padding:.5rem 1.25rem;font:800 clamp(1.2rem,2.5vw,2rem)/1.2 var(--nadpis);display:flex;gap:.75rem;align-items:center;justify-content:center;color:var(--ink);text-wrap:balance}#zadani .ik{flex:none}
+#motyl{position:relative;height:100%;min-height:0;aspect-ratio:500/380;max-width:100%;max-height:calc((100vw - 2rem)/500*380)}#motyl>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.kridlo{transform-origin:250px 190px}#motyl.mava .kridlo{animation:mava .28s ease-in-out infinite alternate}@keyframes mava{to{transform:scaleX(.45)}}#motyl.mava .misto{opacity:0}
+#motyl.leti{animation:leti 2s ease-in both}@keyframes leti{to{transform:translateY(-130vh) scale(.6)}}#motyl.toci{animation:toci 2.4s ease-in-out both}@keyframes toci{25%{transform:translate(12%,-8%) rotate(35deg)}50%{transform:translate(0,-14%) rotate(-25deg)}75%{transform:translate(-12%,-6%) rotate(20deg)}}
+.misto{position:absolute;width:15%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;border:3px dashed #ffffffd0;display:grid;place-items:center;background:#ffffff30}.misto.ma{border-color:transparent;background:none}.misto.zle{box-shadow:0 0 0 .35rem #ff5a1f;animation:zatres .4s 2}
+.sk{border:0;background:none;padding:0;width:100%;aspect-ratio:1;touch-action:none;cursor:grab;display:block}.sk svg{width:100%;height:100%;display:block;pointer-events:none}
+#miska{display:flex;gap:.8rem;align-items:center;background:#ffffffb0;border-radius:1.6rem;padding:.6rem 1.2rem;min-height:5.2rem}#miska .sk{width:min(4.6rem,15vw,11vh)}#ok{margin-left:.5rem}
+@media(max-height:500px){.hraci{padding:.4rem .8rem;gap:.3rem}#miska{min-height:3.4rem;padding:.3rem .8rem}#miska .sk{width:2.9rem}#ok{min-height:44px;padding-block:.2rem}}
+</style></head><body><main class="hraci"><button id="zadani" type="button"></button><div id="motyl"></div><div id="miska"></div></main>
+<script src="../../js/kapi.js?v=17"></script>
+<script>
+const $ = s => document.querySelector(s);
+const SKVRNY = {cervena: ['#f0564a', '<circle r="40"/>'], modra: ['#2f8fe0', '<rect x="-36" y="-36" width="72" height="72" rx="12"/>'], zluta: ['#ffd23f', '<path d="M0-46L13-16 46-14 21 8 29 41 0 23-29 41-21 8-46-14-13-16z"/>'], zelena: ['#3fae5a', '<path d="M0-42L42 34H-42z" stroke-linejoin="round"/>'], fialova: ['#a468f0', '<path d="M0 42C-70-2-42-50 0-22 42-50 70-2 0 42z"/>']};
+const tvar = k => `<svg viewBox="-50 -50 100 100"><g fill="${SKVRNY[k][0]}" stroke="#fff" stroke-width="5">${SKVRNY[k][1]}</g></svg>`;
+/* místa na LEVÉM křídle v procentech obrázku; pravé je zrcadlově (100 − x) */
+const MISTA = [[[24, 28], [31, 70]], [[17, 22], [34, 36], [31, 71]], [[14, 20], [32, 22], [24, 42], [33, 72]], [[14, 20], [32, 22], [26, 42], [26, 66], [38, 81]]];
+const BARVY = [['#ff9f4a', '#ffc27a'], ['#62b8f0', '#a5d8f8'], ['#f08cc0', '#f9bcdb'], ['#8fd06a', '#bfe6a5']];
+let G, M, vzor, leva, stoji, barva = 0;
+const ZADANI = 'Udělej druhé křídlo stejné jako v zrcadle.';
+function nove() {
+  const L = G.uroven; stoji = false; M = MISTA[L + (L && Math.random() < .5 ? 1 : 0)] || MISTA[3]; leva = Math.random() < .5; barva = (barva + 1) % BARVY.length; const K = Object.keys(SKVRNY), n = L ? M.length : 2;
+  do vzor = M.map(() => Kapi.vyber(L ? K : K.slice(0, 4))); while (new Set(vzor).size < Math.min(n, 3)); if (L === 2 && M.length > 3) vzor[Kapi.nahodne(0, M.length - 1)] = null; const [a, b] = BARVY[barva];
+  const kridlo = '<path d="M244 170C210 60 110 10 48 28C0 44 10 150 70 190C110 214 200 210 244 196z"/><path d="M244 200C190 200 92 214 92 274C92 340 150 372 196 346C232 322 246 250 244 200z"/>', vnitrek = '<path d="M232 168C200 84 116 40 62 50C34 60 44 138 88 170C124 194 200 194 232 186z"/><path d="M232 210C190 212 116 226 114 276C114 326 156 346 188 328C218 308 232 254 232 210z"/>';
+  const k = `<g fill="${a}" stroke="#12343a" stroke-width="5">${kridlo}</g><g fill="${b}">${vnitrek}</g>`;
+  const zleva = (m, i) => ([x, y]) => `left:${m ? 100 - x : x}%;top:${y}%`;
+  $('#motyl').className = ''; $('#motyl').innerHTML = `<svg viewBox="0 0 500 380"><g class="kridlo">${k}<g class="skv"></g><g transform="translate(500 0) scale(-1 1)">${k}</g></g><path d="M240 118Q222 66 190 60M260 118Q278 66 310 60" stroke="#12343a" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="188" cy="60" r="7" fill="#12343a"/><circle cx="312" cy="60" r="7" fill="#12343a"/><rect x="234" y="136" width="32" height="170" rx="16" fill="#3b4a52"/><circle cx="250" cy="128" r="24" fill="#3b4a52"/><circle cx="242" cy="125" r="4" fill="#fff"/><circle cx="258" cy="125" r="4" fill="#fff"/><path d="M242 136q8 7 16 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>` +
+    M.map((m, i) => `<div class="misto ma vz" style="${zleva(!leva)(m)}">${vzor[i] ? `<span class="sk">${tvar(vzor[i])}</span>` : ''}</div>`).join('') + M.map((m, i) => `<div class="misto cil" data-i="${i}" style="${zleva(leva)(m)}"></div>`).join('');
+  if (vzor.includes(null)) document.querySelectorAll('.vz').forEach((e, i) => { if (!vzor[i]) e.classList.remove('ma'); });
+  const navic = L ? Kapi.zamichej(K).slice(0, 1) : []; $('#miska').innerHTML = Kapi.zamichej([...vzor.filter(Boolean), ...navic]).map(s => `<button type="button" class="sk" data-tah="${s}" aria-label="Skvrna">${tvar(s)}</button>`).join('') + '<button class="velke" id="ok" type="button" disabled>Leť!</button>'; $('#ok').onclick = let_;
+  $('#zadani').innerHTML = `<span>${ZADANI}</span>${Kapi.ikona('zvuk')}`; Kapi.rekni(ZADANI);
+}
+$('#zadani').onclick = () => Kapi.rekni(ZADANI);
+function pust(el, kam) {
+  if (stoji) return false; const byl = el.parentNode; document.querySelectorAll('.zle').forEach(x => x.classList.remove('zle'));
+  if (kam.id === 'miska') { if (byl === kam) return false; $('#ok').before(el); byl.classList.remove('ma'); }
+  else { if (kam === byl) return false; const tam = kam.querySelector('.sk'); if (tam) { if (byl.id === 'miska') $('#ok').before(tam); else byl.append(tam); } else if (byl.id !== 'miska') byl.classList.remove('ma'); kam.append(el); kam.classList.add('ma'); }
+  Kapi.zvuk('plop'); $('#ok').disabled = document.querySelectorAll('.cil .sk').length < vzor.filter(Boolean).length; return true;
+}
+Kapi.tazeni({cil: '.cil,#miska', smi: () => !stoji, pust, tuk: el => el.closest('.cil') ? pust(el, $('#miska')) : (m => m && pust(el, m))([...document.querySelectorAll('.cil')].find(c => !c.firstChild))});
+async function let_() {
+  if (stoji) return; stoji = true; const beh = G.beh, zle = [...document.querySelectorAll('.cil')].filter(c => (c.querySelector('.sk')?.dataset.tah || null) !== vzor[c.dataset.i]), m = $('#motyl');
+  if (zle.length) { m.classList.add('toci'); Kapi.zvuk('ne'); Kapi.rekni('Motýl lítá dokola. Křídla ještě nejsou stejná.'); await Kapi.pockej(2500); if (beh !== G.beh) return; m.classList.remove('toci'); zle.forEach(x => x.classList.add('zle')); stoji = false; return; }
+  Kapi.rekni('Křídla jsou stejná! Motýl letí rovně.'); m.classList.add('leti'); await Kapi.pockej(1900); if (beh !== G.beh) return; if (!G.bod()) { await Kapi.pockej(500); await Kapi.domluv(); if (beh === G.beh) nove(); }
+}
+Kapi.hra({id: 'motyl', nazev: 'Motýlí křídla', svet: 'skolka', kol: 5, urovne: ['2 skvrny', '3 až 4', '4 až 5'], start(g) { G = g; nove(); }});
+</script></body></html>

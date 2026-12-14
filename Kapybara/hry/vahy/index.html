@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=17">
+<style>
+body.hra{background:linear-gradient(#d9f0ff,#b8e0c8)}
+.hraci{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:.6rem;padding:.75rem 1rem 1rem;justify-items:center;overflow:hidden}
+#zadani{border:0;background:#fff;border-radius:1.4rem;padding:.5rem 1.25rem;font:800 clamp(1.2rem,2.5vw,2rem)/1.2 var(--nadpis);display:flex;gap:.75rem;align-items:center;justify-content:center;color:var(--ink);text-wrap:balance}#zadani .ik{flex:none}
+#vahy{position:relative;height:100%;min-height:0;aspect-ratio:8/3.25;max-width:100%;max-height:calc((100vw - 2rem)/8*3.25)}#vahy>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#rameno{transform-box:view-box;transform-origin:400px 190px;transition:transform .5s cubic-bezier(.3,1.6,.6,1);transform:rotate(var(--u,0deg))}
+.miska{position:absolute;width:42%;bottom:31%;display:flex;flex-wrap:wrap-reverse;justify-content:center;align-content:flex-start;gap:.5%;transition:translate .5s cubic-bezier(.3,1.6,.6,1)}.miska.L{left:1%;translate:0 calc(var(--p)*-1)}.miska.P{right:1%;translate:0 var(--p)}
+.kus{border:0;background:none;padding:0;touch-action:manipulation;display:block}.kus.x{width:24%}.kus.k{width:15.5%}.kus svg,.kus img{display:block;width:100%}.kus:active{transform:scale(.92)}.pytlik{position:relative}.kus.x b{position:absolute}
+#dole [hidden]{display:none}#dole{display:flex;gap:.6rem 1.4rem;align-items:center;justify-content:center;flex-wrap:wrap}#cisla{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap;justify-content:center}#cisla span{font:800 clamp(1.1rem,2.4vh,1.6rem)/1.2 var(--nadpis);display:flex;align-items:center;gap:.4rem}#cisla span img{height:2.6rem}
+#cisla button{border:0;border-radius:1rem;background:#fff;color:var(--ink);font:800 1.6rem/1 var(--nadpis);min-width:min(3.4rem,8.2vw);height:3.4rem;padding:.2rem .3rem 0;box-shadow:0 .3rem 0 #0c5a6040}#cisla button.ne{background:#ffc3b0;opacity:.5}#cisla button.ano{background:#c9f2b4}
+@media(max-height:500px){.hraci{padding:.4rem .8rem;gap:.3rem}#cisla button{height:2.75rem;min-width:2.6rem;font-size:1.3rem}#dole{flex-wrap:nowrap;gap:.6rem}#dole .velke{min-height:44px;padding:.2rem .8rem 0;font-size:1.05rem;white-space:nowrap}#cisla{flex-wrap:nowrap}#cisla span{font-size:1rem}#cisla span img{height:1.8rem}}
+@media(max-width:600px){#cisla button{min-width:15vw;height:3rem}#cisla{display:grid;grid-template-columns:repeat(5,1fr)}#cisla span{grid-column:1/-1;justify-content:center}}
+</style></head><body><main class="hraci"><button id="zadani" type="button"></button><div id="vahy"></div><div id="dole"><div id="cisla"></div><button class="velke svetle" id="pul" type="button" hidden>Nechat půlku</button><button class="velke svetle" id="zpet" type="button">Od začátku</button></div></main>
+<script src="../../js/kapi.js?v=17"></script>
+<script>
+const $ = s => document.querySelector(s);
+const OVOCE = [['apple-red', 'jablko', 'jablka'], ['zbozi/hruska', 'hruška', 'hrušky'], ['zbozi/pomeranc', 'pomeranč', 'pomeranče'], ['zbozi/citron', 'citron', 'citrony'], ['zbozi/svestka', 'švestka', 'švestky']];
+const ZAVAZI = '<svg viewBox="0 0 60 66"><circle cx="30" cy="10" r="7" fill="none" stroke="#8a6414" stroke-width="5"/><path d="M14 18h32l8 44H6z" fill="#f2b632" stroke="#b98212" stroke-width="3" stroke-linejoin="round"/><text x="30" y="53" text-anchor="middle" font-size="30" font-weight="800" fill="#5c3f05">1</text></svg>';
+let G, o, v, start, stav, stoji, minule, upozornil;
+const R = Kapi.nahodne, vaha = m => m.x * v + m.k;
+function nove() {
+  const L = G.uroven; stoji = false; upozornil = false; o = Kapi.vyber(OVOCE); let a, b, c, d, klic;
+  do { v = R(2, L === 2 ? 6 : 8);
+    if (L === 0) { a = 1; c = 0; b = R(1, 5); } else if (L === 1) { a = R(2, 3); c = a - 1; b = R(0, 4); } else { a = 2; c = 0; b = R(0, 4); if (Math.random() < .4) { a = 3; c = 1; } }
+    d = (a - c) * v + b; klic = [a, b, c, d].join(); } while (d > 12 || klic === minule); minule = klic;
+  start = {L: {x: a, k: b}, P: {x: c, k: d}}; if (Math.random() < .5) start = {L: start.P, P: start.L}; zpet();
+  const t = `Kolik váží ${o[1].endsWith('a') ? 'jedna' : o[1] === 'jablko' ? 'jedno' : 'jeden'} ${o[1]}?`; $('#zadani').innerHTML = `<span>${t} Ťukáním ubírej z obou stran stejně.</span>${Kapi.ikona('zvuk')}`; $('#zadani').onclick = () => Kapi.rekni(`${t} Ťukáním ubírej z obou stran stejně.`); $('#zadani').onclick();
+  $('#cisla').innerHTML = `<span><img src="../../img/${o[0]}.webp" alt=""> váží</span>` + Array.from({length: 10}, (_, i) => `<button type="button" data-n="${i + 1}">${i + 1}</button>`).join(''); $('#pul').hidden = L < 2;
+}
+function zpet() { stav = {L: {...start.L}, P: {...start.P}}; kresli(); }
+function kresli() {
+  const roz = vaha(stav.P) - vaha(stav.L), u = Math.max(-9, Math.min(9, roz * 2.2));
+  if (!$('#rameno')) $('#vahy').innerHTML = '<svg viewBox="0 0 800 325"><g transform="translate(0 -110)"><path d="M385 190h30l14 210h-58z" fill="#b9773f"/><path d="M290 400h220q14 0 14 16v10H276v-10q0-16 14-16z" fill="#8a5a30"/><g id="rameno"><path d="M176 180h448v20H176z" fill="#d69c62"/></g><g class="mL"><path d="M176 190L66 336M176 190l110 146" stroke="#8a5a30" stroke-width="5"/><path d="M12 334h328q-14 40-92 40H104q-78 0-92-40z" fill="#f4c16b" stroke="#b98212" stroke-width="4"/></g><g class="mP"><path d="M624 190L514 336M624 190l110 146" stroke="#8a5a30" stroke-width="5"/><path d="M460 334h328q-14 40-92 40H552q-78 0-92-40z" fill="#f4c16b" stroke="#b98212" stroke-width="4"/></g><circle cx="400" cy="190" r="17" fill="#8a5a30"/><circle class="svetlo" cx="400" cy="190" r="9"/></g></svg><div class="miska L"></div><div class="miska P"></div>';
+  const r = $('#rameno'), posun = Math.sin(u * Math.PI / 180) * 224; r.style.setProperty('--u', u + 'deg'); $('#vahy').style.setProperty('--p', posun / 325 * $('#vahy').clientHeight + 'px');
+  for (const [t, s] of [['L', -1], ['P', 1]]) { const g = $('.m' + t); g.style.transition = 'transform .5s cubic-bezier(.3,1.6,.6,1)'; g.style.transform = `translateY(${s * posun}px)`; $('.miska.' + t).innerHTML = Array(stav[t].x).fill(`<button type="button" class="kus x" data-s="${t}" data-c="x" aria-label="${o[1]}"><img src="../../img/${o[0]}.webp" alt="" draggable="false"></button>`).join('') + Array(stav[t].k).fill(`<button type="button" class="kus k" data-s="${t}" data-c="k" aria-label="závaží jedna">${ZAVAZI}</button>`).join(''); }
+  $('.svetlo').setAttribute('fill', roz ? '#f0564a' : '#8fd67a'); const p = [stav.L.x, stav.L.k, stav.P.x, stav.P.k]; $('#pul').disabled = !!roz || p.some(x => x % 2) || !vaha(stav.L);
+}
+$('#vahy').onclick = e => { const b = e.target.closest('.kus'); if (!b || stoji) return; stav[b.dataset.s][b.dataset.c]--; Kapi.zvuk('plop'); kresli(); if (!upozornil && vaha(stav.L) !== vaha(stav.P)) { upozornil = true; Kapi.rekni('Váhy se naklonily. Uber totéž i na druhé straně.'); } };
+addEventListener('resize', () => stav && kresli());
+$('#zpet').onclick = () => { if (!stoji) { Kapi.zvuk('klik'); zpet(); } };
+$('#pul').onclick = () => { if (stoji) return; for (const t of ['L', 'P']) { stav[t].x /= 2; stav[t].k /= 2; } Kapi.zvuk('plop'); kresli(); };
+$('#cisla').onclick = async e => {
+  const b = e.target.closest('[data-n]'); if (!b || stoji || b.classList.contains('ne')) return; const beh = G.beh;
+  if (+b.dataset.n !== v) { Kapi.zvuk('ne'); b.classList.add('ne'); Kapi.rekni('To nesedí. Ubírej, dokud na jedné straně nezůstane samotné ovoce.'); return; }
+  stoji = true; b.classList.add('ano'); stav = {L: {x: 1, k: 0}, P: {x: 0, k: v}}; kresli(); Kapi.rekni('Ano! Váhy jsou v rovnováze.'); if (!G.bod()) { await Kapi.pockej(2000); await Kapi.domluv(); if (beh === G.beh) nove(); }
+};
+Kapi.hra({id: 'vahy', nazev: 'Tajné ovoce', svet: 'skola', kol: 5, urovne: ['jedno ovoce', 'na obou stranách', 'dvě stejná'], start(g) { G = g; nove(); }});
+</script></body></html>

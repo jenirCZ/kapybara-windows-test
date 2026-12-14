@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=17">
+<style>
+body.hra{background:linear-gradient(#ffe7c2,#ffd08f)}
+.hraci{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1.7fr) minmax(0,1fr);gap:1rem;padding:.75rem 1rem 1rem;align-items:center;justify-items:center}
+#zadani{border:0;background:#fff;border-radius:1.4rem;padding:.5rem 1.25rem;font:800 clamp(1.2rem,2.5vw,2rem)/1.2 var(--nadpis);display:flex;gap:.75rem;align-items:center;justify-content:center;color:var(--ink);text-wrap:balance}#zadani .ik{flex:none}#zadani{grid-column:1/-1}
+#police{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;--v:min(calc((100vh - 15rem)/2),calc((100vw - 8rem)*.63/4));justify-content:center;width:max-content}
+.vec{border:0;background:#ffffffb0;border-radius:1.4rem;width:var(--v);height:var(--v);padding:.5rem;touch-action:none;cursor:grab;border-bottom:.6rem solid #b9773f}.vec img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}.vec.pryc{visibility:hidden}.vec.zatres{animation:zatres .35s}
+#batoh{position:relative;width:min(100%,calc(100vh - 18.5rem));max-width:26rem}#batoh>img{width:100%;display:block;pointer-events:none}#batoh.ham>img{animation:ham .35s}@keyframes ham{50%{transform:scale(1.06,.95)}}
+#uvnitr{display:flex;justify-content:center;gap:.4rem;min-height:4.5rem;margin-top:.3rem}#uvnitr span{width:4.5rem;height:4.5rem;border-radius:1rem;border:3px dashed #b9773f;display:grid;place-items:center}#uvnitr span.ma{background:#fff;border-style:solid;border-color:var(--list)}#uvnitr img{width:85%;height:85%;object-fit:contain}
+@media(max-aspect-ratio:1/1){.hraci{grid-template:auto minmax(0,1fr) auto/1fr}#police{--v:min(calc((100vw - 5rem)/4),13vh);gap:.6rem}#batoh{width:min(60vw,34vh)}}
+@media(max-height:500px){.hraci{padding:.4rem .8rem;gap:.5rem}#police{--v:min(calc((100vh - 8.5rem)/2),calc((100vw - 8rem)*.6/4));gap:.5rem}.vec{border-bottom-width:.3rem}#batoh{width:min(100%,calc(100vh - 13.5rem))}#uvnitr,#uvnitr span{min-height:0;height:2.8rem}#uvnitr span{width:2.8rem}}
+</style></head><body><main class="hraci"><button id="zadani" type="button"></button><div id="police"></div><div id="batoh"><img src="../../img/zbozi/batoh.webp" alt="Batoh" draggable="false"><div id="uvnitr"></div></div></main>
+<script src="../../js/kapi.js?v=17"></script>
+<script>
+const $ = s => document.querySelector(s);
+const VECI = {jablko: 'apple-red', banan: 'zbozi/banan', hruska: 'zbozi/hruska', mrkev: 'zbozi/mrkev', rohlik: 'zbozi/rohlik', syr: 'zbozi/syr', dzus: 'zbozi/dzus', cepice: 'satnik/cepice', ksiltovka: 'satnik/ksiltovka', bryle: 'satnik/bryle', plastenka: 'satnik/plastenka', holinky: 'satnik/holinky', destnik: 'satnik/destnik', sandaly: 'satnik/sandaly', snehule: 'satnik/snehule', svetr: 'satnik/svetr', sala: 'satnik/sala', rukavice: 'satnik/rukavice', kniha: 'zbozi/kniha', pastelky: 'zbozi/pastelky', mic: 'zbozi/mic', medved: 'zbozi/medved', auticko: 'zbozi/auticko', sluchatka: 'zbozi/sluchatka', nuzky: 'scissors'};
+const JIDLO = ['jablko', 'banan', 'hruska', 'mrkev', 'rohlik', 'syr'], HLAVA = ['cepice', 'ksiltovka'], NOHY = ['holinky', 'sandaly', 'snehule'], DEST = ['plastenka', 'holinky', 'destnik'], HRACKY = ['mic', 'medved', 'auticko'], NEJIDLO = Object.keys(VECI).filter(v => !JIDLO.includes(v) && v !== 'dzus');
+/* [pokyn, co všechno se smí dát na každé místo, 'poradi' = záleží na pořadí, co navíc nesmí být v nabídce] */
+const POKYNY = [[
+  ['Dej do batohu banán.', [['banan']]], ['Dej do batohu medvěda.', [['medved']]], ['Dej do batohu něco na čtení.', [['kniha']]], ['Dej do batohu něco k pití.', [['dzus']]], ['Dej do batohu něco na hlavu.', [HLAVA]],
+  ['Dej do batohu něco na kreslení.', [['pastelky']]], ['Dej do batohu něco žlutého k jídlu.', [['banan', 'syr']]], ['Dej do batohu něco proti dešti.', [DEST]], ['Dej do batohu něco, co má kola.', [['auticko']]], ['Dej do batohu něco, v čem uslyším hudbu.', [['sluchatka']]], ['Dej do batohu něco na ruce.', [['rukavice']]], ['Dej do batohu něco, čím se stříhá.', [['nuzky']]]
+], [
+  ['Dej do batohu jablko a knihu.', [['jablko'], ['kniha']]], ['Dej do batohu něco k jídlu a něco k pití.', [JIDLO, ['dzus']]], ['Dej do batohu čepici a rukavice.', [['cepice'], ['rukavice']]], ['Dej do batohu něco na hlavu a něco na nohy.', [HLAVA, NOHY]], ['Dej do batohu míč a něco na kreslení.', [['mic'], ['pastelky']]],
+  ['Dej do batohu hračku, která nemá kola, a k tomu banán.', [['mic', 'medved'], ['banan']]], ['Dej do batohu dvě věci proti dešti.', [DEST, DEST]], ['Dej do batohu mrkev a něco na čtení.', [['mrkev'], ['kniha']]], ['Svítí sluníčko. Dej do batohu brýle a kšiltovku.', [['bryle'], ['ksiltovka']]], ['Dej do batohu dvě hračky.', [HRACKY, HRACKY]]
+], [
+  ['Nejdřív dej do batohu knihu, potom jablko a nakonec čepici.', [['kniha'], ['jablko'], ['cepice']], 'poradi'], ['Dej do batohu něco k jídlu, něco k pití a něco na hlavu.', [JIDLO, ['dzus'], HLAVA]], ['Nejdřív dej do batohu svetr, potom pláštěnku a nakonec banán.', [['svetr'], ['plastenka'], ['banan']], 'poradi'],
+  ['Dej do batohu dvě věci k jídlu a jednu hračku.', [JIDLO, JIDLO, HRACKY]], ['Jedeme k vodě. Dej do batohu brýle, sandály a míč.', [['bryle'], ['sandaly'], ['mic']]], ['Jedeme na sníh. Dej do batohu šálu, rukavice a něco na nohy.', [['sala'], ['rukavice'], ['snehule']]],
+  ['Nejdřív dej do batohu pastelky, potom medvěda a nakonec šálu.', [['pastelky'], ['medved'], ['sala']], 'poradi'], ['Dej do batohu hrušku, mrkev a něco, co se nedá jíst.', [['hruska'], ['mrkev'], NEJIDLO], '', ['dzus']], ['Nejdřív dej do batohu něco na čtení, potom něco na kreslení a nakonec něco na hraní.', [['kniha'], ['pastelky'], HRACKY], 'poradi']
+]];
+let G, p, zbyva, stoji, fronta = [], chyb, napoveda;
+function nove() {
+  if (!fronta.length) fronta = Kapi.zamichej(POKYNY[G.uroven]); p = fronta.pop(); stoji = false; chyb = 0; zbyva = p[1].map((m, i) => ({m, i}));
+  const chci = []; p[1].forEach(m => chci.push(Kapi.vyber(m.filter(v => !chci.includes(v))))); const smi = new Set([...p[1].flat(), ...(p[3] || [])]);
+  const kolik = 8, V = Kapi.zamichej([...chci, ...Kapi.zamichej(Object.keys(VECI).filter(v => !smi.has(v))).slice(0, kolik - chci.length)]);
+  $('#police').innerHTML = V.map(v => `<button type="button" class="vec" data-tah="${v}" aria-label="Věc"><img src="../../img/${VECI[v]}.webp" alt="" draggable="false"></button>`).join(''); $('#uvnitr').innerHTML = p[1].map(() => '<span></span>').join('');
+  $('#zadani').innerHTML = `<span>${p[0]}</span>${Kapi.ikona('zvuk')}`; Kapi.rekni(p[0]); pomoz();
+}
+$('#zadani').onclick = () => Kapi.rekni(p[0]);
+const hodi = v => p[2] === 'poradi' ? (zbyva[0].m.includes(v) ? zbyva[0] : null) : zbyva.find(z => z.m.includes(v));
+function pust(el) {
+  if (stoji) return false; const v = el.dataset.tah, z = hodi(v); pomoz();
+  if (!z) { chyb++; Kapi.zvuk('ne'); el.classList.add('zatres'); setTimeout(() => el.classList.remove('zatres'), 400); const pozdeji = p[2] === 'poradi' && zbyva.some(x => x.m.includes(v)); Kapi.rekni(pozdeji ? 'To patří do batohu až potom.' : 'Tohle jsem nechtěl. Poslechni si to ještě jednou.'); return false; }
+  zbyva.splice(zbyva.indexOf(z), 1); el.classList.add('pryc'); el.removeAttribute('data-tah'); const m = [...document.querySelectorAll('#uvnitr span')].find(x => !x.classList.contains('ma')); m.classList.add('ma'); m.innerHTML = `<img src="../../img/${VECI[v]}.webp" alt="">`;
+  const b = $('#batoh'); b.classList.remove('ham'); b.offsetWidth; b.classList.add('ham'); Kapi.zvuk('plop'); if (!zbyva.length) hotovo(); return true;
+}
+async function hotovo() { stoji = true; clearTimeout(napoveda); const beh = G.beh; Kapi.rekni('Děkuju! Přesně to jsem potřeboval.'); if (!G.bod()) { await Kapi.pockej(1800); await Kapi.domluv(); if (beh === G.beh) nove(); } }
+const T = Kapi.tazeni({cil: '#batoh', smi: () => !stoji, pust});
+/* po delším tichu nebo po třech chybách ukáže jednu správnou věc */
+function pomoz() { clearTimeout(napoveda); napoveda = setTimeout(() => { if (stoji || document.querySelector('.vyhra')) return; T.ukaz([...document.querySelectorAll('.vec[data-tah]')].find(e => hodi(e.dataset.tah)), $('#batoh')); pomoz(); }, chyb > 2 ? 3000 : 15000); }
+Kapi.hra({id: 'poslechni', nazev: 'Poslechni a udělej', svet: 'skolka', kol: 5, urovne: ['1 věc', '2 věci', '3 věci'], start(g) { G = g; fronta = []; nove(); }});
+</script></body></html>

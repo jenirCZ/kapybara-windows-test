@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=17">
+<style>
+body.hra{background:linear-gradient(#5b4bb0,#2f2a6b)}
+.hraci{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:.8rem;padding:.8rem 1rem 1rem;justify-items:center;overflow:hidden}
+#zadani{border:0;background:#fff;border-radius:1.4rem;padding:.5rem 1.25rem;font:800 clamp(1.2rem,2.5vw,2rem)/1.2 var(--nadpis);display:flex;gap:.75rem;align-items:center;justify-content:center;color:var(--ink);text-wrap:balance}#zadani .ik{flex:none}
+#stred{display:grid;gap:min(1.2rem,2.5vh);align-content:center;justify-items:center;width:100%;min-height:0}#stred>img{height:min(17rem,24vh)}
+.noty{display:flex;gap:.6rem;align-items:center;justify-content:center;min-height:min(5rem,12vh)}.noty i{width:min(4.4rem,9.5vw,12vh);aspect-ratio:1;border-radius:50%;background:#ffffff30;display:block}.noty i.pul{width:min(2.6rem,5.6vw,7vh)}.noty i.ma{background:var(--citron);transform:scale(1.12)}.noty i.ok{background:#8fd67a}.noty i.zle{background:#ff8f7a}
+#bubny{display:flex;gap:1rem;justify-content:center}.bub{border:0;border-radius:50%;width:min(13rem,23vh,40vw);aspect-ratio:1;background:radial-gradient(circle at 50% 45%,#fff6e0 55%,#e2372b 57%);box-shadow:0 .6rem 0 #8e1a12;font:800 1.5rem/1.1 var(--nadpis);color:#7a2a12;touch-action:manipulation}.bub:active,.bub.ted{transform:translateY(.35rem) scale(.97);box-shadow:0 .2rem 0 #8e1a12}.bub:disabled{filter:grayscale(.6);opacity:.6}
+#mriz{display:grid;grid-template-columns:auto repeat(8,minmax(0,1fr));gap:min(.6rem,1vw);width:min(100%,72rem);align-items:center}#mriz b{font:800 clamp(.95rem,2.1vw,1.7rem)/1.15 var(--nadpis);color:#fff;padding-right:.4rem;max-width:9em}
+.p{border:0;border-radius:min(1rem,1.6vw);background:#ffffff26;height:min(5.6rem,calc((100vh - 18rem)/4));padding:0;min-width:0}.p.ctvrt{background:#ffffff3d}.p.ma{background:var(--b)}.p.ted{box-shadow:0 0 0 .22rem #fff}.p.ma.ted{transform:scale(1.1)}
+.r0{--b:#ff8a4c}.r1{--b:#ffd23f}.r2{--b:#6fd08c}.r3{--b:#62b8f0}
+#dole{display:flex;gap:.8rem;flex-wrap:wrap;justify-content:center}
+@media(max-height:500px){.hraci{padding:.4rem .8rem;gap:.35rem}.p{height:calc((100vh - 14.8rem)/4)}#dole .velke{min-height:44px;padding-block:.2rem}#dole{flex-wrap:nowrap}#stred{grid-template-columns:auto auto;gap:.5rem 2rem}.noty{grid-column:1/-1;order:-1}#stred>img{height:24vh}#stred #mriz{grid-column:1/-1}.bub{width:33vh}}
+@media(max-aspect-ratio:1/1){.p{height:min(4rem,9vh)}#dole .velke{font-size:1.1rem;padding-inline:1rem}}
+</style></head><body><main class="hraci"><button id="zadani" type="button"></button><div id="stred"></div><div id="dole"></div></main>
+<script src="../../js/kapi.js?v=17"></script>
+<script>
+const $ = s => document.querySelector(s);
+/* rytmy pro ozvěnu: 2 = čtvrťová doba, 1 = osminová */
+const RYTMY = [[[2, 2, 2, 2], [2, 2, 1, 1, 2], [1, 1, 2, 2, 2], [2, 1, 1, 2, 2], [1, 1, 1, 1, 2, 2], [2, 2, 1, 1, 1, 1], [1, 1, 2, 1, 1, 2]], [[2, 2, 1, 1, 2, 2, 2, 1, 1, 2], [1, 1, 2, 1, 1, 2, 2, 2, 2], [2, 1, 1, 2, 1, 1, 2, 2], [1, 1, 1, 1, 2, 2, 1, 1, 2], [2, 2, 2, 1, 1, 1, 1, 2, 2], [1, 1, 1, 1, 1, 1, 2, 2, 2]]];
+const SMYCKA = ['Buben', 'Činel', 'Dřívka', 'Zvonek'], TRIDA = ['1. řada dupe', '2. řada tleská', '3. řada bubnuje do lavice', '4. řada luská'];
+/* hotové rytmy pro třídu, každá řada žáků má svůj řádek */
+const PRO_TRIDU = [['x...x...', '..x...x.', 'x.x.x.x.', '......x.'], ['x.x.x.x.', '....x...', '..xx..xx', 'x.......'], ['x...x...', '..x...xx', 'xxx.xxx.', '....x...'], ['x..x..x.', '..x...x.', 'x.x.x.xx', '...x...x']];
+let G, ctx, rytmus, zapis, faze, beziSmycka = 0, mriz = [], krok = 0, tempo = 300, fronta = [];
+const nastroj = (i, kdy = 0) => {
+  if (Kapi.ticho) return; try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); } catch { return; } const t = ctx.currentTime + kdy;
+  const ton = (f, d, h, typ = 'sine', f2) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = typ; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(h, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + d + .02); };
+  const sum = (d, h, fr) => { const b = ctx.createBuffer(1, ctx.sampleRate * d, ctx.sampleRate), x = b.getChannelData(0); for (let k = 0; k < x.length; k++) x[k] = (Math.random() * 2 - 1) * (1 - k / x.length) ** 3; const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = b; f.type = 'highpass'; f.frequency.value = fr; g.gain.value = h; s.connect(f).connect(g).connect(ctx.destination); s.start(t); };
+  if (i === 0) ton(170, .22, .7, 'sine', 48); else if (i === 1) sum(.28, .35, 5000); else if (i === 2) { ton(1300, .05, .35, 'square'); sum(.03, .3, 2000); } else ton(1568, .6, .22, 'triangle');
+};
+const zad = (t, cti = t) => { $('#zadani').innerHTML = `<span>${t}</span>${Kapi.ikona('zvuk')}`; $('#zadani').onclick = () => { if (!beziSmycka && faze !== 'hraju') Kapi.rekni(cti); }; if (cti) Kapi.rekni(cti); };
+const kapi = p => { const i = $('#stred>img'); if (i) i.src = `../../img/kapi/${p}.webp`; };
+async function nove() {
+  beziSmycka = 0; if (G.uroven > 1) return smycka(); const beh = G.beh; if (!fronta.length) fronta = Kapi.zamichej(RYTMY[G.uroven]); rytmus = fronta.pop(); faze = 'cekam';
+  $('#stred').innerHTML = `<img src="../../img/kapi/bubnuje.webp" alt="Buřtík" draggable="false"><div class="noty">${rytmus.map(r => `<i class="${r === 1 ? 'pul' : ''}"></i>`).join('')}</div><div id="bubny"><button type="button" class="bub" id="bub" disabled>Bubnuj</button></div>`; $('#dole').innerHTML = '<button class="velke" id="znovu" type="button">Přehrát rytmus</button>';
+  $('#znovu').onclick = prehraj; $('#bub').onpointerdown = uder; $('#bub').onclick = e => { if (!e.detail) uder(); }; zad('Poslouchej a pak zopakuj můj rytmus.');
+}
+async function prehraj() {
+  if (faze === 'hraju' || faze === 'konec') return; const beh = G.beh; faze = 'hraju'; $('#bub').disabled = true; $('#znovu').disabled = true; kapi('bubnuje'); const N = document.querySelectorAll('.noty i'); N.forEach(n => n.className = n.className.replace(/ma|ok|zle/g, '')); await Kapi.domluv(); await Kapi.pockej(350);
+  for (let i = 0; i < rytmus.length; i++) { if (beh !== G.beh) return; nastroj(0); N[i].classList.add('ma'); setTimeout(() => N[i].classList.remove('ma'), rytmus[i] * 140); await Kapi.pockej(rytmus[i] * 300); }
+  if (beh !== G.beh) return; faze = 'ty'; zapis = []; $('#bub').disabled = false; $('#znovu').disabled = false; $('#znovu').textContent = 'Ještě jednou'; kapi('ukazuje'); zad('Teď ty!', '');
+}
+function uder(e) {
+  if (faze !== 'ty') return; e?.preventDefault(); nastroj(0); zapis.push(performance.now()); const N = document.querySelectorAll('.noty i'); N[zapis.length - 1]?.classList.add('ma'); $('#bub').classList.add('ted'); setTimeout(() => $('#bub')?.classList.remove('ted'), 90);
+  if (zapis.length === rytmus.length) vyhodnot(); else { clearTimeout(vyhodnot.t); const z = zapis; vyhodnot.t = setTimeout(() => { if (faze === 'ty' && z === zapis && z.length < rytmus.length) { zapis = []; N.forEach(n => n.classList.remove('ma')); zad('Zkus to celé od začátku.'); } }, 2800); }
+}
+/* posuzuje se poměr krátkých a dlouhých mezer, ne přesná rychlost; žák může hrát pomaleji i rychleji */
+async function vyhodnot() {
+  const beh = G.beh; clearTimeout(vyhodnot.t); faze = 'konec'; $('#bub').disabled = true; const m = zapis.slice(1).map((t, i) => t - zapis[i]), doba = m.reduce((a, b) => a + b, 0) / rytmus.slice(0, -1).reduce((a, b) => a + b, 0), N = document.querySelectorAll('.noty i'); N.forEach(n => n.classList.remove('ma'));
+  const zle = m.map((x, i) => { const p = x / doba; return rytmus[i] === 1 ? p > 1.55 : p < 1.42; }); N[0].classList.add('ok'); m.forEach((_, i) => N[i + 1].classList.add(zle[i] ? 'zle' : 'ok'));
+  if (zle.some(Boolean)) { Kapi.zvuk('ne'); kapi('udiv'); zad('Skoro! Velké kolečko je dlouhé, malé je krátké. Poslechni si to znovu.'); faze = 'cekam'; $('#znovu').textContent = 'Přehrát rytmus'; return; }
+  kapi('radost'); zad('Výborně, přesně ten rytmus!'); $('#znovu').disabled = true; if (!G.bod()) { await Kapi.pockej(1800); await Kapi.domluv(); if (beh === G.beh) nove(); }
+}
+/* smyčka: čtyři nástroje a osm dob; v režimu pro třídu má každý řádek jedna řada žáků */
+function smycka() {
+  const T = G.uroven === 3; krok = 0; faze = 'smycka'; mriz = T ? nactiTridu() : Kapi.pamet.cti('bubny:smycka', ['x...x...', '..x...x.', '........', '........']).map(r => [...r].map(c => c === 'x')); zad(T ? 'Každá řada hraje, když se rozsvítí její políčko.' : 'Ťukni na políčka a slož si vlastní smyčku.'); kresliMriz();
+  $('#dole').innerHTML = `<button class="velke" id="hraj" type="button">Spustit</button><button class="velke svetle" id="temp" type="button">Pomaleji</button>${T ? '<button class="velke svetle" id="jiny" type="button">Jiný rytmus</button>' : '<button class="velke svetle" id="smaz" type="button">Smazat</button>'}`; tempo = 300;
+  $('#hraj').onclick = () => { if (beziSmycka) { beziSmycka = 0; $('#hraj').textContent = 'Spustit'; } else { $('#hraj').textContent = 'Zastavit'; hraj(++citac); } };
+  $('#temp').onclick = () => { tempo = tempo === 300 ? 430 : 300; $('#temp').textContent = tempo === 300 ? 'Pomaleji' : 'Rychleji'; }; if (T) $('#jiny').onclick = () => { mriz = nactiTridu(); kresliMriz(); }; else $('#smaz').onclick = () => { mriz = mriz.map(r => r.map(() => false)); ulozit(); kresliMriz(); };
+}
+let citac = 0, ktery = -1; const nactiTridu = () => { ktery = (ktery + 1) % PRO_TRIDU.length; return PRO_TRIDU[ktery].map(r => [...r].map(c => c === 'x')); };
+const ulozit = () => { if (G.uroven === 2) Kapi.pamet.uloz('bubny:smycka', mriz.map(r => r.map(x => x ? 'x' : '.').join(''))); };
+function kresliMriz() { $('#stred').innerHTML = `<div id="mriz">${mriz.map((r, i) => `<b>${(G.uroven === 3 ? TRIDA : SMYCKA)[i]}</b>${r.map((x, j) => `<button type="button" class="p r${i} ${j % 2 ? '' : 'ctvrt'} ${x ? 'ma' : ''}" data-r="${i}" data-j="${j}" aria-pressed="${x}" aria-label="${SMYCKA[i]}, doba ${j + 1}"></button>`).join('')}`).join('')}</div>`; }
+$('#stred').addEventListener('click', e => { const b = e.target.closest('.p'); if (!b) return; const {r, j} = b.dataset; mriz[r][j] = !mriz[r][j]; b.classList.toggle('ma', mriz[r][j]); b.setAttribute('aria-pressed', mriz[r][j]); if (mriz[r][j] && !beziSmycka) nastroj(+r); ulozit(); });
+async function hraj(id) { beziSmycka = id; const beh = G.beh; krok = 0; let dalsi = performance.now(); while (beziSmycka === id && beh === G.beh) { mriz.forEach((r, i) => r[krok] && nastroj(i)); document.querySelectorAll('.p').forEach(p => p.classList.toggle('ted', +p.dataset.j === krok)); krok = (krok + 1) % 8; dalsi += tempo; await Kapi.pockej(Math.max(20, dalsi - performance.now())); } document.querySelectorAll('.p.ted').forEach(p => p.classList.remove('ted')); }
+Kapi.nacti('bubnuje', 'ukazuje', 'udiv', 'radost');
+Kapi.hra({id: 'bubny', nazev: 'Buřtík bubnuje', svet: 'skola', kol: [5, 4, 0, 0], urovne: ['ozvěna', 'delší ozvěna', 'moje smyčka', 'celá třída'], start(g) { G = g; fronta = []; nove(); }});
+</script></body></html>

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=16">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=17">
 <style>
 body.hra{background:#f6dfbd}
 .hraci{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(16rem,1fr);gap:1rem;padding:1rem;align-items:center;justify-items:center}
@@ -14,7 +14,7 @@ body.hra{background:#f6dfbd}
 @media(max-aspect-ratio:1/1){.hraci{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);align-items:start;padding:.6rem;gap:.6rem}#pokoj{width:min(100%,60vh)}.strana{gap:.6rem;padding:.8rem 1rem}}
 @media(max-height:500px){.strana{padding:.6rem .9rem;gap:.4rem}#text{font-size:1.15rem;line-height:1.35}#zprava{font-size:1rem}#bedna{min-height:3.4rem;padding:.35rem}.hraci{padding:.6rem;gap:.6rem}#pokoj{width:min(100%,calc((100vh - 5rem)*1.5))}.strana .velke{min-height:44px;padding-block:.3rem}}
 </style></head><body><main class="hraci"><div id="pokoj"></div><section class="strana"><p id="text"></p><div id="bedna"></div><p id="zprava" aria-live="polite"></p><button class="velke" id="ok" type="button">Hotovo</button></section></main>
-<script src="../../js/kapi.js?v=16"></script>
+<script src="../../js/kapi.js?v=17"></script>
 <script>
 const $ = s => document.querySelector(s);
 /* věc: [obrázek, 4. pád, 1. pád, posun barvy] */

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=17">
+<style>
+body.hra{background:linear-gradient(#fff2c9,#ffd98a)}
+.hraci{display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) minmax(0,1.15fr);gap:.8rem 1.2rem;padding:.75rem 1rem 1rem;align-items:center;justify-items:center;overflow:hidden}
+#zadani{border:0;background:#fff;border-radius:1.4rem;padding:.5rem 1.25rem;font:800 clamp(1.2rem,2.5vw,2rem)/1.2 var(--nadpis);display:flex;gap:.75rem;align-items:center;justify-content:center;color:var(--ink);text-wrap:balance}#zadani .ik{flex:none}#zadani{grid-column:1/-1}#zadani img{height:3.2rem;width:3.2rem;object-fit:contain;margin:-.4rem 0}
+#krabicka{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:.7rem;padding:1rem;background:#2aa6b0;border-radius:2rem;width:min(100%,calc((100vh - 15rem)*1.35));aspect-ratio:1.35;box-shadow:0 .6rem 0 #0c5a60}
+.mis{background:#e6fbf6;border-radius:1.2rem;display:grid;place-items:center;min-height:0;min-width:0;border:3px dashed #0c5a6040}.mis:first-child{grid-row:1/3}.mis.ma{border-color:transparent}.mis .j{width:82%;height:82%}
+#stul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem;--v:min(calc((100vh - 16rem)/3),calc((100vw - 6rem)*.5/4));width:max-content}
+.j{border:0;background:none;padding:0;touch-action:none;cursor:grab;min-width:0;min-height:0}.j img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}#stul .m{width:var(--v);height:var(--v);background:#ffffffa0;border-radius:1.2rem;display:grid;place-items:center}#stul .j{width:86%;height:86%}
+#dole{grid-column:1/-1;display:flex;align-items:center;gap:1rem;min-height:4.4rem}
+#beh{position:fixed;inset:auto 0 0;height:min(46vh,24rem);z-index:5;pointer-events:none;background:linear-gradient(transparent,#8fd67a 60%);display:none}#beh.je{display:block}#beh img{position:absolute;bottom:8%;height:70%;max-width:60vw;object-fit:contain;object-position:50% 100%;left:50%;translate:-50% 0}#beh.bezi img{animation:bezi 1.5s ease-in-out 2}@keyframes bezi{0%{left:-15%}100%{left:115%}}#beh.kratce img{animation:kratce 1.3s ease-out both}@keyframes kratce{0%{left:-15%}100%{left:50%}}
+@media(max-aspect-ratio:1/1){.hraci{grid-template:auto auto minmax(0,1fr) auto/1fr}#krabicka{width:min(78vw,calc(30vh*1.35))}#stul{--v:min(calc((100vw - 5rem)/4),11vh)}}
+@media(max-height:500px){.hraci{padding:.4rem .8rem;gap:.4rem .8rem}#krabicka{width:min(100%,calc((100vh - 13.8rem)*1.35));padding:.5rem;gap:.4rem;border-radius:1.2rem}#stul{--v:calc((100vh - 12.8rem)/3);gap:.35rem}#dole{min-height:2.9rem}#dole .velke{min-height:44px;padding-block:.2rem}}
+</style></head><body><main class="hraci"><button id="zadani" type="button"></button><div id="krabicka"></div><div id="stul"></div><div id="dole"><button class="velke" id="ok" type="button">Zabalit</button></div><div id="beh"></div></main>
+<script src="../../js/kapi.js?v=17"></script>
+<script>
+const $ = s => document.querySelector(s);
+/* druh: o = ovoce a zelenina, s = sytá věc (pečivo, sýr, vejce), c = sladkost; barva a mléko jsou pro přání kamarádů */
+const JIDLO = {jablko: 'o', banan: 'o', hrozny: 'o', jahody: 'o', mrkev: 'oz', okurka: 'oz', paprika: 'oz', rajce: 'oz', rohlik: 's', chleba: 's', syr: 'sm', vejce: 's', cokolada: 'cm', lizatko: 'c'};
+/* přání: [obrázek, co si kamarád přeje, jestli to krabička splňuje, co říct, když ne] */
+const PRANI = [
+  ['zvirata/zajic', 'Zajíc by chtěl aspoň dvě zeleniny.', j => j.filter(x => JIDLO[x].includes('z')).length >= 2, 'Zajíc má rád zeleninu. Dej mu jí víc.', ['mrkev', 'okurka', 'rohlik']], ['zvirata/mys', 'Myška by chtěla sýr.', j => j.includes('syr'), 'Myška v krabičce hledá sýr.', ['syr', 'jablko', 'chleba']], ['zvirata/jezek', 'Ježek nesmí nic z mléka.', j => !j.some(x => JIDLO[x].includes('m')), 'Z mléka je sýr i čokoláda. Ježkovi by po nich nebylo dobře.', ['jablko', 'rohlik', 'mrkev']],
+  ['vlacek/opice', 'Opička by chtěla banán.', j => j.includes('banan'), 'Opička v krabičce hledá banán.', ['banan', 'rohlik', 'jablko']], ['zvirata/medved', 'Medvěd dnes nechce nic sladkého z cukrárny.', j => !j.some(x => JIDLO[x].includes('c')), 'Medvěd dnes nechce čokoládu ani lízátko.', ['jahody', 'chleba', 'vejce']], ['zvirata/liska', 'Liška by chtěla aspoň dvě červené věci.', j => j.filter(x => ['jablko', 'jahody', 'paprika', 'rajce'].includes(x)).length >= 2, 'Podívej se, co z jídla je červené.', ['jablko', 'rajce', 'rohlik']],
+  ['zvirata/slepice', 'Slepička nechce žádné vejce.', j => !j.includes('vejce'), 'Slepička vejce jíst nebude.', ['rohlik', 'okurka', 'jablko']]
+];
+let G, prani, stoji, fronta = [];
+const zad = () => prani ? prani[1] : 'Připrav mi svačinu do školky.';
+function nove() {
+  stoji = false; $('#beh').className = ''; prani = null; if (G.uroven) { if (!fronta.length) fronta = Kapi.zamichej(PRANI); prani = fronta.pop(); }
+  const O = Object.keys(JIDLO), nutne = prani ? prani[4] : ['jablko', 'rohlik', 'mrkev'], vyber = new Set(nutne); ['cokolada', 'lizatko', 'syr', 'vejce'].forEach(x => vyber.add(x)); for (const x of Kapi.zamichej(O)) if (vyber.size < 12) vyber.add(x);
+  $('#krabicka').innerHTML = '<div class="mis cil"></div>'.repeat(3); $('#stul').innerHTML = Kapi.zamichej([...vyber]).map(x => `<div class="m"><button type="button" class="j" data-tah="${x}" aria-label="${x}"><img src="../../img/zbozi/${x}.webp" alt="" draggable="false"></button></div>`).join('');
+  $('#zadani').innerHTML = `${prani ? `<img src="../../img/${prani[0]}.webp" alt="">` : ''}<span>${zad()}</span>${Kapi.ikona('zvuk')}`; $('#ok').disabled = true; Kapi.rekni(zad());
+}
+$('#zadani').onclick = () => Kapi.rekni(zad());
+const obsah = () => [...document.querySelectorAll('.mis .j')].map(x => x.dataset.tah);
+function pust(el, kam) {
+  if (stoji) return false; const byl = el.parentNode;
+  if (kam.id === 'stul') { if (!byl.classList.contains('mis')) return false; kam = [...document.querySelectorAll('#stul .m')].find(m => !m.firstChild); }
+  if (kam === byl || !kam) return false; const tam = kam.querySelector('.j'); if (tam) { if (byl.classList.contains('m') || byl.classList.contains('mis')) byl.append(tam); else return false; } kam.append(el);
+  document.querySelectorAll('.mis').forEach(m => m.classList.toggle('ma', !!m.firstChild)); Kapi.zvuk('plop'); $('#ok').disabled = obsah().length < 3; return true;
+}
+/* ťuknutím (nebo klávesou) putuje jídlo do prvního volného místa a zpátky */
+Kapi.tazeni({cil: '.cil,#stul', smi: () => !stoji, pust, tuk: el => el.closest('.mis') ? pust(el, $('#stul')) : (m => m && pust(el, m))([...document.querySelectorAll('.mis')].find(m => !m.firstChild))});
+$('#ok').onclick = async () => {
+  const j = obsah(); if (stoji || j.length < 3) return; stoji = true; const beh = G.beh, je = d => j.filter(x => JIDLO[x].includes(d)).length, b = $('#beh');
+  const obr = p => b.innerHTML = `<img src="../../img/kapi/${p}.webp" alt="">`; let zle = '';
+  if (prani && !prani[2](j)) zle = prani[3]; else if (je('c') > 1) zle = 'Chvilku běhám a pak se mi chce spát. Vyměň jednu sladkost za něco jiného.'; else if (!je('o')) zle = 'Ještě tu chybí ovoce nebo zelenina.'; else if (!je('s')) zle = 'Za chvíli budu mít zase hlad. Přidej pečivo, sýr nebo vejce.';
+  if (zle) { Kapi.zvuk('ne'); if (!prani || prani[2](j)) { const spi = je('c') > 1; obr(spi ? 'plave' : 'udiv'); b.className = 'je kratce'; if (spi) setTimeout(() => beh === G.beh && stoji && obr('spi'), 1400); } Kapi.rekni(zle); await Kapi.pockej(3200); await Kapi.domluv(); if (beh !== G.beh) return; b.className = ''; stoji = false; return; }
+  obr('plave'); b.className = 'je bezi'; Kapi.rekni(prani ? 'Děkuju! To je přesně ono.' : 'Mňam! Po takové svačině vydržím běhat celé dopoledne.'); await Kapi.pockej(2600); if (beh !== G.beh) return; if (!G.bod()) { await Kapi.pockej(700); await Kapi.domluv(); if (beh === G.beh) nove(); }
+};
+Kapi.nacti('plave', 'udiv', 'spi');
+Kapi.hra({id: 'svacina', nazev: 'Svačina do školky', svet: 'skolka', kol: [3, 5], urovne: ['pro Buřtíka', 'pro kamarády'], start(g) { G = g; fronta = []; nove(); }});
+</script></body></html>

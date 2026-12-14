@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=17">
+<style>
+body.hra{background:linear-gradient(#c8f0e4,#8fdcc6)}
+.hraci{display:grid;grid-template-rows:auto minmax(0,1fr);gap:.6rem;padding:.75rem 1rem 1rem;justify-items:center}
+#zadani{border:0;background:#fff;border-radius:1.4rem;padding:.5rem 1.25rem;font:800 clamp(1.2rem,2.5vw,2rem)/1.2 var(--nadpis);display:flex;gap:.75rem;align-items:center;justify-content:center;color:var(--ink);text-wrap:balance}#zadani .ik{flex:none}
+#telo{position:relative;height:100%;min-height:0;max-width:100%;cursor:pointer;touch-action:manipulation;--p:480/573;aspect-ratio:var(--p);border:0;background:none;padding:0;max-height:calc((100vw - 2rem)/(var(--p)))}#telo>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none}
+#telo i{position:absolute;border-radius:50%;translate:-50% -50%;pointer-events:none;border:.4rem solid #fff;box-shadow:0 0 0 .3rem var(--list);animation:naskoc .35s}#telo i.ne{box-shadow:0 0 0 .3rem var(--mandarinka)}@keyframes naskoc{from{transform:scale(1.8);opacity:0}}#telo i.rada{animation:blikni 1s 3 both}@keyframes blikni{0%,100%{opacity:0}50%{opacity:1}}
+#taky{position:absolute;left:1rem;bottom:1rem;max-width:min(17rem,30vw);background:#fff;border-radius:1.4rem;padding:.8rem 1.1rem;font:800 clamp(1.1rem,2.2vw,1.8rem)/1.2 var(--nadpis);opacity:0;transition:opacity .3s}#taky.je{opacity:1}
+@media(max-aspect-ratio:1/1){#taky{left:50%;translate:-50% 0;bottom:.6rem;max-width:90vw;width:max-content}}
+</style></head><body><main class="hraci"><button id="zadani" type="button"></button><div id="telo"></div><div id="taky" aria-live="polite"></div></main>
+<script src="../../js/kapi.js?v=17"></script>
+<script>
+const $ = s => document.querySelector(s);
+/* část: [1. pád s „to je“, 4. pád, ukaž svoje…, místa [x, y, poloměr x, poloměr y] v procentech obrázku] */
+const BURTIK = {
+  ucho: ['ucho', 'ucho', 'A teď si sáhni na svoje ucho.', [[31, 17, 7, 7], [67, 17, 7, 7]]], oko: ['oko', 'oko', 'A teď ukaž svoje oko.', [[34, 27, 6, 4], [66, 27, 6, 4]]], nos: ['nos', 'nos', 'A teď si sáhni na svůj nos.', [[50, 31, 10, 6]]],
+  pusa: ['pusa', 'pusu', 'A teď ukaž svoji pusu.', [[50, 45, 9, 7]]], ruka: ['ruka', 'ruku', 'A teď zamávej svojí rukou.', [[10, 36, 8, 7], [90, 36, 8, 7]]], bricho: ['bříško', 'bříško', 'A teď si pohlaď svoje bříško.', [[50, 73, 17, 13]]], noha: ['noha', 'nohu', 'A teď zadupej svojí nohou.', [[24, 88, 8, 8], [76, 88, 8, 8]]]
+};
+const DITE = {
+  vlasy: ['vlasy', 'vlasy', 'A teď si sáhni na svoje vlasy.', [[50, 8, 14, 7]]], oko: ['oko', 'oko', 'A teď ukaž svoje oko.', [[44.5, 21, 3, 3], [56, 21, 3, 3]]], ucho: ['ucho', 'ucho', 'A teď si sáhni na svoje ucho.', [[37, 25, 2.5, 3.5], [63, 25, 2.5, 3.5]]], nos: ['nos', 'nos', 'A teď si sáhni na svůj nos.', [[50, 24.4, 1.8, 1.5]]], pusa: ['pusa', 'pusu', 'A teď ukaž svoji pusu.', [[50, 28.5, 4, 2]]],
+  rameno: ['rameno', 'rameno', 'A teď si poklepej na svoje rameno.', [[40, 39, 3, 3], [60.5, 39, 3, 3]]], loket: ['loket', 'loket', 'A teď ukaž svůj loket.', [[36.5, 50, 3, 3.5], [63, 50, 3, 3.5]]], ruka: ['ruka', 'ruku', 'A teď zamávej svojí rukou.', [[30.5, 63, 4, 5], [70, 63, 4, 5]]], bricho: ['břicho', 'břicho', 'A teď si pohlaď svoje bříško.', [[50, 55, 6, 6]]], koleno: ['koleno', 'koleno', 'A teď si sáhni na svoje koleno.', [[44, 75, 4, 4], [56, 75, 4, 4]]], chodidlo: ['chodidlo', 'chodidlo', 'A teď zvedni svoje chodidlo.', [[41, 96, 5, 3.5], [60, 96, 5, 3.5]]]
+};
+/* k čemu co slouží: [otázka, správné části, odpověď] */
+const KCEMU = [['Čím slyším hudbu?', ['ucho'], 'Ano, slyším ušima.'], ['Čím se dívám na obrázky?', ['oko'], 'Ano, vidím očima.'], ['Čím cítím, že něco voní?', ['nos'], 'Ano, čichám nosem.'], ['Čím jím mandarinky?', ['pusa'], 'Ano, jím pusou.'], ['Čím ti zamávám?', ['ruka'], 'Ano, mávám rukou.'], ['Na čem skáču?', ['noha'], 'Ano, skáču na nohou.'], ['Kam zmizí mandarinka, když ji sním?', ['bricho'], 'Ano, jídlo putuje do bříška.'], ['Čím zpívám písničku?', ['pusa'], 'Ano, zpívám pusou.'], ['Čím držím pastelku?', ['ruka'], 'Ano, pastelku držím rukou.']];
+let G, casti, ukol, stoji, fronta = [], chyb, napoveda;
+function nove() {
+  const L = G.uroven; casti = L === 2 ? DITE : BURTIK; if (!fronta.length) fronta = Kapi.zamichej(L === 1 ? KCEMU : Object.keys(casti)); const x = fronta.pop(); stoji = false; chyb = 0;
+  ukol = L === 1 ? {t: x[0], k: x[1], ano: x[2]} : {t: L ? `Ukaž ${casti[x][1]}.` : `Ukaž, kde mám ${casti[x][1]}.`, k: [x], ano: 'Ano!', taky: casti[x][2]};
+  $('#telo').style.setProperty('--p', L === 2 ? '1' : '480/573'); $('#telo').innerHTML = `<img src="../../img/${L === 2 ? 'satnik/postava' : 'kapi/radost'}.webp" alt="${L === 2 ? 'Dítě' : 'Buřtík'}" draggable="false">`; $('#taky').className = '';
+  $('#zadani').innerHTML = `<span>${ukol.t}</span>${Kapi.ikona('zvuk')}`; Kapi.rekni(ukol.t); pomoz();
+}
+$('#zadani').onclick = () => Kapi.rekni(ukol.t);
+const kolecko = ([x, y, a, b], t) => `<i class="${t}" style="left:${x}%;top:${y}%;width:max(${a * 2}%,2.6rem);height:max(${b * 2}%,2.6rem)"></i>`;
+$('#telo').onclick = e => {
+  if (stoji) return; const q = $('#telo').getBoundingClientRect(), x = e.clientX - q.left, y = e.clientY - q.top; let nej = null, min = 1e9;
+  for (const k in casti) for (const m of casti[k][3]) { const dx = (x - m[0] / 100 * q.width) / (m[2] / 100 * q.width + 12), dy = (y - m[1] / 100 * q.height) / (m[3] / 100 * q.height + 12), d = Math.hypot(dx, dy); if (d < min) { min = d; nej = [k, m]; } }
+  if (min < 1.35) tukni(...nej);
+};
+async function tukni(k, m) {
+  if (stoji) return; const beh = G.beh; pomoz(); document.querySelectorAll('#telo i').forEach(i => i.remove());
+  if (!ukol.k.includes(k)) { chyb++; Kapi.zvuk('ne'); $('#telo').insertAdjacentHTML('beforeend', kolecko(m, 'ne')); Kapi.rekni(`Tohle je ${casti[k][0]}. Zkus to znovu.`.replace('Tohle je vlasy', 'Tohle jsou vlasy')); return; }
+  stoji = true; clearTimeout(napoveda); Kapi.zvuk('plop'); casti[k][3].forEach(s => $('#telo').insertAdjacentHTML('beforeend', kolecko(s, ''))); const t = ukol.taky || ukol.ano; $('#taky').textContent = t; $('#taky').classList.add('je'); Kapi.rekni(ukol.taky ? `${ukol.ano} ${ukol.taky}` : ukol.ano);
+  if (!G.bod()) { await Kapi.pockej(ukol.taky ? 3600 : 2600); await Kapi.domluv(); if (beh === G.beh) nove(); }
+}
+function pomoz() { clearTimeout(napoveda); napoveda = setTimeout(() => { if (stoji || document.querySelector('.vyhra')) return; casti[ukol.k[0]][3].forEach(s => $('#telo').insertAdjacentHTML('beforeend', kolecko(s, 'rada'))); pomoz(); }, chyb > 1 ? 4000 : 14000); }
+Kapi.hra({id: 'moje-telo', nazev: 'Mám ruce, mám nohy', svet: 'skolka', kol: 6, urovne: ['Buřtík', 'k čemu je', 'dítě'], start(g) { G = g; fronta = []; nove(); }});
+</script></body></html>
