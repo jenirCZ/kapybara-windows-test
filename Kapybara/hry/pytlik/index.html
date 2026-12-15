@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=18">
+<style>
+body.hra{background:linear-gradient(#f5e6ff,#d5b8f0)}
+.hraci{display:grid;grid-template:auto minmax(0,1fr) auto/1fr;gap:.6rem;padding:.75rem 1rem 1rem;justify-items:center;overflow:hidden}
+#zadani{border:0;background:#fff;border-radius:1.4rem;padding:.5rem 1.25rem;font:800 clamp(1.15rem,2.3vw,1.9rem)/1.2 var(--nadpis);display:flex;gap:.75rem;align-items:center;justify-content:center;color:var(--ink);text-wrap:balance}#zadani .ik{flex:none}#zprava{margin:0;background:#ffffffd8;border-radius:1.1rem;padding:.4rem 1.2rem;font:600 clamp(1.1rem,1.6vw,1.4rem)/1.35 var(--text);text-align:center;max-width:60rem}#zprava:empty{visibility:hidden}
+#stul{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:1.5rem;align-items:center;justify-items:center;width:min(100%,72rem);min-height:0;height:100%}
+#pyt{height:100%;max-height:26rem;max-width:100%;min-height:0}#pyt.trese{animation:trese .25s infinite}@keyframes trese{25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
+#vysl{display:grid;gap:.8rem;width:100%}.rad{display:grid;grid-template-columns:3.2rem minmax(0,1fr) 3.6rem;align-items:center;gap:.8rem;font:800 clamp(1.4rem,2.4vw,2rem)/1 var(--nadpis)}.rad>i{width:3rem;height:3rem;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff9,#fff0 45%),var(--b)}.rad>div{height:2.6rem;background:#ffffff90;border-radius:.8rem;overflow:hidden}.rad>div>b{display:block;height:100%;width:0;background:var(--b);border-radius:.8rem;transition:width .12s linear}
+#dole{display:flex;flex-wrap:wrap;gap:.6rem 1rem;justify-content:center;align-items:center}#dole #zprava{flex:1 1 100%;max-width:none;background:none}
+.tip{border:0;border-radius:1.2rem;background:#fff;box-shadow:0 .35rem 0 #6a3f9450;padding:.5rem 1rem;display:flex;gap:.35rem;align-items:center;justify-content:center;font:800 clamp(1.2rem,2vw,1.6rem)/1 var(--nadpis);min-height:3.6rem;min-width:5rem;flex-wrap:wrap;color:var(--ink)}.tip i{width:2rem;height:2rem;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff9,#fff0 45%),var(--b)}.tip:disabled{opacity:.4}.tip.ano{background:#c9f2bd}
+@media(max-aspect-ratio:1/1){#stul{grid-template:minmax(0,1.2fr) auto/1fr;gap:.6rem}.tip i{width:1.5rem;height:1.5rem}.tip{padding:.4rem .6rem}}
+@media(max-height:500px){.hraci{padding:.35rem .7rem;gap:.25rem}#vysl{gap:.35rem}.rad>i{width:2rem;height:2rem}.rad>div{height:1.7rem}.tip{min-height:44px;padding:.2rem .8rem}.tip i{width:1.4rem;height:1.4rem}#zprava{font-size:1rem;padding:0}#dole{gap:.25rem .7rem}#dole .velke{min-height:44px;padding-block:.2rem}}
+</style></head><body><main class="hraci"><button id="zadani" type="button"></button><div id="stul"><svg id="pyt" viewBox="0 0 320 340" aria-hidden="true"></svg><div id="vysl"></div></div><div id="dole"></div></main>
+<script src="../../js/kapi.js?v=18"></script>
+<script>
+const $ = s => document.querySelector(s);
+/* barva: [odstín, 4. pád jednotného čísla, 2. pád množného čísla] */
+const BARVY = {c: ['#e23b3b', 'červenou', 'červených'], m: ['#2f7fe0', 'modrou', 'modrých'], z: ['#ffc81f', 'žlutou', 'žlutých'], l: ['#3fae5a', 'zelenou', 'zelených']}, KLICE = Object.keys(BARVY);
+let G, pyt, u, stoji, poc, celkem, skryty, tahu;
+const zad = t => $('#zadani').innerHTML = `<span>${t}</span>`, zprava = t => $('#zprava').textContent = t, kulic = k => `<i style="--b:${BARVY[k][0]}"></i>`, druhy = () => [...new Set(u.barvy)];
+/* pytlík je průhledný, když se má vidět dovnitř */
+function kresli() {
+  const M = [[110, 280], [160, 290], [210, 280], [85, 240], [135, 245], [185, 245], [235, 240], [110, 203], [160, 206], [210, 203], [135, 168], [185, 168]];
+  $('#pyt').innerHTML = `<path d="M110 84Q30 150 38 250q6 78 122 78t122-78q8-100-72-166z" fill="${skryty ? '#8a55c4' : '#c9a3ea'}" stroke="#5d3590" stroke-width="7"/>${skryty ? '<text x="160" y="250" font-size="120" font-weight="800" text-anchor="middle" fill="#fff" font-family="Grandstander,Trebuchet MS,sans-serif">?</text>' : pyt.map((k, i) => `<g><circle cx="${M[i][0]}" cy="${M[i][1]}" r="23" fill="${BARVY[k][0]}" stroke="#12343a" stroke-opacity=".35" stroke-width="3"/><circle cx="${M[i][0] - 7}" cy="${M[i][1] - 8}" r="6" fill="#fff" opacity=".6"/></g>`).join('')}<path d="M110 84q-24-34-34-58q42 22 60 4q24 16 48 0q18 18 60-4q-10 24-34 58z" fill="#a674d8" stroke="#5d3590" stroke-width="7" stroke-linejoin="round"/><path d="M104 86q56 18 112 0" stroke="#ffd23f" stroke-width="13" fill="none" stroke-linecap="round"/>`;
+}
+const radky = () => { $('#vysl').innerHTML = druhy().map(k => `<div class="rad" data-k="${k}" style="--b:${BARVY[k][0]}"><i></i><div><b></b></div><span>0</span></div>`).join(''); };
+function stav() { druhy().forEach(k => { const r = $(`.rad[data-k="${k}"]`); r.querySelector('b').style.width = (celkem ? poc[k] / celkem * 100 : 0) + '%'; r.querySelector('span').textContent = poc[k]; }); }
+async function tahej(n) { const beh = G.beh; $('#pyt').classList.add('trese'); const krok = Math.max(1, n / 25 | 0); for (let i = 0; i < n; i += krok) { for (let j = 0; j < krok && i + j < n; j++) { poc[Kapi.vyber(pyt)]++; celkem++; } stav(); if (i % 4 === 0) Kapi.zvuk('klik'); await Kapi.pockej(55); if (beh !== G.beh) return false; } $('#pyt').classList.remove('trese'); return true; }
+const slozeni = o => Object.entries(o).flatMap(([k, n]) => Array(n).fill(k));
+function nove() {
+  stoji = false; celkem = 0; poc = {c: 0, m: 0, z: 0, l: 0}; tahu = 0; skryty = false; const L = G.uroven, [a, b, c, d] = Kapi.zamichej(KLICE);
+  if (L === 0 && G.hotovo % 2) { const druh = [0, 1, 2][(G.hotovo >> 1) % 3], k = [[[a, 8]], [[a, 5], [b, 4]], [[b, 5], [c, 4]]][druh]; pyt = slozeni(Object.fromEntries(k)); u = {barvy: pyt, sp: ['jistě', 'možná', 'nikdy'][druh], tipy: ['jistě', 'možná', 'nikdy'], proc: ['V pytlíku jsou jen kuličky jedné barvy. Jiná vyjít nemůže.', 'Něco z pytlíku vyjde, ale předem nevíš co.', 'Žádná taková kulička v pytlíku není.'][druh]}; zad(`Vytáhneš ${BARVY[a][1]} kuličku?`); $('#dole').innerHTML = `<p id="zprava" aria-live="polite"></p>${u.tipy.map(t => `<button type="button" class="tip" data-t="${t}">${t}</button>`).join('')}`; }
+  else if (L === 0) { const s = Kapi.vyber([[7, 2, 1], [6, 2, 2], [8, 3], [7, 1, 3]]); pyt = slozeni(Object.fromEntries(s.map((n, i) => [[a, b, c][i], n]))); u = {barvy: pyt, sp: a, proc: `Kuliček té barvy je v pytlíku nejvíc, proto vychází nejčastěji.`}; zad('Budeme táhnout stokrát a kuličku vždy vrátíme. Která barva vyjde nejčastěji?'); $('#dole').innerHTML = `<p id="zprava" aria-live="polite"></p>${Kapi.zamichej(druhy()).map(k => `<button type="button" class="tip" data-t="${k}" aria-label="${BARVY[k][1]}">${kulic(k)}</button>`).join('')}`; }
+  else if (L === 1) { const [x, y] = [[1, 3], [2, 2], [3, 1], [1, 4], [4, 1], [1, 9], [9, 1]][(nove.r = ((nove.r ?? Kapi.nahodne(0, 6)) + Kapi.nahodne(1, 6)) % 7)]; pyt = slozeni({[a]: x, [b]: y}); const sp = Math.round(x / (x + y) * 100), jine = Kapi.zamichej([10, 25, 50, 75, 90].filter(n => Math.abs(n - sp) >= 20)).slice(0, 2); u = {barvy: pyt, sp: String(sp), proc: `Z ${x + y} kuliček ${x === 1 ? 'je 1 taková' : x < 5 ? `jsou ${x} takové` : `je ${x} takových`}, proto čekáme asi ${sp} ze 100.`}; zad(`Táhneme stokrát a kuličku vždy vrátíme. Kolik ${BARVY[a][2]} asi vyjde?`); u.k = a; $('#dole').innerHTML = `<p id="zprava" aria-live="polite"></p>${[sp, ...jine].sort((p, q) => p - q).map(n => `<button type="button" class="tip" data-t="${n}">asi ${n}</button>`).join('')}`; }
+  else { const M = Kapi.vyber([[[4, 1], [1, 4], [2, 3]], [[5, 1], [3, 3], [1, 5]], [[3, 1], [1, 3], [2, 2]]]), m = Kapi.zamichej(M); u = {barvy: [a, b], sp: '0', m}; pyt = slozeni({[a]: m[0][0], [b]: m[0][1]}); skryty = true; zad('Tajný pytlík. Tahej z něj a zjisti, jaké kuličky v něm jsou.'); $('#dole').innerHTML = `<p id="zprava" aria-live="polite">Kuličku po každém tahu vrátíme.</p><button type="button" class="velke" data-n="10">10 tahů</button><button type="button" class="velke" data-n="100">100 tahů</button>${Kapi.zamichej([0, 1, 2]).map(i => `<button type="button" class="tip" data-t="${i}" disabled aria-label="${m[i][0]} a ${m[i][1]}">${kulic(a).repeat(m[i][0])}${kulic(b).repeat(m[i][1])}</button>`).join('')}`; }
+  kresli(); radky();
+}
+$('#dole').onclick = async e => {
+  const b = e.target.closest('button'); if (!b || stoji) return; const beh = G.beh, L = G.uroven;
+  if (b.dataset.n) { stoji = true; if (!await tahej(+b.dataset.n)) return; stoji = false; document.querySelectorAll('.tip:not(.ne)').forEach(t => t.disabled = false); return zprava(celkem < 50 ? `Zatím ${celkem} tahů. Čím víc tahů, tím jistější odhad.` : `Už ${celkem} tahů. Který pytlík to je?`); }
+  if (b.dataset.t !== u.sp) { b.disabled = true; b.classList.add('ne'); Kapi.zvuk('ne'); return zprava(L === 2 ? 'Porovnej délku pruhů s počtem kuliček.' : L === 1 ? 'Podívej se, jak velká část kuliček má tuhle barvu.' : 'Podívej se do pytlíku. Kolik kuliček jaké barvy vidíš?'); }
+  stoji = true; b.classList.add('ano'); if (L === 2) { skryty = false; kresli(); zprava('Ano, je to on!'); } else { zprava('Dobrý tip. Zkusíme to.'); if (!await tahej(100)) return; zprava(L === 1 ? `Vyšlo ${poc[u.k]}. ${u.proc}` : u.proc); }
+  if (!G.bod()) { await Kapi.pockej(L === 2 ? 2000 : 3600); if (beh === G.beh) nove(); }
+};
+Kapi.hra({id: 'pytlik', nazev: 'Kouzelný pytlík', svet: 'skola', kol: [6, 4, 4], urovne: ['co vyjde?', 'ze sta tahů', 'tajný pytlík'], start(g) { G = g; nove(); }});
+</script></body></html>

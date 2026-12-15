@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=17">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=18">
 <style>
 body.hra{background:linear-gradient(#bfe8fb 0 42%,#3fb9b4 42%)}
 .hraci{display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:.5rem;padding:.75rem 1rem 1rem;justify-items:center}
@@ -11,7 +11,7 @@ body.hra{background:linear-gradient(#bfe8fb 0 42%,#3fb9b4 42%)}
 #dole .velke{padding-inline:min(1.6rem,3.5vw);font-size:clamp(1.05rem,4vw,1.6rem)}#dole{display:flex;gap:min(1.5rem,2vw);align-items:center;justify-content:center}#buben{border:0;background:none;padding:0;width:min(13rem,24vh,34vw);display:block}#buben svg{display:block;width:100%}#buben:active svg{transform:translateY(.25rem) scale(.97)}#ok:disabled{visibility:hidden}
 @media(max-height:500px){#karta{display:flex;gap:1rem;padding:.3rem 1.2rem}#karta img{height:24vh}#cesta{--k:min(19vh,13vw);height:calc(var(--k)*1.35)}#buben{width:25vh}.hraci{padding:.4rem 1rem .5rem;gap:.25rem}}
 </style></head><body><main class="hraci"><button id="karta" type="button"></button><div id="cesta"></div><div id="dole"><button class="velke svetle" id="znovu" type="button">Od začátku</button><button id="buben" type="button" aria-label="Tleskni slabiku"><svg viewBox="0 0 200 130"><path d="M14 46v44q0 36 86 36t86-36V46z" fill="#e2372b"/><path d="M14 58l29 54l29-46l28 60l28-60l29 46l29-54" fill="none" stroke="#ffd23f" stroke-width="7" stroke-linejoin="round"/><ellipse cx="100" cy="46" rx="86" ry="38" fill="#fff6e0" stroke="#b3271d" stroke-width="8"/><ellipse cx="100" cy="46" rx="46" ry="18" fill="#ffe3b0"/></svg></button><button class="velke" id="ok" type="button">Hotovo</button></div></main>
-<script src="../../js/kapi.js?v=17"></script>
+<script src="../../js/kapi.js?v=18"></script>
 <script>
 const $ = s => document.querySelector(s);
 /* slova rozdělená na slabiky; název obrázku a slovo */

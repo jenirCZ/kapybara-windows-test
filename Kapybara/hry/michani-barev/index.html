@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=18">
+<style>
+body.hra{background:linear-gradient(#fff5e0,#f6dcb4)}
+.hraci{display:grid;grid-template:auto minmax(0,1fr) auto/1fr;gap:.6rem;padding:.75rem 1rem 1rem;justify-items:center;overflow:hidden}
+#zadani{border:0;background:#fff;border-radius:1.4rem;padding:.5rem 1.25rem;font:800 clamp(1.15rem,2.3vw,1.9rem)/1.2 var(--nadpis);display:flex;gap:.75rem;align-items:center;justify-content:center;color:var(--ink);text-wrap:balance}#zadani .ik{flex:none}#zprava{margin:0;background:#ffffffd8;border-radius:1.1rem;padding:.4rem 1.2rem;font:600 clamp(1.1rem,1.6vw,1.4rem)/1.35 var(--text);text-align:center;max-width:60rem}#zprava:empty{visibility:hidden}
+#stred{display:flex;align-items:center;justify-content:center;gap:clamp(.6rem,3vw,3rem);min-height:0;width:100%}#stred svg{height:min(100%,24rem);max-width:44vw;min-height:0}#stred .zn{font:800 clamp(2rem,5vw,4rem)/1 var(--nadpis)}#stred figure{margin:0;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;gap:.3rem;height:100%;max-height:26rem;min-height:0;font:800 clamp(1.1rem,1.7vw,1.5rem)/1.1 var(--nadpis)}#stred figure svg{height:100%}
+#dole{display:grid;gap:.6rem;justify-items:center}#dole #zprava{background:none;padding-block:0;min-height:1.4em}#tuby,#akce{display:flex;gap:clamp(.4rem,1.4vw,1.2rem);justify-content:center;flex-wrap:wrap}
+.tb{border:0;background:none;padding:0;width:clamp(3.4rem,5.6vw,5.4rem);display:grid;justify-items:center;font:700 1.05rem/1.1 var(--text);color:var(--ink)}.tb svg{width:100%;height:auto}.tb:active{transform:scale(.94)}
+.vz{border:.3rem solid #fff;border-radius:1.6rem;width:clamp(4.5rem,11vw,9rem);height:clamp(4.5rem,15vh,8rem);background:var(--b);box-shadow:0 .35rem 0 #9b6b2f70}.vz:disabled{opacity:.3}.vz.ano{outline:.35rem solid #2d7d35}
+@media(max-aspect-ratio:1/1){#stred figure{grid-template-rows:auto auto;height:auto}#stred figure svg{width:40vw;height:auto;max-width:none}.tb{width:16.5vw;font-size:.95rem}.vz{width:26vw;height:26vw}}
+@media(max-height:500px){.hraci{padding:.35rem .7rem;gap:.2rem}#dole{gap:.25rem;grid-template-columns:auto auto;align-items:center}#zprava{grid-column:1/-1;font-size:1rem}.tb{width:3.4rem;font-size:.85rem}.tb svg{height:13vh;width:auto}.vz{height:17vh}#akce .velke{min-height:44px;padding-block:.2rem}}
+</style></head><body><main class="hraci"><button id="zadani" type="button"></button><div id="stred"></div><div id="dole"></div></main>
+<script src="../../js/kapi.js?v=18"></script>
+<script>
+const $ = s => document.querySelector(s);
+/* Míchání jako u tempery: rohy krychle červená–žlutá–modrá (podle Ittena), mezi nimi se odstín dopočítá. */
+const ROH = {'000': [255, 255, 255], '100': [226, 40, 34], '010': [255, 214, 20], '001': [30, 84, 180], '110': [245, 130, 20], '101': [112, 46, 140], '011': [48, 150, 66], '111': [92, 58, 34]};
+const TUBY = {c: ['červená', '#e22822'], z: ['žlutá', '#ffd614'], m: ['modrá', '#1e54b4'], b: ['bílá', '#ffffff'], k: ['černá', '#22201f']};
+function smes(s) {
+  const n = k => s.split(k).length - 1, c = n('c'), z = n('z'), m = n('m'), b = n('b'), k = n('k'), mx = Math.max(c, z, m), B = c + z + m; let r = [255, 255, 255];
+  if (mx) { const [x, y, w] = [c / mx, z / mx, m / mx]; r = [0, 1, 2].map(i => Object.entries(ROH).reduce((a, [q, v]) => a + v[i] * (+q[0] ? x : 1 - x) * (+q[1] ? y : 1 - y) * (+q[2] ? w : 1 - w), 0)); }
+  if (mx && b) { const t = b / (b + B) * .95; r = r.map(v => v + (255 - v) * t); } if (k) { const t = k / (k + (B + b) * .9 + .0001) * .9; r = r.map((v, i) => v + ([34, 32, 31][i] - v) * (B + b ? t : 1)); } return r.map(Math.round);
+}
+const rgb = s => `rgb(${smes(s).join()})`, dal_ = (a, b) => Math.hypot(...smes(a).map((v, i) => v - smes(b)[i]));
+/* [směs, jak se jmenuje výsledek] */
+const DVE = [['zm', 'zelená'], ['cz', 'oranžová'], ['cm', 'fialová'], ['cb', 'růžová'], ['mb', 'světle modrá'], ['bk', 'šedá'], ['cz' + 'm', 'hnědá']], NAMICHEJ = [['cz', 'oranžovou'], ['zm', 'zelenou'], ['cm', 'fialovou'], ['cb', 'růžovou'], ['mb', 'světle modrou'], ['czm', 'hnědou'], ['bk', 'šedou']];
+const ODSTINY = [['zzm', 'jarní trávy'], ['zmm', 'hlubokého lesa'], ['czz', 'zralé meruňky'], ['ccz', 'zapadajícího slunce'], ['cbbb', 'růžového prasátka'], ['mbbb', 'ranního nebe'], ['cmbb', 'šeříku'], ['cmm', 'zralé borůvky'], ['mk', 'nočního nebe'], ['zmbb', 'hrášku']];
+/* tvary, které se obarvují */
+const VEC = [b => `<path d="M60 70l50-28q40 26 80 0l50 28l34 62l-42 22l-18-26v140H86V128l-18 26l-42-22z" fill="${b}" stroke="#12343a" stroke-width="7" stroke-linejoin="round"/><path d="M110 42q40 46 80 0" fill="none" stroke="#12343a" stroke-width="7"/>`, b => `<path d="M150 30q92 0 92 98q0 66-92 112q-92-46-92-112q0-98 92-98z" fill="${b}" stroke="#12343a" stroke-width="7"/><path d="M110 70q-26 20-22 54" stroke="#fff" stroke-width="12" fill="none" stroke-linecap="round" opacity=".6"/><path d="M150 240q-16 20 4 36t-6 24" stroke="#12343a" stroke-width="6" fill="none"/>`, b => `<path d="M150 24V232" stroke="#12343a" stroke-width="9"/><path d="M140 40V212H36q70-60 104-172z" fill="${b}" stroke="#12343a" stroke-width="7" stroke-linejoin="round"/><path d="M162 70q60 70 84 142h-84z" fill="${b}" stroke="#12343a" stroke-width="7" stroke-linejoin="round"/><path d="M26 232h248l-34 52H62z" fill="#b5763c" stroke="#12343a" stroke-width="7" stroke-linejoin="round"/>`];
+const tuba = k => `<svg viewBox="0 0 80 100" aria-hidden="true"><rect x="29" y="3" width="22" height="17" rx="4" fill="#12343a"/><path d="M27 20h26l14 70H13z" fill="#f4f1ea" stroke="#12343a" stroke-width="4" stroke-linejoin="round"/><path d="M22 46h36l6 30H16z" fill="${TUBY[k][1]}"/></svg>`, kanka = (b, pop) => `<svg viewBox="0 0 200 180" role="img" aria-label="${pop}"><path d="M100 14q34-10 52 18q34 8 32 44q18 38-18 62q-20 34-62 26q-44 16-68-16q-34-18-22-58q-8-44 34-54q18-22 52-22z" fill="${b}" stroke="#12343a" stroke-opacity=".55" stroke-width="5"/></svg>`;
+let G, u, moje, stoji, fronta = [], tvar;
+const zad = t => $('#zadani').innerHTML = `<span>${t}</span>`, zprava = t => $('#zprava').textContent = t;
+function nove() {
+  stoji = false; moje = ''; const L = G.uroven; if (!fronta.length) fronta = Kapi.zamichej([DVE, NAMICHEJ, ODSTINY][L]); u = fronta.pop(); tvar = Kapi.vyber(VEC);
+  if (L === 0) { const ost = Kapi.zamichej(DVE.filter(d => dal_(d[0], u[0]) > 70)).slice(0, 2); zad('Jaká barva vznikne?'); $('#stred').innerHTML = [...u[0]].map(k => `<figure>${kanka(TUBY[k][1], TUBY[k][0])}${TUBY[k][0]}</figure>`).join('<span class="zn">+</span>'); $('#dole').innerHTML = `<p id="zprava" aria-live="polite"></p><div id="tuby">${Kapi.zamichej([u, ...ost]).map(d => `<button type="button" class="vz" data-s="${d[0]}" style="--b:${rgb(d[0])}" aria-label="${d[1]}"></button>`).join('')}</div>`; return; }
+  const T = L === 1 ? 'czmbk' : 'czmbk'; zad(L === 1 ? `Namíchej ${u[1]} barvu.` : `Namíchej barvu ${u[1]}.`); $('#dole').innerHTML = `<p id="zprava" aria-live="polite">Ťuknutím na tubu přidáš kapku barvy.</p><div id="tuby">${[...T].map(k => `<button type="button" class="tb" data-k="${k}">${tuba(k)}${TUBY[k][0]}</button>`).join('')}</div><div id="akce"><button type="button" class="velke svetle" data-a="znovu">Umýt paletu</button><button type="button" class="velke" data-a="ok">Natřít</button></div>`; obraz();
+}
+const obraz = (natreno) => $('#stred').innerHTML = `<figure><svg viewBox="0 0 300 300" role="img" aria-label="předloha">${tvar(rgb(u[0]))}</svg>předloha</figure><figure>${natreno ? `<svg viewBox="0 0 300 300" role="img" aria-label="tvoje barva">${tvar(rgb(moje))}</svg>` : kanka(moje ? rgb(moje) : '#fffdf6', 'paleta')}${moje ? [...'czmbk'].map(k => [k, moje.split(k).length - 1]).filter(x => x[1]).map(([k, n]) => `${n}× ${TUBY[k][0]}`).join(', ') : 'paleta'}</figure>`;
+/* poradí podle toho, co je ve směsi navíc nebo co v ní chybí */
+function rada() { const n = (s, k) => (s.split(k).length - 1) / s.length, R = [...'czmbk'].map(k => [n(moje, k) - n(u[0], k), k]).sort((a, b) => Math.abs(b[0]) - Math.abs(a[0]))[0], j = {c: ['červené', 'červenou'], z: ['žluté', 'žlutou'], m: ['modré', 'modrou'], b: ['bílé', 'bílou'], k: ['černé', 'černou']}[R[1]]; return R[0] > 0 ? `Je tam moc ${j[0]}.` : moje.includes(R[1]) ? `Chce to víc ${j[0]}.` : `Zkus přidat ${j[1]}.`; }
+$('#dole').onclick = async e => {
+  const b = e.target.closest('button'); if (!b || stoji) return; const beh = G.beh, d = b.dataset;
+  if (d.k) { if (moje.length >= 8) return zprava('Paleta je plná. Umyj ji a začni znovu.'); moje += d.k; Kapi.zvuk('plop'); zprava(''); return obraz(); }
+  if (d.a === 'znovu') { moje = ''; Kapi.zvuk('klik'); zprava(''); return obraz(); }
+  if (d.s) { if (d.s !== u[0]) { b.disabled = true; Kapi.zvuk('ne'); return zprava('Tahle barva z nich nevznikne.'); } stoji = true; b.classList.add('ano'); zprava(`${[...u[0]].map(k => TUBY[k][0]).join(' + ')} = ${u[1]}`); $('#stred').innerHTML = `<figure>${kanka(rgb(u[0]), u[1])}${u[1]}</figure>`; }
+  else { if (!moje) return zprava('Na paletě ještě nic není.'); obraz(true); if (dal_(moje, u[0]) > 22) { Kapi.zvuk('ne'); return zprava(`Ještě to není ono. ${rada()}`); } stoji = true; zprava('Výborně, barvy jsou stejné!'); }
+  if (!G.bod()) { await Kapi.pockej(2300); if (beh === G.beh) nove(); }
+};
+Kapi.hra({id: 'michani-barev', nazev: 'Míchárna barev', svet: 'skola', kol: [6, 5, 5], urovne: ['co vznikne?', 'namíchej barvu', 'odstíny'], start(g) { G = g; fronta = []; nove(); }});
+</script></body></html>

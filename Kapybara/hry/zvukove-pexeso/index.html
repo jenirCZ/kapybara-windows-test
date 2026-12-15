@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=18">
+<style>
+body.hra{background:linear-gradient(#d9d2ff,#a99cf0)}
+.hraci{display:grid;grid-template:auto minmax(0,1fr)/1fr;gap:.8rem;padding:.75rem 1rem 1rem;justify-items:center;align-items:center;overflow:hidden}
+#zadani{border:0;background:#fff;border-radius:1.4rem;padding:.5rem 1.25rem;font:800 clamp(1.15rem,2.3vw,1.9rem)/1.2 var(--nadpis);display:flex;gap:.75rem;align-items:center;justify-content:center;color:var(--ink);text-wrap:balance}#zadani .ik{flex:none}
+#pole{--s:4;--r:2;--v:min(calc((100vh - 11rem)/var(--r) - 1rem),calc((100vw - 2rem)/var(--s) - 1rem),19rem);display:grid;grid-template-columns:repeat(var(--s),var(--v));gap:1rem;justify-content:center}
+.px{width:var(--v);height:var(--v);border:0;border-radius:1.7rem;background:#5a48b8;color:#fff;box-shadow:0 .4rem 0 #3a2c86;display:grid;place-items:center;padding:8%;position:relative}.px svg{width:58%;height:58%}.px img{width:100%;height:100%;object-fit:contain}
+.px.hraje{background:#ff8a1f;box-shadow:0 .4rem 0 #b9530a;animation:chvej .22s infinite}@keyframes chvej{25%{transform:rotate(-2.5deg)}75%{transform:rotate(2.5deg)}}.px.sel{background:#ff8a1f;box-shadow:0 .4rem 0 #b9530a}.px.ma{background:#fff;box-shadow:0 .4rem 0 #7d6fd0}
+.px i{position:absolute;inset:0;border-radius:inherit;border:.4rem solid #ffd23f;opacity:0}.px.hraje i{animation:vlna .6s infinite}@keyframes vlna{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.22)}}
+#bezzvuku{position:fixed;inset:0;z-index:6;display:grid;place-items:center;align-content:center;gap:1.2rem;background:#2b1f6ae6;color:#fff;font:800 clamp(1.4rem,3vw,2.2rem)/1.25 var(--nadpis);text-align:center;padding:1rem}#bezzvuku[hidden]{display:none}
+@media(max-aspect-ratio:1/1){#pole{--s:var(--p);--r:var(--q);gap:.7rem;--v:min(calc((100vh - 15rem)/var(--r) - .7rem),calc((100vw - 2rem)/var(--s) - .7rem))}}
+@media(max-height:500px){.hraci{padding:.35rem .7rem;gap:.4rem}#pole{gap:.5rem;--v:min(calc((100vh - 8.2rem)/var(--r) - .5rem),calc((100vw - 2rem)/var(--s) - .5rem))}}
+</style></head><body><main class="hraci"><button id="zadani" type="button"></button><div id="pole"></div><div id="bezzvuku" hidden><span>Tahle hra se hraje ušima.</span><button type="button" class="velke">Zapnout zvuk</button></div></main>
+<script src="../../js/kapi.js?v=18"></script>
+<script>
+const $ = s => document.querySelector(s);
+/* kdo vydává zvuk: [obrázek, věta po nalezení] */
+const KDO = {zvonek: ['bell', 'To byl zvonek!'], vcela: ['zvirata/vcela', 'To bzučela včela!'], sanitka: ['doprava/sanitka', 'To houkala sanitka!'], telefon: ['drive/telefon', 'To zvonil starý telefon!'], vlak: ['doprava/vlak', 'To jel vlak!'], hodiny: ['stopwatch', 'To tikaly stopky!'], auto: ['doprava/auto', 'To troubilo auto!'], zaba: ['zvirata/zaba', 'To kvákala žába!'], voda: ['zuby/voda', 'To kapala voda!']};
+/* zvuky se skládají přímo v prohlížeči: t = tón, s = šum; vrací délku v sekundách */
+let ctx, vystup;
+function t(f, od, d, {typ = 'sine', v = .2, f2, trem} = {}) { const o = ctx.createOscillator(), g = ctx.createGain(), z = ctx.currentTime + od; o.type = typ; o.frequency.setValueAtTime(f, z); if (f2) o.frequency.exponentialRampToValueAtTime(f2, z + d); g.gain.setValueAtTime(.0001, z); g.gain.exponentialRampToValueAtTime(v, z + Math.min(.02, d / 4)); g.gain.setValueAtTime(v, z + d * .6); g.gain.exponentialRampToValueAtTime(.0001, z + d); let k = g; if (trem) { const l = ctx.createOscillator(), a = ctx.createGain(), m = ctx.createGain(); l.frequency.value = trem; l.type = 'square'; a.gain.value = .5; m.gain.value = .5; l.connect(a).connect(m.gain); l.start(z); l.stop(z + d); k = g.connect(m); } o.connect(g); k.connect(vystup); o.start(z); o.stop(z + d + .05); }
+function s(od, d, f, v = .3, q = 1) { const n = ctx.sampleRate * d | 0, b = ctx.createBuffer(1, n, ctx.sampleRate), x = b.getChannelData(0); for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 1.6); const z = ctx.createBufferSource(), p = ctx.createBiquadFilter(), g = ctx.createGain(); z.buffer = b; p.type = 'bandpass'; p.frequency.value = f; p.Q.value = q; g.gain.value = v; z.connect(p).connect(g).connect(vystup); z.start(ctx.currentTime + od); }
+const ZVUK = {
+  zvonek: () => { for (const o of [0, .65]) [[880, .2], [1760, .1], [2637, .07], [3729, .04]].forEach(([f, v]) => { const x = ctx.createOscillator(), g = ctx.createGain(), z = ctx.currentTime + o; x.frequency.value = f; g.gain.setValueAtTime(v, z); g.gain.exponentialRampToValueAtTime(.0001, z + 1.1); x.connect(g).connect(vystup); x.start(z); x.stop(z + 1.2); }); return 1.7; },
+  vcela: () => { [[0, 190, 240], [.5, 240, 170], [1, 170, 230]].forEach(([o, a, b]) => t(a, o, .55, {typ: 'sawtooth', v: .12, f2: b})); return 1.6; },
+  sanitka: () => { [0, .45, .9, 1.35].forEach((o, i) => t(i % 2 ? 587 : 784, o, .44, {typ: 'square', v: .09})); return 1.8; },
+  telefon: () => { for (const o of [0, .85]) { t(1320, o, .65, {typ: 'triangle', v: .2, trem: 22}); t(1660, o, .65, {typ: 'triangle', v: .14, trem: 22}); } return 1.6; },
+  vlak: () => { t(622, 0, .5, {typ: 'triangle', v: .12}); t(740, 0, .5, {typ: 'triangle', v: .12}); for (let i = 0; i < 8; i++) s(.6 + i * .17, .14, i % 4 ? 900 : 500, i % 4 ? .5 : .9); return 2; },
+  hodiny: () => { for (let i = 0; i < 6; i++) { s(i * .28, .04, i % 2 ? 2300 : 3400, 1.6, 4); t(i % 2 ? 900 : 1300, i * .28, .04, {v: .12}); } return 1.7; },
+  auto: () => { for (const [o, d] of [[0, .22], [.35, .7]]) { t(392, o, d, {typ: 'sawtooth', v: .1}); t(494, o, d, {typ: 'sawtooth', v: .1}); } return 1.1; },
+  zaba: () => { for (const o of [0, .6, 1.2]) { t(130, o, .18, {typ: 'sawtooth', v: .2, f2: 190, trem: 32}); t(210, o + .18, .26, {typ: 'sawtooth', v: .2, f2: 120, trem: 32}); } return 1.7; },
+  voda: () => { [0, .5, .85, 1.4].forEach((o, i) => t(500 + i % 2 * 160, o, .11, {v: .3, f2: 1500})); return 1.6; }
+};
+function hraj(k) { if (Kapi.ticho) return 900; try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); vystup?.disconnect(); vystup = ctx.createGain(); vystup.gain.value = 1.5; vystup.connect(ctx.destination); return ZVUK[k]() * 1000; } catch { return 900; } }
+const UCHO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18V6L7.500 9.500zM15.500 9q2.500 3 0 6M18 6.500q5 5.500 0 11"/></svg>', ZADANI = 'Ťukni na kartu a poslouchej. Najdi dvě, které znějí stejně.';
+let G, prvni, stoji, cas;
+function nove() {
+  clearTimeout(cas); prvni = null; stoji = false; const n = G.kol, v = Kapi.zamichej(Object.keys(KDO)).slice(0, n), [a, b, c, d] = {3: [3, 2, 2, 3], 4: [4, 2, 2, 4], 6: [4, 3, 3, 4]}[n]; $('#pole').style.cssText = `--s:${a};--r:${b};--p:${c};--q:${d}`;
+  $('#pole').innerHTML = Kapi.zamichej([...v, ...v]).map((k, i) => `<button type="button" class="px" data-k="${k}" aria-label="Karta ${i + 1}">${UCHO}<i></i></button>`).join(''); $('#zadani').innerHTML = `<span>${ZADANI}</span>${Kapi.ikona('zvuk')}`; $('#bezzvuku').hidden = !Kapi.ticho; Kapi.rekni(ZADANI);
+}
+$('#zadani').onclick = () => Kapi.rekni(ZADANI); $('#bezzvuku button').onclick = () => { if (Kapi.ticho) Kapi.prepniZvuk(); $('#bezzvuku').hidden = true; Kapi.rekni(ZADANI); };
+$('#pole').onclick = async e => {
+  const p = e.target.closest('.px'); if (!p || stoji || p.classList.contains('ma') || p === prvni && p.classList.contains('hraje')) return; const beh = G.beh; speechSynthesis?.cancel?.(); Kapi.domluv && umlkni();
+  document.querySelectorAll('.px.hraje').forEach(x => x.classList.remove('hraje')); clearTimeout(cas); const ms = hraj(p.dataset.k); p.classList.add('hraje'); const dohraj = () => p.classList.remove('hraje');
+  if (!prvni || p === prvni) { prvni = p; p.classList.add('sel'); cas = setTimeout(dohraj, ms); return; }
+  stoji = true; const a = prvni; prvni = null; await Kapi.pockej(ms); if (beh !== G.beh) return; dohraj(); a.classList.remove('sel');
+  if (a.dataset.k === p.dataset.k) { const [o, veta] = KDO[p.dataset.k]; for (const x of [a, p]) { x.classList.add('ma'); x.innerHTML = `<img src="../../img/${o}.webp" alt="">`; } Kapi.rekni(veta); G.bod(); } else Kapi.zvuk('ne'); stoji = false;
+};
+/* když dítě ťukne na kartu, Buřtík přestane mluvit, aby zvuk nerušil */
+function umlkni() { const t = Kapi.ticho; if (!t) Kapi.rekni(''); }
+Kapi.hra({id: 'zvukove-pexeso', nazev: 'Zvukové pexeso', svet: 'skolka', kol: [3, 4, 6], urovne: ['3 dvojice', '4 dvojice', '6 dvojic'], start(g) { G = g; nove(); }});
+</script></body></html>

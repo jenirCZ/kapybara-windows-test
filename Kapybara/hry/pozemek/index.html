@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=18">
+<style>
+body.hra{background:linear-gradient(#e2f6c8,#b3dd8c)}
+.hraci{display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) auto;gap:.6rem 1.2rem;padding:.75rem 1rem 1rem;justify-items:center;align-items:center;overflow:hidden}
+#zadani{border:0;background:#fff;border-radius:1.4rem;padding:.5rem 1.25rem;font:800 clamp(1.15rem,2.3vw,1.9rem)/1.2 var(--nadpis);display:flex;gap:.75rem;align-items:center;justify-content:center;color:var(--ink);text-wrap:balance}#zadani .ik{flex:none}#zprava{margin:0;background:#ffffffd8;border-radius:1.1rem;padding:.4rem 1.2rem;font:600 clamp(1.1rem,1.6vw,1.4rem)/1.35 var(--text);text-align:center;max-width:60rem}#zprava:empty{visibility:hidden}
+#zadani,#zprava{grid-column:1/-1}#plan{width:100%;height:100%;min-height:0;touch-action:none}
+#klav{display:grid;grid-template-columns:repeat(3,4.4rem);gap:.5rem}#klav button,#klav output{border:0;border-radius:1rem;height:3.9rem;background:#fff;font:800 1.9rem/1 var(--nadpis);box-shadow:0 .3rem 0 #4c7a2d60;color:var(--ink)}#klav output{grid-column:1/-1;display:grid;place-items:center;background:#f5ffe9;box-shadow:inset 0 0 0 .2rem #4c7a2d}#klav .ok{background:var(--mandarinka)}
+#miry{display:grid;gap:.8rem;justify-items:center;font:800 clamp(1.15rem,1.7vw,1.5rem)/1.2 var(--nadpis)}.mira{display:grid;grid-template-columns:3.6rem 5.5rem 3.6rem;gap:.5rem;align-items:center;text-align:center}.mira button{border:0;border-radius:1rem;height:3.6rem;background:#fff;font:800 2rem/1 var(--nadpis);box-shadow:0 .3rem 0 #4c7a2d60}
+@media(max-aspect-ratio:1/1){.hraci{grid-template:auto minmax(0,1fr) auto auto/1fr}#klav{grid-template-columns:repeat(6,minmax(0,3.6rem));}#miry{grid-template-columns:repeat(2,auto);gap:.6rem 1rem}#miry .velke{grid-column:1/-1}.mira{grid-template-columns:2.9rem 3.6rem 2.9rem;gap:.2rem;font-size:1rem}.mira button{height:3rem}}
+@media(max-height:500px){.hraci{padding:.35rem .7rem;gap:.25rem .8rem}#klav{grid-template-columns:repeat(4,3.4rem);gap:.3rem}#klav button,#klav output{height:44px;font-size:1.4rem}#miry{gap:.3rem}.mira button{height:44px}#zprava{font-size:1rem;padding:.2rem .8rem}}
+</style></head><body><main class="hraci"><button id="zadani" type="button"></button><svg id="plan" role="img" aria-label="Záhon na čtvercové síti"></svg><div id="bok"></div><p id="zprava" aria-live="polite"></p></main>
+<script src="../../js/kapi.js?v=18"></script>
+<script>
+const $ = s => document.querySelector(s);
+/* záhony jako množiny čtverečků [x, y, šířka, výška]; víc obdélníků se spojí */
+const TVARY = [[[0, 0, 5, 3]], [[0, 0, 4, 4]], [[0, 0, 6, 2]], [[0, 0, 7, 3]], [[0, 0, 5, 2], [0, 2, 2, 2]], [[0, 0, 2, 4], [2, 2, 3, 2]], [[0, 0, 6, 3]], [[0, 0, 3, 5]], [[0, 1, 6, 2], [2, 0, 2, 4]], [[0, 0, 6, 2], [4, 2, 2, 2]], [[0, 0, 8, 2]], [[0, 0, 4, 3], [4, 1, 3, 2]]];
+const NAVRHY = [['plot', 12], ['plocha', 12], ['plot', 16], ['plocha', 16], ['plot', 14, 'plocha', 12], ['plot', 20, 'plocha', 24], ['plot', 14, 'plocha', 10], ['plocha', 18], ['plot', 16, 'plocha', 15], ['plot', 18, 'plocha', 20]];
+const W = 9, H = 6, C = 60; let G, u, pole, stoji, psane = '', fronta = [], s, v, pocita;
+const zad = t => $('#zadani').innerHTML = `<span>${t}</span>`, zprava = t => $('#zprava').textContent = t, ma = (x, y) => pole.has(x + ',' + y);
+/* úseky plotu popořadě dokola, aby se daly počítat */
+function plot() { const h = new Map(); for (const k of pole) { const [x, y] = k.split(',').map(Number); if (!ma(x, y - 1)) h.set(`${x},${y}`, [x + 1, y]); if (!ma(x + 1, y)) h.set(`${x + 1},${y}`, [x + 1, y + 1]); if (!ma(x, y + 1)) h.set(`${x + 1},${y + 1}`, [x, y + 1]); if (!ma(x - 1, y)) h.set(`${x},${y + 1}`, [x, y]); } const r = []; let a = [...h.keys()][0]; const z = a; do { const b = h.get(a); r.push([...a.split(',').map(Number), ...b]); a = b.join(); } while (a !== z && r.length < 99); return r; }
+function kresli(kolik = 0) {
+  const P = plot(), L = G.uroven; let t = `<rect width="${W * C}" height="${H * C}" rx="14" fill="#8ccf63"/>`;
+  for (const k of pole) { const [x, y] = k.split(',').map(Number); t += `<rect x="${x * C}" y="${y * C}" width="${C}" height="${C}" fill="#a9713f"/><g transform="translate(${x * C + 30} ${y * C + 32})"><path d="M0 14V-4" stroke="#2c8a45" stroke-width="4"/><circle cy="-8" r="9" fill="${(x + y) % 2 ? '#ff6f9c' : '#ffd23f'}"/><path d="M0 6q10-9 13 0q-7 5-13 0M0 10q-10-9-13 0q7 5 13 0" fill="#3fae5a"/></g>`; }
+  for (let i = 0; i <= W; i++) t += `<path d="M${i * C} 0V${H * C}" stroke="#fff" stroke-opacity=".55" stroke-width="2"/>`; for (let i = 0; i <= H; i++) t += `<path d="M0 ${i * C}H${W * C}" stroke="#fff" stroke-opacity=".55" stroke-width="2"/>`;
+  t += P.map(([a, b, c, d]) => `<path d="M${a * C} ${b * C}L${c * C} ${d * C}" stroke="#6b4423" stroke-width="9" stroke-linecap="round"/>`).join('') + P.map(([a, b]) => `<circle cx="${a * C}" cy="${b * C}" r="8" fill="#f2d7a4" stroke="#6b4423" stroke-width="3"/>`).join('');
+  const cislo = (x, y, n) => `<circle cx="${x}" cy="${y}" r="17" fill="#fff" stroke="#12343a" stroke-width="2.500"/><text x="${x}" y="${y + 8}" font-size="22" font-weight="700" text-anchor="middle" font-family="Andika,Trebuchet MS,sans-serif" fill="#12343a">${n}</text>`;
+  if (kolik) t += L === 0 ? P.slice(0, kolik).map(([a, b, c, d], i) => cislo((a + c) / 2 * C, (b + d) / 2 * C, i + 1)).join('') : [...pole].sort((p, q) => { const [a, b] = p.split(',').map(Number), [c, d] = q.split(',').map(Number); return b - d || a - c; }).slice(0, kolik).map((k, i) => { const [x, y] = k.split(',').map(Number); return cislo(x * C + 30, y * C + 30, i + 1); }).join('');
+  $('#plan').setAttribute('viewBox', `-12 -12 ${W * C + 24} ${H * C + 24}`); $('#plan').innerHTML = t;
+}
+const obd = () => { pole = new Set(); const x0 = Math.floor((W - s) / 2), y0 = Math.floor((H - v) / 2); for (let x = 0; x < s; x++) for (let y = 0; y < v; y++) pole.add(`${x + x0},${y + y0}`); };
+function nove() {
+  clearInterval(pocita); stoji = false; psane = ''; zprava(''); const L = G.uroven; if (!fronta.length) fronta = L < 2 ? Kapi.zamichej(TVARY) : [...NAVRHY.slice(0, 4).sort(() => Math.random() - .5), ...Kapi.zamichej(NAVRHY.slice(4))].reverse(); u = fronta.pop();
+  if (L < 2) { const mx = Math.max(...u.map(r => r[0] + r[2])), my = Math.max(...u.map(r => r[1] + r[3])), x0 = Math.floor((W - mx) / 2), y0 = Math.floor((H - my) / 2); pole = new Set(); u.forEach(([x, y, a, b]) => { for (let i = 0; i < a; i++) for (let j = 0; j < b; j++) pole.add(`${x + i + x0},${y + j + y0}`); }); zad(L ? 'Kolik čtverečků trávníku záhon zabere?' : 'Jeden dílek plotu měří 1 metr. Kolik metrů plotu je kolem záhonu?'); $('#bok').innerHTML = `<div id="klav"><output>?</output>${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button type="button" data-n="${n}">${n}</button>`).join('')}<button type="button" data-n="x" aria-label="Smazat">⌫</button><button type="button" data-n="0">0</button><button type="button" class="ok" data-n="ok">OK</button></div>`; }
+  else { s = 2; v = 2; obd(); zad(`Navrhni záhon: ${u[0] === 'plot' ? `plot ${u[1]} metrů` : `plocha ${u[1]} čtverečků`}${u[2] ? ` a plocha ${u[3]} čtverečků` : ''}.`); $('#bok').innerHTML = '<div id="miry"></div>'; miry(); }
+  kresli();
+}
+const miry = () => $('#miry').innerHTML = [['s', 'šířka', s], ['v', 'délka', v]].map(([k, n, h]) => `<div class="mira"><button type="button" data-m="${k}" data-d="-1" aria-label="${n} méně">−</button><span>${n}<br>${h} m</span><button type="button" data-m="${k}" data-d="1" aria-label="${n} více">+</button></div>`).join('') + '<button type="button" class="velke" data-n="ok">Postavit plot</button>';
+async function dal(ms) { stoji = true; const beh = G.beh; if (!G.bod()) { await Kapi.pockej(ms); if (beh === G.beh) nove(); } }
+/* po chybě se plot nebo čtverečky nahlas očíslují, aby bylo vidět, kde se stala chyba */
+function spocitej(n) { clearInterval(pocita); let i = 0; stoji = true; pocita = setInterval(() => { kresli(++i); Kapi.zvuk('klik'); if (i >= n) { clearInterval(pocita); setTimeout(() => { if (!document.querySelector('.vyhra')) { stoji = false; } }, 300); } }, 170); }
+$('#bok').onclick = e => {
+  const b = e.target.closest('button'); if (!b || stoji) return; const L = G.uroven;
+  if (b.dataset.m) { if (b.dataset.m === 's') s = Math.max(1, Math.min(W, s + +b.dataset.d)); else v = Math.max(1, Math.min(H, v + +b.dataset.d)); Kapi.zvuk('klik'); obd(); miry(); zprava(''); return kresli(); }
+  if (L === 2) { const M = {plot: 2 * (s + v), plocha: s * v}; for (let i = 0; i < u.length; i += 2) if (M[u[i]] !== u[i + 1]) { Kapi.zvuk('ne'); return zprava(u[i] === 'plot' ? `Plot teď měří ${M.plot} m. Je ${M.plot < u[i + 1] ? 'krátký' : 'dlouhý'}.` : `Záhon má teď ${M.plocha} čtverečků. Je ${M.plocha < u[i + 1] ? 'malý' : 'velký'}.`); } zprava(`Ano. Plot: ${s} + ${v} + ${s} + ${v} = ${M.plot} m. Plocha: ${s} · ${v} = ${M.plocha} čtverečků.`); return dal(3500); }
+  const n = b.dataset.n; if (n === 'ok') { if (!psane) return; const sp = L ? pole.size : plot().length; if (+psane === sp) { kresli(sp); const r = u.length === 1 ? u[0] : null; zprava(r ? (L ? `Ano: ${r[2]} · ${r[3]} = ${sp} čtverečků.` : `Ano: ${r[2]} + ${r[3]} + ${r[2]} + ${r[3]} = ${sp} m.`) : `Ano, je to ${sp}${L ? ' čtverečků' : ' m'}.`); return dal(2800); } Kapi.zvuk('ne'); zprava('To nesedí. Spočítáme to spolu.'); psane = ''; $('#klav output').textContent = '?'; return spocitej(sp); }
+  psane = n === 'x' ? psane.slice(0, -1) : (psane + n).slice(0, 2); Kapi.zvuk('klik'); $('#klav output').textContent = psane || '?';
+};
+addEventListener('keydown', e => { if (G.uroven < 2 && (/^\d$/.test(e.key) || e.key === 'Backspace')) $(`#klav [data-n="${e.key === 'Backspace' ? 'x' : e.key}"]`)?.click(); });
+Kapi.hra({id: 'pozemek', nazev: 'Zahrada na míru', svet: 'skola', kol: [5, 5, 5], urovne: ['plot', 'plocha', 'navrhni záhon'], start(g) { G = g; fronta = []; nove(); }});
+</script></body></html>

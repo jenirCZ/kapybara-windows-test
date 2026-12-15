@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=17">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=18">
 <style>
 body.hra{background:linear-gradient(#bfe3ff,#8fc7f5)}
 .hraci{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:.75rem;padding:.75rem 1rem 1rem;justify-items:center}
@@ -14,7 +14,7 @@ body.hra{background:linear-gradient(#bfe3ff,#8fc7f5)}
 @media(max-aspect-ratio:1/1){#karty{grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}.vec{width:min(100%,calc((100vh - 17rem)/3))}.telo #kapi{height:min(94%,105vw);margin-top:2vh}}
 @media(max-height:500px){.hraci{gap:.35rem;padding:.4rem .75rem}#zadani .ik{width:1.6rem;height:1.6rem}#titul{min-height:3rem}.vec{width:min(100%,calc((100vh - 12.5rem)/var(--r)))}}
 </style></head><body><main class="hraci"><button id="zadani" type="button"></button><div id="karty"></div><div id="titul" aria-live="polite"><span></span><button class="velke" type="button" id="nic" hidden>Buřtík to neřekl</button></div></main>
-<script src="../../js/kapi.js?v=17"></script>
+<script src="../../js/kapi.js?v=18"></script>
 <script>
 const $ = s => document.querySelector(s);
 const SLOVA = [['frog', 'zvirata/zaba'], ['cat', 'zvirata/kocka'], ['dog', 'zvirata/pes'], ['cow', 'zvirata/krava'], ['pig', 'zvirata/prase'], ['horse', 'zvirata/kun'], ['sheep', 'zvirata/ovce'], ['duck', 'zvirata/kachna'], ['fish', 'zvirata/ryba'], ['mouse', 'zvirata/mys'], ['apple', 'zbozi/jablko'], ['banana', 'zbozi/banan'], ['pear', 'zbozi/hruska'], ['orange', 'zbozi/pomeranc'], ['lemon', 'zbozi/citron'], ['carrot', 'zbozi/mrkev'], ['tomato', 'zbozi/rajce'], ['cheese', 'zbozi/syr'], ['egg', 'zbozi/vejce'], ['milk', 'zbozi/mleko']];
