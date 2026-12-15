@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=17">
+<style>
+body.hra{background:#58b7c9}
+.hraci{display:grid;grid-template:auto minmax(0,1fr) auto/1fr;gap:.5rem;padding:.75rem 1rem .6rem;justify-items:center;overflow:hidden;background:linear-gradient(#c9eefb 0 17%,#8fd67a 17% 23%,#4fbccd 23%,#1f8399 78%,#8fc56a 78%)}
+#zadani{border:0;background:#fff;border-radius:1.4rem;padding:.5rem 1.25rem;font:800 clamp(1.15rem,2.3vw,1.9rem)/1.2 var(--nadpis);display:flex;gap:.75rem;align-items:center;justify-content:center;color:var(--ink);text-wrap:balance}#zadani .ik{flex:none}
+#voda{position:relative;width:100%;min-height:0;z-index:1}#kal{position:absolute;inset:0;top:23%;bottom:22%;background:linear-gradient(#9a8a45c8,#6b5c2ad0);transition:opacity 1s;pointer-events:none}
+.od{position:absolute;border:0;background:none;padding:0;width:min(17vh,14vw);height:min(17vh,14vw);translate:-50% -50%;touch-action:none;cursor:grab;animation:pluje 3.5s ease-in-out infinite;z-index:3}.od:nth-child(2n){animation-delay:-1.7s}.od img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}@keyframes pluje{50%{transform:translateY(-8%) rotate(4deg)}}.od.k-duch{translate:none}
+.zv{position:absolute;width:min(24vh,17vw);height:min(24vh,17vw);object-fit:contain;translate:-50% -50%;z-index:1;pointer-events:none;animation:pripl 1.2s}@keyframes pripl{0%{transform:translateY(60%);opacity:0}}
+#kose{display:flex;justify-content:center;align-items:end;gap:clamp(.4rem,3vw,2.5rem);z-index:2;min-height:0}.ko{border:0;background:none;padding:0;display:grid;justify-items:center;color:var(--ink);font:800 clamp(1.05rem,1.8vw,1.6rem)/1.1 var(--nadpis)}.ko img{width:min(24vh,17vw);height:min(24vh,17vw);object-fit:contain;object-position:50% 100%}.ko span{background:#ffffffd8;border-radius:.8rem;padding:.25rem .8rem .15rem;margin-top:-.3rem}.ko.ham{animation:ham .35s}@keyframes ham{50%{transform:scale(1.08,.92)}}
+@media(max-aspect-ratio:1/1){.od{width:min(13vh,21vw);height:min(13vh,21vw)}.zv{width:min(16vh,28vw);height:min(16vh,28vw)}.ko img{width:min(16vh,22vw);height:min(16vh,22vw)}}
+@media(max-height:500px){.hraci{padding:.35rem .7rem .3rem;gap:.2rem}.ko img{width:22vh;height:22vh}.ko span{font-size:1rem}}
+</style></head><body><main class="hraci"><button id="zadani" type="button"></button><div id="kal"></div><div id="voda"></div><div id="kose"></div></main>
+<script src="../../js/kapi.js?v=17"></script>
+<script>
+const $ = s => document.querySelector(s);
+/* odpad: [popelnice, z čeho je] */
+const ODPAD = {pet: ['zluta', 'Tahle láhev je z plastu.'], kelimek: ['zluta', 'Kelímek je z plastu.'], sacek: ['zluta', 'Sáček je z plastu.'], noviny: ['modra', 'Noviny jsou z papíru.'], krabice: ['modra', 'Krabice je z papíru.'], lahev: ['zelena', 'Tahle láhev je ze skla.'], sklenice: ['zelena', 'Sklenice je ze skla.'], ohryzek: ['hneda', 'Ohryzek je zbytek z jablka.'], slupka: ['hneda', 'Slupka je zbytek z banánu.']};
+const KOSE = {zluta: ['plasty', 'Plast patří do žluté popelnice.'], modra: ['papír', 'Papír patří do modré popelnice.'], zelena: ['sklo', 'Sklo patří do zelené popelnice.'], hneda: ['bio', 'Zbytky ovoce a zeleniny patří do hnědé popelnice.']};
+const ZVIRATA = [['zvirata/zaba', 13, 78], ['zvirata/kachna', 84, 22], ['zvirata/ryba', 48, 80], ['priroda/volavka', 92, 70], ['priroda/kapr', 68, 70], ['zvirata/ryba', 30, 60]];
+let G, stoji, zbyva, celkem, sel, fronta = [], ber, napoveda;
+const zad = () => G.uroven ? 'Vylov odpadky a vyhoď je do správné popelnice.' : 'V rybníčku plavou odpadky. Vylov je podběrákem.';
+const mista = n => { const v = []; for (let i = 0, t = 0; v.length < n; i++) { const b = [Kapi.nahodne(8, 92), Kapi.nahodne(26, 84)]; if (v.every(a => Math.hypot((a[0] - b[0]) * 1.6, a[1] - b[1]) > 30 - t)) v.push(b); else if (i % 40 === 39) t += 2; } return v; };
+function nove() {
+  stoji = false; sel = null; const L = G.uroven, druhy = L === 2 ? ['zluta', 'modra', 'zelena', 'hneda'] : ['zluta', 'modra', 'zelena'], vec = Object.keys(ODPAD).filter(o => L === 0 || druhy.includes(ODPAD[o][0])); celkem = zbyva = [5, 5, 7][L];
+  let V; do V = Kapi.zamichej(vec).slice(0, celkem); while (L && new Set(V.map(o => ODPAD[o][0])).size < druhy.length); const M = mista(celkem);
+  $('#voda').innerHTML = V.map((o, i) => `<button type="button" class="od" data-tah="${o}" aria-label="odpadek" style="left:${M[i][0]}%;top:${M[i][1]}%"><img src="../../img/odpad/${o}.webp" alt="" draggable="false"></button>`).join(''); ber = Kapi.zamichej(ZVIRATA);
+  $('#kose').innerHTML = L ? druhy.map(k => `<button type="button" class="ko cil" data-k="${k}"><img src="../../img/odpad/${k}.webp" alt="" draggable="false"><span>${KOSE[k][0]}</span></button>`).join('') : '<button type="button" class="ko cil" data-k="vse"><img src="../../img/odpad/podberak.webp" alt="podběrák" draggable="false"></button>';
+  $('#kal').style.opacity = 1; $('#zadani').innerHTML = `<span>${zad()}</span>${Kapi.ikona('zvuk')}`; Kapi.rekni(zad()); pomoc();
+}
+$('#zadani').onclick = () => Kapi.rekni(zad());
+function pust(el, kam) {
+  if (stoji || !el.isConnected) return false; clearTimeout(napoveda); const o = ODPAD[el.dataset.tah], k = kam.dataset.k;
+  if (k !== 'vse' && k !== o[0]) { Kapi.zvuk('ne'); Kapi.rekni(`${o[1]} ${KOSE[o[0]][1]}`); pomoc(); return false; }
+  el.remove(); sel = null; Kapi.zvuk('plop'); kam.classList.remove('ham'); kam.offsetWidth; kam.classList.add('ham'); zbyva--; $('#kal').style.opacity = zbyva / celkem;
+  if (zbyva % 2 === 0 || zbyva < 2) { const z = ber.pop(); if (z) $('#voda').insertAdjacentHTML('beforeend', `<img class="zv" src="../../img/${z[0]}.webp" alt="" style="left:${z[1]}%;top:${z[2]}%">`); }
+  if (!zbyva) hotovo(); else pomoc(); return true;
+}
+async function hotovo() { stoji = true; const beh = G.beh; Kapi.rekni('Voda je čistá a zvířátka se vrátila. Děkujeme!'); if (!G.bod()) { await Kapi.pockej(2600); await Kapi.domluv(); if (beh === G.beh) nove(); } }
+/* ťuknutí: v první úrovni odpadek rovnou vyloví, v dalších ho vybere a čeká na popelnici */
+let odkud; addEventListener('pointerdown', e => odkud = [e.clientX, e.clientY], true); const tuk = el => { if (!G.uroven) return pust(el, $('.ko')); sel = el; document.querySelectorAll('.od').forEach(x => x.style.filter = x === el ? 'drop-shadow(0 0 .5rem #fff) drop-shadow(0 0 .5rem #fff)' : ''); };
+$('#voda').addEventListener('click', e => { const o = e.target.closest('.od'); if (o && !stoji && e.detail && Math.hypot(e.clientX - odkud[0], e.clientY - odkud[1]) < 10) tuk(o); });
+$('#kose').addEventListener('click', e => { const k = e.target.closest('.ko'); if (k && sel) pust(sel, k); });
+const T = Kapi.tazeni({cil: '.cil', smi: () => !stoji, pust, tuk});
+function pomoc() { clearTimeout(napoveda); napoveda = setTimeout(() => { const o = $('.od'); if (o && !stoji && !document.querySelector('.vyhra')) { T.ukaz(o, G.uroven ? $(`.ko[data-k="${ODPAD[o.dataset.tah][0]}"]`) : $('.ko')); pomoc(); } }, 10000); }
+Kapi.hra({id: 'uklid-u-vody', nazev: 'Úklid u vody', svet: 'skolka', kol: 3, urovne: ['vylov je', '3 popelnice', '4 popelnice'], start(g) { G = g; nove(); }});
+</script></body></html>

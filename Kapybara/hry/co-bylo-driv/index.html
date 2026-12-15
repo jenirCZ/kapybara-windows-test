@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=17">
+<style>
+body.hra{background:linear-gradient(#ffe9c9,#ffd0a0)}
+.hraci{display:grid;grid-template:auto auto minmax(0,1fr)/1fr;gap:.8rem;padding:.75rem 1rem 1rem;justify-items:center;align-items:center;overflow:hidden;--v:min(calc((100vh - 12.5rem)/2),calc((100vw - 7rem)/4))}
+#zadani{border:0;background:#fff;border-radius:1.4rem;padding:.5rem 1.25rem;font:800 clamp(1.15rem,2.3vw,1.9rem)/1.2 var(--nadpis);display:flex;gap:.75rem;align-items:center;justify-content:center;color:var(--ink);text-wrap:balance}#zadani .ik{flex:none}
+#rada,#karty{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}.slot,.m{position:relative;width:var(--v);height:var(--v);border-radius:1.4rem}.slot{border:.28rem dashed #b5713a;background:#ffffff80}.slot.ma{border-style:solid;border-color:#fff}.slot.hraje{outline:.4rem solid var(--mandarinka)}.slot>b{position:absolute;inset:0;display:grid;place-items:center;font:800 calc(var(--v)*.4)/1 var(--nadpis);color:#b5713a80}
+.obr{position:relative;z-index:1;border:0;padding:0;background:none;width:100%;height:100%;touch-action:none;cursor:grab;display:block}.obr img{width:100%;height:100%;object-fit:cover;border-radius:1.1rem;display:block;pointer-events:none;box-shadow:0 .3rem 0 #b5713a60}.k-duch.obr img{border-radius:1.1rem}
+#kino{position:fixed;inset:0;z-index:6;background:#3a2413e6;display:grid;place-items:center;align-content:center;gap:1rem;padding:1rem}#kino[hidden]{display:none}#kino img{width:min(74vh,90vw);height:min(74vh,90vw);border-radius:2rem;animation:kino .5s}#kino p{margin:0;color:#fff;font:700 clamp(1.2rem,2.6vw,2rem)/1.25 var(--nadpis);text-align:center;text-wrap:balance;min-height:2.5em}@keyframes kino{0%{opacity:0;transform:scale(.94)}}
+@media(max-aspect-ratio:1/1){.hraci{--v:min(calc((100vh - 17rem)/4),42vw)}#rada,#karty{display:grid;grid-template-columns:repeat(2,auto);gap:.6rem}}
+@media(max-height:500px){.hraci{padding:.35rem .7rem;gap:.4rem;--v:min(calc((100vh - 9.8rem)/2),22vw)}#rada,#karty{gap:.5rem}#kino img{width:66vh;height:66vh}#kino{gap:.3rem}}
+</style></head><body><main class="hraci"><button id="zadani" type="button"></button><div id="rada"></div><div id="karty"></div><div id="kino" hidden></div></main>
+<script src="../../js/kapi.js?v=17"></script>
+<script>
+const $ = s => document.querySelector(s);
+const PRIBEHY = {
+  snehulak: ['Nejdřív byla ze sněhu jen velká koule.', 'Potom z ní děti postavily sněhuláka.', 'Vyšlo sluníčko a sněhulák začal tát.', 'Nakonec zbyl jen klobouk, mrkev a šála.'],
+  kytka: ['Do květináče jsme dali semínko.', 'Vyrostla malá zelená rostlinka.', 'Rostlinka byla větší a měla poupě.', 'Nakonec rozkvetla slunečnice.'],
+  kure: ['V hnízdě leželo vajíčko.', 'Vajíčko trochu prasklo.', 'Ze skořápky vykouklo kuřátko.', 'Kuřátko vylezlo ven a zapípalo.'],
+  dort: ['Připravil jsem si mísu, vajíčka a mouku.', 'Zamíchal jsem těsto.', 'Dort se pekl v troubě.', 'Dort je hotový. Dobrou chuť!'],
+  motyl: ['Na listu bylo malinké vajíčko.', 'Z vajíčka vylezla housenka a jedla list.', 'Housenka se schovala do kukly.', 'Z kukly vyletěl motýl.']
+};
+let G, p, ktere, stoji, fronta = [];
+const zad = () => G.uroven === 2 ? 'Teď to seřaď pozpátku. Co bylo poslední?' : 'Seřaď obrázky. Co bylo první?';
+const spravne = () => G.uroven === 2 ? [...ktere].reverse() : ktere, sloty = () => [...document.querySelectorAll('.slot')], vSlotu = () => sloty().map(s => s.querySelector('.obr')).map(o => o ? +o.dataset.tah : 0);
+function nove() {
+  stoji = false; if (!fronta.length) fronta = Kapi.zamichej(Object.keys(PRIBEHY)); p = fronta.pop(); ktere = G.uroven ? [1, 2, 3, 4] : Kapi.vyber([[1, 2, 4], [1, 3, 4]]);
+  let m; do m = Kapi.zamichej(ktere); while (m.join() === spravne().join()); $('#kino').hidden = true;
+  $('#rada').innerHTML = ktere.map((_, i) => `<div class="slot cil" data-i="${i}"><b>${i + 1}</b></div>`).join(''); $('#karty').innerHTML = m.map(i => `<div class="m"><button type="button" class="obr" data-tah="${i}" aria-label="obrázek"><img src="../../img/pribeh/${p}${i}.webp" alt="" draggable="false"></button></div>`).join('');
+  $('#zadani').innerHTML = `<span>${zad()}</span>${Kapi.ikona('zvuk')}`; Kapi.rekni(zad());
+}
+$('#zadani').onclick = () => Kapi.rekni(zad());
+function pust(el, kam) {
+  if (stoji) return false; const byl = el.parentNode; if (kam.id === 'karty') { if (!byl.classList.contains('slot')) return false; kam = [...document.querySelectorAll('.m')].find(m => !m.firstChild); } if (!kam || kam === byl) return false;
+  const tam = kam.querySelector('.obr'); if (tam) byl.append(tam); kam.append(el); sloty().forEach(s => s.classList.toggle('ma', !!s.querySelector('.obr'))); Kapi.zvuk('plop'); if (vSlotu().every(Boolean)) prehraj(); return true;
+}
+/* ťuknutím jde obrázek na první volné místo a ze zaplněného místa zpátky */
+let odkud; addEventListener('pointerdown', e => odkud = [e.clientX, e.clientY], true); const tuk = el => el.closest('.slot') ? pust(el, $('#karty')) : pust(el, sloty().find(s => !s.querySelector('.obr')));
+$('.hraci').addEventListener('click', e => { const o = e.target.closest('.obr'); if (o && e.detail && Math.hypot(e.clientX - odkud[0], e.clientY - odkud[1]) < 10) tuk(o); });
+Kapi.tazeni({cil: '.cil,#karty', smi: () => !stoji, pust, tuk});
+/* příběh se přehraje v pořadí, jaké dítě zvolilo, i když je popletené */
+async function prehraj() {
+  stoji = true; const beh = G.beh, v = vSlotu(), ok = v.join() === spravne().join(), K = $('#kino'); await Kapi.pockej(700); if (beh !== G.beh) return; K.hidden = false;
+  for (const i of v) { const t = PRIBEHY[p][i - 1]; K.innerHTML = `<img src="../../img/pribeh/${p}${i}.webp" alt=""><p>${t}</p>`; Kapi.rekni(t); await Kapi.pockej(2200); await Kapi.domluv(); if (beh !== G.beh) return; }
+  K.hidden = true; if (ok) { Kapi.rekni(G.uroven === 2 ? 'Ano, pozpátku to sedí!' : 'Ano, přesně tak to bylo!'); if (!G.bod()) { await Kapi.pockej(1500); await Kapi.domluv(); if (beh === G.beh) nove(); } return; }
+  Kapi.zvuk('ne'); Kapi.rekni('To je popletený příběh! Zkus obrázky prohodit.'); const S = spravne(); sloty().forEach((s, i) => { const o = s.querySelector('.obr'); if (+o.dataset.tah !== S[i]) { [...document.querySelectorAll('.m')].find(m => !m.firstChild).append(o); s.classList.remove('ma'); } }); stoji = false;
+}
+Kapi.hra({id: 'co-bylo-driv', nazev: 'Co bylo dřív?', svet: 'skolka', kol: [3, 4, 3], urovne: ['3 obrázky', '4 obrázky', 'pozpátku'], start(g) { G = g; fronta = []; nove(); }});
+</script></body></html>

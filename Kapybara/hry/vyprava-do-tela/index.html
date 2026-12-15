@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=17">
+<style>
+body.hra{background:linear-gradient(#ffd9d2,#f5a79c)}
+.hraci{display:grid;grid-template:auto minmax(0,1fr) auto/1fr;gap:.6rem;padding:.75rem 1rem 1rem;justify-items:center;overflow:hidden}
+#zadani{border:0;background:#fff;border-radius:1.4rem;padding:.5rem 1.25rem;font:800 clamp(1.15rem,2.3vw,1.9rem)/1.2 var(--nadpis);display:flex;gap:.75rem;align-items:center;justify-content:center;color:var(--ink);text-wrap:balance}#zadani .ik{flex:none}
+#plocha{position:relative;width:100%;min-height:0}
+.org{border:0;background:#ffffffc0;border-radius:1.5rem;padding:.6rem;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;gap:.2rem;color:var(--ink);font:800 clamp(1.1rem,1.8vw,1.6rem)/1.1 var(--nadpis);width:min(30vh,21vw);height:min(34vh,24vw)}.org img{width:100%;height:100%;object-fit:contain;min-height:0}.org.ano{background:#d9f7d0}.org.ne{opacity:.45}
+#volby{display:flex;justify-content:center;gap:1rem;align-items:center;flex-wrap:wrap}
+#cesta{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between}.zast{flex:1;display:grid;justify-items:center;gap:.3rem;font:800 clamp(1rem,1.6vw,1.5rem)/1.1 var(--nadpis);color:#7c241b;text-align:center}.zast i{width:min(17vw,30vh);height:min(17vw,30vh);border-radius:50%;background:#ffffff80;border:.3rem dashed #c9574a;display:grid;place-items:center;font-size:3rem;font-style:normal}.zast i img{width:84%;height:84%;object-fit:contain}.zast.ma i{border-style:solid;background:#fff}
+#lod{position:absolute;width:min(13vw,24vh);transition:left 1.2s ease-in-out,top 1.2s ease-in-out;translate:-50% -50%;z-index:3;pointer-events:none;filter:drop-shadow(0 .4rem .3rem #7c241b60)}
+#zprava{margin:0;background:#ffffffe0;border-radius:1.2rem;padding:.6rem 1.2rem;font:600 clamp(1.1rem,1.7vw,1.5rem)/1.35 var(--text);max-width:60rem;text-align:center}#zprava:empty{display:none}#dole{display:grid;gap:.6rem;justify-items:center;width:100%}
+#telo{position:relative;height:100%;aspect-ratio:400/560;margin:auto;max-width:100%}#telo svg{position:absolute;inset:0;width:100%;height:100%}.cil{position:absolute;translate:-50% -50%;border-radius:50%;background:#fff8;border:.18rem dashed #a8463a}.cil.ma{background:none;border:0}.cil img{width:100%;height:100%;object-fit:contain}.cil b{display:none}
+#vedle{display:flex;gap:1rem;height:100%;align-items:center;justify-content:center}#zasoba{display:grid;grid-template-columns:repeat(2,auto);gap:.6rem}.v{border:0;background:#ffffffc0;border-radius:1.1rem;padding:.4rem;touch-action:none;cursor:grab;font:800 1.1rem/1.1 var(--nadpis);color:var(--ink);display:grid;justify-items:center;width:min(19vh,16vw);min-height:44px}.v img{width:100%;height:min(13vh,11vw);object-fit:contain;pointer-events:none}.v.pryc{visibility:hidden}.v.sel{outline:.3rem solid #c9574a}.k-duch.v span{display:none}.k-duch.v{background:none}
+@media(max-aspect-ratio:1/1){.org{width:min(41vw,24vh);height:min(44vw,22vh)}#cesta{flex-direction:column;align-items:stretch}.zast{grid-template-columns:auto 1fr;align-items:center;justify-items:start;gap:1rem;padding-left:22vw;text-align:left}.zast i{width:min(22vw,9vh);height:min(22vw,9vh)}#lod{width:min(19vw,11vh)}#vedle{flex-direction:column;gap:.5rem}#telo{height:auto;flex:1;min-height:0}#zasoba{grid-template-columns:repeat(4,auto);gap:.4rem}.v{width:21vw;font-size:.9rem;padding:.25rem}.v img{height:6.5vh}}
+@media(max-height:500px){.hraci{padding:.35rem .7rem;gap:.3rem}.org{height:38vh;padding:.3rem}#zprava{padding:.25rem .8rem;font-size:1rem}#zasoba{grid-template-columns:repeat(4,auto)}.v{font-size:.9rem;padding:.2rem}.v img{height:15vh}}
+</style></head><body><main class="hraci"><button id="zadani" type="button"></button><div id="plocha"></div><div id="dole"></div></main>
+<script src="../../js/kapi.js?v=17"></script>
+<script>
+const $ = s => document.querySelector(s);
+/* orgán: [název, co dělá, hádanka] */
+const ORG = {
+  pusa: ['pusa', 'Zuby jídlo rozkoušou a sliny ho změkčí.', 'Tady se jídlo rozkouše a promíchá se slinami.'], jicen: ['jícen', 'Trubice, která posouvá sousta dolů do žaludku.', 'Touhle trubicí klouže sousto z pusy dolů.'],
+  zaludek: ['žaludek', 'Svalový vak. Jídlo se v něm promíchá na kaši.', 'Svalový vak, který jídlo promíchá na kaši.'], tenke: ['tenké střevo', 'Tady živiny z jídla přecházejí do krve.', 'Tady přecházejí živiny z jídla do krve. Je dlouhé několik metrů.'],
+  tluste: ['tlusté střevo', 'Vstřebá vodu ze zbytků. Ty potom odejdou z těla.', 'Vstřebá vodu ze zbytků, které tělo nepotřebuje.'], srdce: ['srdce', 'Sval, který pumpuje krev do celého těla.', 'Sval, který bez přestávky pumpuje krev.'],
+  plice: ['plíce', 'Když se nadechneš, berou ze vzduchu kyslík.', 'Berou ze vzduchu kyslík a předávají ho krvi.'], mozek: ['mozek', 'Řídí celé tělo, myslí a pamatuje si.', 'Řídí celé tělo, myslí a pamatuje si.'], ledviny: ['ledviny', 'Čistí krev a tvoří moč.', 'Jsou dvě, čistí krev a tvoří moč.']
+};
+const CESTA = ['pusa', 'jicen', 'zaludek', 'tenke', 'tluste'];
+/* kde orgány leží: střed x, y a velikost v procentech postavy; při pohledu zepředu je srdce a žaludek vpravo */
+const KDE = {mozek: [50, 12.5, 23], plice: [50, 46, 35], srdce: [54, 49, 13], zaludek: [57, 63.5, 18], tenke: [50, 80, 18], tluste: [50, 79, 31], ledviny: [50, 69, 26]}, VRSTVA = {ledviny: 1, plice: 2, tluste: 3, tenke: 4, zaludek: 5, srdce: 6, mozek: 2};
+let G, krok, u, stoji, fronta = [], sel;
+const obr = k => `<img src="../../img/telo/${k}.webp" alt="" draggable="false">`, zad = t => $('#zadani').innerHTML = `<span>${t}</span>`, zprava = t => { const z = $('#zprava'); if (z) z.textContent = t; };
+const karty = v => v.map(k => `<button type="button" class="org" data-k="${k}">${obr(k)}<span>${ORG[k][0]}</span></button>`).join('');
+function nove() {
+  stoji = false; sel = null; const L = G.uroven;
+  if (L === 0) { krok = G.hotovo; if (!krok || !$('#cesta')) { $('#plocha').innerHTML = `<div id="cesta">${CESTA.map((k, i) => `<div class="zast ${i < krok ? 'ma' : ''}"><i>${i < krok ? obr(k) : '?'}</i><span>${i < krok ? ORG[k][0] : ''}</span></div>`).join('')}</div><img id="lod" src="../../img/kapi/ponorka.webp" alt="Buřtík v ponorce">`; lod(krok - 1, 1); } zad(krok ? 'Kam popluje sousto dál?' : 'Kousneš do jablka. Kde jeho cesta začíná?'); $('#dole').innerHTML = `<p id="zprava" aria-live="polite">${krok ? `${ORG[CESTA[krok - 1]][0][0].toUpperCase() + ORG[CESTA[krok - 1]][0].slice(1)}: ${ORG[CESTA[krok - 1]][1]}` : ''}</p><div id="volby" class="male">${Kapi.zamichej([CESTA[krok], ...Kapi.zamichej(Object.keys(ORG).filter(k => CESTA.indexOf(k) < 0 || CESTA.indexOf(k) > krok)).slice(0, 2)]).map(k => `<button type="button" class="velke svetle" data-k="${k}">${ORG[k][0]}</button>`).join('')}</div>`; }
+  else if (L === 1) { if (!fronta.length) fronta = Kapi.zamichej(Object.keys(ORG)); u = fronta.pop(); zad(ORG[u][2]); $('#plocha').innerHTML = `<div id="volby" style="height:100%;align-content:center">${karty(Kapi.zamichej([u, ...Kapi.zamichej(Object.keys(ORG).filter(k => k !== u)).slice(0, 3)]))}</div>`; $('#dole').innerHTML = '<p id="zprava" aria-live="polite"></p>'; }
+  else { zad('Dej orgány na správné místo v těle.'); $('#plocha').innerHTML = `<div id="vedle"><div id="telo"><svg viewBox="0 0 400 560" aria-hidden="true"><path d="M200 8c52 0 82 34 82 84c0 46-26 78-48 88v28c8 14 30 20 62 28c44 12 60 40 64 92l10 224h-52l-18-190c-2 60-2 120 8 198H92c10-78 10-138 8-198L82 552H30l10-224c4-52 20-80 64-92c32-8 54-14 62-28v-28c-22-10-48-42-48-88c0-50 30-84 82-84z" fill="#ffe3cf" stroke="#c98a68" stroke-width="5"/></svg>${Object.entries(KDE).sort((a, b) => VRSTVA[a[0]] - VRSTVA[b[0]]).map(([k, [x, y, w]]) => `<div class="cil" data-k="${k}" style="left:${x}%;top:${y}%;width:${w}%;aspect-ratio:1;z-index:${VRSTVA[k]}"></div>`).join('')}</div><div id="zasoba">${Kapi.zamichej(Object.keys(KDE)).map(k => `<button type="button" class="v" data-tah="${k}">${obr(k)}<span>${ORG[k][0]}</span></button>`).join('')}</div></div>`; $('#dole').innerHTML = '<p id="zprava" aria-live="polite"></p>'; }
+}
+/* ponorka přijede k zastávce i; na šířku stojí nad ní, na výšku vedle ní */
+function lod(i, hned) { const l = $('#lod'), p = $('#plocha').getBoundingClientRect(), vys = innerHeight > innerWidth, z = document.querySelectorAll('.zast')[Math.max(0, i)].getBoundingClientRect(); if (hned) l.style.transition = 'none'; l.style.left = vys ? '11vw' : (i < 0 ? 0 : 0) + z.left - p.left + z.width / 2 + 'px'; l.style.top = vys ? z.top - p.top + z.height / 2 + 'px' : Math.max(l.offsetHeight / 2, z.top - p.top - l.offsetHeight * .42) + 'px'; l.offsetWidth; l.style.transition = ''; }
+addEventListener('resize', () => $('#lod') && lod(G.hotovo - 1, 1));
+document.querySelector('.hraci').addEventListener('click', async e => {
+  const b = e.target.closest('[data-k]:not(.cil)'); if (!b || stoji || b.disabled) return; const k = b.dataset.k, beh = G.beh;
+  if (G.uroven === 0) { if (k !== CESTA[krok]) { b.disabled = true; Kapi.zvuk('ne'); return zprava(CESTA.includes(k) ? 'Tam se sousto dostane až později.' : `Tudy jídlo neputuje. ${ORG[k][1]}`); }
+    stoji = true; document.querySelectorAll('#volby button').forEach(x => x.disabled = true); lod(krok); Kapi.zvuk('plop'); await Kapi.pockej(1150); if (beh !== G.beh) return; const z = document.querySelectorAll('.zast')[krok]; z.classList.add('ma'); z.innerHTML = `<i>${obr(k)}</i><span>${ORG[k][0]}</span>`; zprava(ORG[k][1]); if (!G.bod()) nove(); else zad('Sousto prošlo celým tělem.'); }
+  else if (G.uroven === 1) { if (k !== u) { b.classList.add('ne'); b.disabled = true; Kapi.zvuk('ne'); return zprava(`${ORG[k][0][0].toUpperCase() + ORG[k][0].slice(1)}: ${ORG[k][1]}`); } stoji = true; b.classList.add('ano'); zprava('Ano, přesně tak.'); if (!G.bod()) { await Kapi.pockej(1500); if (beh === G.beh) nove(); } }
+});
+function pust(el, kam) {
+  const k = el.dataset.tah; if (stoji || el.classList.contains('pryc')) return false; const q = kam.getBoundingClientRect(), c = document.querySelector(`.cil[data-k="${k}"]`), r = c.getBoundingClientRect(), T = $('#telo').getBoundingClientRect();
+  /* místa se v těle překrývají, proto stačí pustit orgán blízko toho správného */
+  if (Math.hypot(q.left + q.width / 2 - r.left - r.width / 2, q.top + q.height / 2 - r.top - r.height / 2) > T.height * .075) { Kapi.zvuk('ne'); zprava({mozek: 'Mozek chrání lebka.', plice: 'Plíce chrání žebra. Jsou v hrudníku.', srdce: 'Srdce je mezi plícemi.', zaludek: 'Žaludek je pod plícemi, kousek stranou.', tenke: 'Tenké střevo je uprostřed břicha.', tluste: 'Tlusté střevo obkružuje tenké střevo.', ledviny: 'Ledviny jsou po stranách páteře, nad pasem.'}[k]); return false; }
+  c.innerHTML = obr(k); c.classList.add('ma'); el.classList.add('pryc'); sel = null; Kapi.zvuk('plop'); zprava(ORG[k][1]); if (!document.querySelector('.v:not(.pryc)')) hotovo(); return true;
+}
+async function hotovo() { stoji = true; const beh = G.beh; if (!G.bod()) { await Kapi.pockej(2500); if (beh === G.beh) nove(); } }
+const oznac = el => { sel = el; document.querySelectorAll('.v').forEach(v => v.classList.toggle('sel', v === el)); };
+$('#plocha').addEventListener('pointerdown', e => { const v = e.target.closest('.v'); if (v && !stoji) oznac(v); });
+$('#plocha').addEventListener('click', e => { const t = e.target.closest('#telo'); if (!t || !sel) return; const c = [...document.querySelectorAll('.cil')].map(c => { const q = c.getBoundingClientRect(); return [Math.hypot(e.clientX - q.left - q.width / 2, e.clientY - q.top - q.height / 2), c]; }).sort((a, b) => a[0] - b[0])[0][1]; pust(sel, c); });
+Kapi.tazeni({cil: '.cil', smi: el => !stoji && !el.classList.contains('pryc'), pust, tuk: oznac});
+Kapi.hra({id: 'vyprava-do-tela', nazev: 'Výprava do těla', svet: 'skola', kol: [5, 7, 1], urovne: ['cesta jablka', 'co to dělá?', 'kde to je?'], start(g) { G = g; fronta = []; $('#plocha').innerHTML = ''; nove(); }});
+</script></body></html>

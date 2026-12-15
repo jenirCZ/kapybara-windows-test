@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=17">
+<style>
+body.hra{background:linear-gradient(#c8f1f3,#8fd9de)}
+.hraci{display:grid;grid-template:auto minmax(0,1fr) auto/1fr;gap:.6rem;padding:.75rem 1rem 1rem;justify-items:center;overflow:hidden}
+#zadani{border:0;background:#fff;border-radius:1.4rem;padding:.5rem 1.25rem;font:800 clamp(1.15rem,2.3vw,1.9rem)/1.2 var(--nadpis);display:flex;gap:.75rem;align-items:center;justify-content:center;color:var(--ink);text-wrap:balance}#zadani .ik{flex:none}
+#pusa{position:relative;--v:min(calc(100vh - 14.2rem),92vw);width:var(--v);height:var(--v);touch-action:none;cursor:none;align-self:center}#pusa>img:first-child{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.sp{position:absolute;width:calc(var(--v)*.062);height:calc(var(--v)*.055);translate:-50% -50%;background:#a08a2c;border-radius:47% 53% 60% 40%/50% 42% 58% 50%;pointer-events:none;box-shadow:inset 0 -.2em .3em #6b5a1290}.sp.vel{width:calc(var(--v)*.085);height:calc(var(--v)*.08)}
+.pe{position:absolute;width:calc(var(--v)*.045);height:calc(var(--v)*.045);translate:-50% -50%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 30%,#d8f3ffcc);pointer-events:none;animation:pena 2.2s forwards}@keyframes pena{0%{scale:.3}25%{scale:1}100%{scale:.9;opacity:0}}
+#karta{position:absolute;width:calc(var(--v)*.42);height:calc(var(--v)*.42);transform:translate(-88%,-42%);z-index:3;pointer-events:none}#karta.sam{transition:left .28s linear,top .28s linear}
+.zona{position:absolute;border:.35rem dashed #fff;border-radius:2rem;background:#ffffff40;pointer-events:none}
+.leskne{position:absolute;translate:-50% -50%;width:calc(var(--v)*.09);animation:leskne .9s}.leskne svg{display:block;width:100%}@keyframes leskne{0%{scale:0}50%{scale:1.2}100%{scale:1}}
+#dole{display:flex;gap:1rem;align-items:center;justify-content:center;min-height:3.9rem}#cas{font:800 clamp(1.6rem,3.5vw,2.8rem)/1 var(--nadpis);color:var(--ink);background:#fff;border-radius:1.2rem;padding:.6rem 1.4rem .5rem}
+#rada,#karty{display:flex;gap:1rem;justify-content:center;--k:min(30vh,21vw)}.slot,.m{position:relative;width:var(--k);height:var(--k);border-radius:1.4rem;background:#ffffff90}.slot{border:.28rem dashed #1c7f86}.slot b{position:absolute;inset:0;display:grid;place-items:center;font:800 calc(var(--k)*.4)/1 var(--nadpis);color:#1c7f8660}.ve{position:relative;z-index:1;border:0;background:none;padding:8%;width:100%;height:100%;touch-action:none;cursor:grab}.ve img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}.slot .ve{background:#fff;border-radius:1.2rem}
+#kroky{display:grid;gap:1rem;align-content:center;min-height:0}
+@media(max-aspect-ratio:1/1){#rada,#karty{display:grid;grid-template-columns:repeat(2,auto);gap:.6rem;--k:min(16vh,40vw)}}
+@media(max-height:500px){.hraci{padding:.35rem .7rem;gap:.3rem}#pusa{--v:calc(100vh - 11.6rem)}#dole{min-height:2.8rem}#dole .velke{min-height:44px;padding-block:.2rem}#rada,#karty{--k:27vh;gap:.6rem}#kroky{gap:.5rem}#cas{padding:.4rem 1rem .3rem;font-size:1.5rem}}
+</style></head><body><main class="hraci"><button id="zadani" type="button"></button><div id="misto"></div><div id="dole"></div></main>
+<script src="../../js/kapi.js?v=17"></script>
+<script>
+const $ = s => document.querySelector(s);
+/* místa na zubech v obrázku: [x, y] jako část šířky a výšky; větší skvrny patří na dva přední zuby */
+const ZUBY = [[.265, .645], [.305, .655], [.355, .665], [.44, .67, 1], [.56, .67, 1], [.645, .66], [.695, .65], [.735, .635], [.335, .82], [.39, .845], [.455, .855], [.525, .855], [.595, .845], [.65, .82]];
+const JIDLA = [['Jedl jsem čokoládu.', '#6b3f1c'], ['Jedl jsem karamel.', '#b5761c'], ['Jedl jsem špenát.', '#4e7a2e'], ['Jedl jsem borůvky.', '#54439a']];
+const ZONY = [['Teď nahoře vlevo.', .23, .6, .27, .14], ['Teď nahoře vpravo.', .5, .6, .27, .14], ['Teď dole vlevo.', .29, .775, .21, .125], ['Teď dole vpravo.', .5, .775, .2, .125]];
+const KROKY = [['kartacek', 'Nejdřív si vezmu kartáček.'], ['pasta', 'Dám na něj trochu pasty a čistím.'], ['voda', 'Potom si pusu vypláchnu vodou.'], ['rucnik', 'Nakonec si utřu pusu ručníkem.']];
+let G, spiny, stoji, zbyva, text, casovac, ctx;
+const zad = t => { text = t; $('#zadani').innerHTML = `<span>${t}</span>${Kapi.ikona('zvuk')}`; Kapi.rekni(t); };
+$('#zadani').onclick = () => Kapi.rekni(text);
+const pusa = () => { $('#misto').innerHTML = '<div id="pusa"><img src="../../img/zuby/kapi.webp" alt="Buřtík s otevřenou pusou" draggable="false"><img id="karta" src="../../img/zuby/kartacek.webp" alt="" draggable="false"></div>'; kartacek(.95, .78); };
+const kartacek = (x, y) => { const k = $('#karta'); k.style.left = x * 100 + '%'; k.style.top = y * 100 + '%'; };
+const pena = (x, y) => { $('#pusa').insertAdjacentHTML('beforeend', `<i class="pe" style="left:${x * 100}%;top:${y * 100}%"></i>`); const p = $('#pusa').lastChild; setTimeout(() => p.remove(), 2200); };
+const HVEZDA = '<svg viewBox="0 0 40 40"><path d="M20 1q3 16 18 19q-15 3-18 19q-3-16-18-19q15-3 18-19z" fill="#fff" stroke="#8fd9de" stroke-width="1.5"/></svg>';
+function nove() {
+  clearInterval(casovac); stoji = false; $('#dole').innerHTML = ''; const L = G.uroven;
+  if (L === 0) { const j = JIDLA[(G.hotovo + nove.posun) % JIDLA.length]; pusa(); spiny = Kapi.zamichej(ZUBY).slice(0, 7 + G.hotovo * 2).map(([x, y, v]) => ({x, y, h: v ? 16 : 11, max: v ? 16 : 11, v})); zbyva = spiny.length; $('#karta').insertAdjacentHTML('beforebegin', spiny.map(s => `<i class="sp ${s.v ? 'vel' : ''}" style="left:${s.x * 100}%;top:${s.y * 100}%;background:${j[1]};rotate:${Kapi.nahodne(-40, 40)}deg"></i>`).join('')); spiny.forEach((s, i) => s.el = document.querySelectorAll('.sp')[i]); zad(`${j[0]} Vyčisti mi zoubky!`); }
+  else if (L === 1) { pusa(); $('#dole').innerHTML = '<button type="button" class="velke" id="start">Začít čistit</button>'; zad('Vezmi si kartáček. Budeme čistit spolu dvě minuty.'); }
+  else { let m; do m = Kapi.zamichej(KROKY.map((_, i) => i)); while (m.join() === '0,1,2,3'); $('#misto').innerHTML = `<div id="kroky"><div id="rada">${KROKY.map((_, i) => `<div class="slot cil"><b>${i + 1}</b></div>`).join('')}</div><div id="karty">${m.map(i => `<div class="m"><button type="button" class="ve" data-tah="${i}" aria-label="věc do koupelny"><img src="../../img/zuby/${KROKY[i][0]}.webp" alt="" draggable="false"></button></div>`).join('')}</div></div>`; zad('Co si vezmu jako první, když si jdu čistit zuby?'); }
+}
+/* 1. úroveň: kartáček jede za prstem a špína pod ním mizí */
+let minule = [0, 0], posledni = 0;
+addEventListener('pointermove', cisti); addEventListener('pointerdown', cisti);
+function cisti(e) {
+  const P = document.querySelector('#pusa'); if (!P || G.uroven || stoji) return; const q = P.getBoundingClientRect(), x = (e.clientX - q.left) / q.width, y = (e.clientY - q.top) / q.height; if (x < -.2 || x > 1.2 || y < -.1 || y > 1.2) return; kartacek(x, y);
+  const d = Math.hypot(x - minule[0], y - minule[1]); minule = [x, y]; if (d < .004 || d > .5) return; let je = false;
+  for (const s of spiny) if (s.h > 0 && Math.hypot(s.x - x, s.y - y) < .075) { je = true; s.h -= Math.min(2, d * 45); s.el.style.opacity = Math.max(0, s.h / s.max); if (s.h <= 0) { s.el.remove(); Kapi.zvuk('plop'); $('#pusa').insertAdjacentHTML('beforeend', `<i class="leskne" style="left:${s.x * 100}%;top:${s.y * 100}%">${HVEZDA}</i>`); const l = $('#pusa').lastChild; setTimeout(() => l.remove(), 900); if (!--zbyva) cisto(); } }
+  if (je && performance.now() - posledni > 70) { posledni = performance.now(); pena(x + (Math.random() - .5) * .05, y + (Math.random() - .5) * .04); }
+}
+async function cisto() { stoji = true; const beh = G.beh; Kapi.rekni('Děkuju! Zoubky se mi krásně lesknou.'); for (const [x, y] of ZUBY.filter((_, i) => i % 3 === 0)) $('#pusa').insertAdjacentHTML('beforeend', `<i class="leskne" style="left:${x * 100}%;top:${y * 100}%">${HVEZDA}</i>`); if (!G.bod()) { await Kapi.pockej(2000); await Kapi.domluv(); if (beh === G.beh) nove(); } }
+/* 2. úroveň: dvě minuty, Buřtík ukazuje, kde se teď čistí; potichu k tomu hraje písnička */
+const PISEN = [523, 659, 784, 659, 587, 698, 880, 698, 523, 659, 784, 1047, 880, 784, 698, 587]; let trvani = 120;
+function nota(i) { if (Kapi.ticho) return; try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime; o.type = 'triangle'; o.frequency.value = PISEN[i % PISEN.length] / 2; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.05, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .4); o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + .45); } catch {} }
+$('#dole').onclick = e => {
+  if (!e.target.closest('#start')) return; let z = -1, i = 0; const t0 = performance.now(), beh = G.beh; $('#karta').classList.add('sam'); $('#dole').innerHTML = '<div id="cas" role="timer"></div>';
+  casovac = setInterval(() => {
+    if (beh !== G.beh) return clearInterval(casovac); const s = (performance.now() - t0) / 1000, zb = Math.max(0, Math.ceil(trvani - s)), n = Math.min(3, Math.floor(s / trvani * 4)); $('#cas').textContent = `${zb / 60 | 0}:${String(zb % 60).padStart(2, '0')}`;
+    if (s >= trvani) { clearInterval(casovac); document.querySelector('.zona')?.remove(); cisto(); return; }
+    if (n !== z) { z = n; document.querySelector('.zona')?.remove(); const q = ZONY[n]; $('#karta').insertAdjacentHTML('beforebegin', `<i class="zona" style="left:${q[1] * 100}%;top:${q[2] * 100}%;width:${q[3] * 100}%;height:${q[4] * 100}%"></i>`); zad(q[0]); }
+    const q = ZONY[z], u = i * 1.25, x = q[1] + q[3] * (.5 + .36 * Math.sin(i * .23) + .1 * Math.cos(u)), y = q[2] + q[4] * (.5 + .22 * Math.sin(u)); kartacek(x, y); pena(x, y); if (i % 2 === 0) nota(i / 2); i++;
+  }, 280);
+};
+/* 3. úroveň: pořadí v koupelně */
+const sloty = () => [...document.querySelectorAll('.slot')], vSlotu = () => sloty().map(s => s.querySelector('.ve')).map(v => v ? +v.dataset.tah : -1);
+function pust(el, kam) {
+  if (stoji) return false; const byl = el.parentNode; if (kam.id === 'karty') { if (!byl.classList.contains('slot')) return false; kam = [...document.querySelectorAll('.m')].find(m => !m.firstChild); } if (!kam || kam === byl) return false;
+  const tam = kam.querySelector('.ve'); if (tam) byl.append(tam); kam.append(el); Kapi.zvuk('plop'); if (vSlotu().every(v => v >= 0)) over(); return true;
+}
+let odkud; addEventListener('pointerdown', e => odkud = [e.clientX, e.clientY], true); const tuk = el => el.closest('.slot') ? pust(el, $('#karty')) : pust(el, sloty().find(s => !s.querySelector('.ve')));
+$('#misto').addEventListener('click', e => { const o = e.target.closest('.ve'); if (o && e.detail && Math.hypot(e.clientX - odkud[0], e.clientY - odkud[1]) < 10) tuk(o); });
+Kapi.tazeni({cil: '.cil,#karty', smi: () => !stoji, pust, tuk});
+async function over() {
+  stoji = true; const beh = G.beh, v = vSlotu(); if (v.join() === '0,1,2,3') { for (const i of v) { sloty()[i].animate([{transform: 'none'}, {transform: 'translateY(-8%)'}, {transform: 'none'}], 500); Kapi.rekni(KROKY[i][1]); await Kapi.pockej(1300); await Kapi.domluv(); if (beh !== G.beh) return; } G.bod(); return; }
+  Kapi.zvuk('ne'); Kapi.rekni('Takhle by to nešlo. Zkus to prohodit.'); await Kapi.pockej(900); if (beh !== G.beh) return; sloty().forEach((s, i) => { const o = s.querySelector('.ve'); if (+o.dataset.tah !== i) [...document.querySelectorAll('.m')].find(m => !m.firstChild).append(o); }); stoji = false;
+}
+Kapi.hra({id: 'zoubky', nazev: 'Čisté zoubky', svet: 'skolka', kol: [3, 1, 1], urovne: ['vyčisti je', 'dvě minuty', 'co potom?'], start(g) { G = g; nove.posun = Kapi.nahodne(0, 3); nove(); }});
+</script></body></html>

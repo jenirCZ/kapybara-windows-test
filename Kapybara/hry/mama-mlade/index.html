@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=17">
+<style>
+body.hra{background:#a8e0f2}
+.hraci{display:grid;grid-template:auto minmax(0,1.2fr) minmax(0,1fr)/1fr;gap:.5rem;padding:.75rem 1rem 1rem;justify-items:center;overflow:hidden;background:linear-gradient(#c9eefb 0 38%,#a5df8c 38%,#6dbb5c)}
+#zadani{border:0;background:#fff;border-radius:1.4rem;padding:.5rem 1.25rem;font:800 clamp(1.15rem,2.3vw,1.9rem)/1.2 var(--nadpis);display:flex;gap:.75rem;align-items:center;justify-content:center;color:var(--ink);text-wrap:balance}#zadani .ik{flex:none}
+#mamy,#deti{display:flex;justify-content:center;align-items:end;gap:clamp(.5rem,4vw,4rem);width:100%;min-height:0}#deti{align-items:center;background:#ffffff70;border-radius:1.8rem;width:auto;padding:.4rem 1.5rem;min-width:min(60%,30rem)}
+.cil{border:0;background:none;padding:0;position:relative;flex:0 1 auto;width:min(100%,calc(var(--m)*1.15));height:100%;max-height:var(--m);--m:min(44vh,27vw)}.cil>img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;display:block}.cil .tady{position:absolute;right:-8%;bottom:-4%;width:52%;height:52%;object-fit:contain;object-position:50% 100%;animation:pris .4s}@keyframes pris{0%{translate:0 40%;opacity:0}}
+.cil.rada{animation:rada .45s ease-in-out 2}@keyframes rada{50%{transform:translateY(-5%)}}.cil.domov .tady{right:auto;left:50%;translate:-50% 0;bottom:0;width:60%;height:60%}
+.ml{border:0;background:none;padding:0;touch-action:none;cursor:grab;width:min(26vh,20vw);height:min(26vh,20vw)}.ml:only-child{width:min(28vh,48vw);height:min(28vh,48vw)}.ml img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}.ml.pryc{visibility:hidden}.ml.sel{filter:drop-shadow(0 0 .6rem #fff) drop-shadow(0 0 .3rem #f08a1a)}
+@media(max-aspect-ratio:1/1){.cil{--m:min(34vh,31vw)}#mamy{gap:1vw;align-self:center}.ml{width:min(20vh,27vw);height:min(20vh,27vw)}#deti{padding:.4rem .6rem;gap:2vw;width:100%}}
+@media(max-height:500px){.hraci{padding:.35rem .8rem;gap:.3rem}#deti{padding-block:.1rem}}
+</style></head><body><main class="hraci"><button id="zadani" type="button"></button><div id="mamy"></div><div id="deti"></div></main>
+<script src="../../js/kapi.js?v=17"></script>
+<script>
+const $ = s => document.querySelector(s);
+/* mládě: [obrázek mámy, otázka, co se řekne, když se najdou] */
+const MAMY = {
+  hribe: ['zvirata/kun', 'Hříbátko hledá maminku.', 'Maminka hříbátka je kobyla.'], tele: ['zvirata/krava', 'Telátko hledá maminku.', 'Maminka telátka je kráva.'], jehne: ['zvirata/ovce', 'Jehňátko hledá maminku.', 'Maminka jehňátka je ovce.'],
+  kuzle: ['zvirata/koza', 'Kůzlátko hledá maminku.', 'Maminka kůzlátka je koza.'], sele: ['zvirata/prase', 'Selátko hledá maminku.', 'Maminka selátka je prasnice.'], stene: ['zvirata/pes', 'Štěňátko hledá maminku.', 'Maminka štěňátka je fenka.'],
+  kote: ['zvirata/kocka', 'Koťátko hledá maminku.', 'Maminka koťátka je kočka.'], kure: ['zvirata/slepice', 'Kuřátko hledá maminku.', 'Maminka kuřátka je slepice.'], kacatko: ['zvirata/kachna', 'Káčátko hledá maminku.', 'Maminka káčátka je kachna.']
+};
+const DOMY = {kun: ['staj', 'Kůň bydlí ve stáji.'], krava: ['kravin', 'Kráva bydlí v kravíně.'], pes: ['bouda', 'Pes bydlí v boudě.'], slepice: ['kurnik', 'Slepice bydlí v kurníku.'], prase: ['chlivek', 'Prasátko bydlí v chlívku.'], kachna: ['rybnik', 'Kachna bydlí u rybníka.']};
+let G, dvojice, stoji, sel, zbyva, fronta = [], napoveda;
+const zad = () => G.uroven === 0 ? `${MAMY[dvojice[0]][1]} Ukaž mu, kde je.` : G.uroven === 1 ? 'Mláďátka se zatoulala. Najdi jim maminky.' : 'Je večer. Doveď zvířátka domů.';
+function ber(n) { const v = []; while (v.length < n) { if (!fronta.length) fronta = Kapi.zamichej(Object.keys(G.uroven === 2 ? DOMY : MAMY)); const x = fronta.pop(); if (!v.includes(x)) v.push(x); } return v; }
+function nove() {
+  const L = G.uroven; stoji = false; sel = null; dvojice = ber(L === 0 ? 1 : 3); zbyva = dvojice.length; let cile = [...dvojice];
+  if (L === 0) cile.push(...Kapi.zamichej(Object.keys(MAMY).filter(x => x !== dvojice[0] && !(['kure', 'kacatko'].includes(x) && ['kure', 'kacatko'].includes(dvojice[0])))).slice(0, 2));
+  $('#mamy').innerHTML = Kapi.zamichej(cile).map(k => `<button type="button" class="cil ${L === 2 ? 'domov' : ''}" data-k="${k}" aria-label="${L === 2 ? 'domov' : 'maminka'}"><img src="../../img/${L === 2 ? 'domovy/' + DOMY[k][0] : MAMY[k][0]}.webp" alt="" draggable="false"></button>`).join('');
+  $('#deti').innerHTML = Kapi.zamichej(dvojice).map(k => `<button type="button" class="ml" data-tah="${k}" aria-label="zvířátko"><img src="../../img/${L === 2 ? 'zvirata/' + k : 'mladata/' + k}.webp" alt="" draggable="false"></button>`).join('');
+  if (L === 0) oznac($('.ml')); $('#zadani').innerHTML = `<span>${zad()}</span>${Kapi.ikona('zvuk')}`; Kapi.rekni(zad()); pomoc();
+}
+$('#zadani').onclick = () => Kapi.rekni(zad());
+const oznac = el => { sel = el; document.querySelectorAll('.ml').forEach(m => m.classList.toggle('sel', m === el && zbyva > 1)); };
+function pust(el, kam) {
+  const k = el.dataset.tah; if (stoji || el.classList.contains('pryc') || kam.querySelector('.tady')) return false; clearTimeout(napoveda);
+  if (kam.dataset.k !== k) { Kapi.zvuk('ne'); Kapi.rekni(G.uroven === 2 ? 'Tady nebydlí. Zkus to jinde.' : 'To není jeho maminka. Podívej se, komu je podobné.'); pomoc(); return false; }
+  el.classList.add('pryc'); kam.insertAdjacentHTML('beforeend', `<img class="tady" src="${el.querySelector('img').getAttribute('src')}" alt="">`); kam.classList.add('rada'); Kapi.zvuk('plop'); Kapi.rekni(G.uroven === 2 ? DOMY[k][1] : MAMY[k][2]); sel = null; if (!--zbyva) hotovo(); else { oznac(null); pomoc(); } return true;
+}
+async function hotovo() { stoji = true; const beh = G.beh; if (!G.bod()) { await Kapi.pockej(1800); await Kapi.domluv(); if (beh === G.beh) nove(); } }
+/* stačí i ťuknout na mládě a potom na maminku */
+$('#deti').addEventListener('pointerdown', e => { const m = e.target.closest('.ml'); if (m && !stoji) oznac(m); });
+$('#mamy').addEventListener('click', e => { const c = e.target.closest('.cil'); if (c && sel) pust(sel, c); });
+const T = Kapi.tazeni({cil: '.cil', smi: el => !stoji && !el.classList.contains('pryc'), pust, tuk: oznac});
+function pomoc() { clearTimeout(napoveda); napoveda = setTimeout(() => { const m = $('.ml:not(.pryc)'); if (m && !stoji && !document.querySelector('.vyhra')) { T.ukaz(m, $(`.cil[data-k="${m.dataset.tah}"]`)); pomoc(); } }, 10000); }
+Kapi.hra({id: 'mama-mlade', nazev: 'Kde mám mámu?', svet: 'skolka', kol: [6, 3, 2], urovne: ['jedno mládě', 'tři mláďata', 'kdo kde bydlí'], start(g) { G = g; fronta = []; nove(); }});
+</script></body></html>
