@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=20">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=22">
 <style>
 body.hra{background:linear-gradient(#e9f8d8,#bfe59a)}.hraci{display:grid;grid-template:auto minmax(0,1fr) auto/1fr;gap:.6rem;padding:.75rem 1rem 1rem;justify-items:center;overflow:hidden}#zadani{border:0;background:#fff;border-radius:1.4rem;padding:.5rem 1.25rem;font:800 clamp(1.15rem,2.3vw,1.9rem)/1.2 var(--nadpis);display:flex;gap:.75rem;align-items:center;justify-content:center;color:var(--ink);text-wrap:balance}#zadani .ik{flex:none}#zprava{margin:0;background:#ffffffd8;border-radius:1.1rem;padding:.4rem 1.2rem;font:600 clamp(1.1rem,1.6vw,1.4rem)/1.35 var(--text);text-align:center;max-width:60rem}#zprava:empty{visibility:hidden}
 #stred{width:100%;min-height:0;height:100%;display:grid;gap:.8rem;justify-items:center;align-content:center}#zasoba{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center}
@@ -13,7 +13,7 @@ body.hra{background:linear-gradient(#e9f8d8,#bfe59a)}.hraci{display:grid;grid-te
 @media(max-aspect-ratio:1/1){.j{width:min(11vh,19vw);height:min(11vh,19vw)}#skup{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}.sk{min-height:17vh}.sk img{width:min(9vh,14vw);height:min(9vh,14vw)}#prostreno{gap:.8rem}#tal{width:min(40vh,66vw)}#pit{width:22vw;height:26vw}#den{gap:.3rem}.jid{padding:.3rem .1rem;font-size:.85rem}.jid img{width:8vw;height:8vw}.jid div{min-height:17vw}.nb img{width:17vw;height:17vw}}
 @media(max-height:500px){.hraci{padding:.35rem .7rem;gap:.25rem}#zprava{font-size:1rem;padding:.15rem .8rem}.od{padding:.35rem .9rem;min-height:44px;font-size:1.05rem}#dole .velke{min-height:44px;padding-block:.2rem}}@media(max-height:500px){#stred{gap:.35rem}.j{width:15vh;height:15vh;padding:.15rem}#zasoba{gap:.35rem}.sk{min-height:26vh;padding:.3rem}.sk img{height:11vh;width:11vh}#tal{width:42vh}#pit{width:22vh;height:24vh;font-size:1rem}.jid div{min-height:12vh}}
 </style></head><body><main class="hraci"><button id="zadani" type="button"></button><div id="stred"></div><p id="zprava" aria-live="polite"></p></main>
-<script src="../../js/kapi.js?v=20"></script>
+<script src="../../js/kapi.js?v=22"></script>
 <script>
 const $ = s => document.querySelector(s);
 /* jídlo: [obrázek, skupina]; o = ovoce a zelenina, p = pečivo a přílohy, b = mléko, sýr, vejce, s = jen občas */
@@ -23,7 +23,7 @@ const SK = {o: ['ovoce a zelenina', '#b9e59a', 'Ovoce a zelenina mají vitaminy.
 const DEN = [['snídaně', ['chleba', 'syr', 'paprika'], ['cokolada', 'dzus'], ['lizatko']], ['svačina', ['jablko', 'rohlik'], ['zmrzlina'], ['cokolada', 'lizatko']], ['oběd', ['brambora', 'vejce', 'brokolice'], ['dzus', 'zmrzlina'], ['cokolada', 'rohlik']], ['svačina', ['hruska', 'mleko'], ['lizatko', 'dzus'], ['cokolada']], ['večeře', ['chleba', 'vejce', 'rajce'], ['zmrzlina', 'cokolada'], ['dzus']]];
 const DEN2 = [['snídaně', ['rohlik', 'mleko', 'banan'], ['zmrzlina'], ['dzus', 'lizatko']], ['svačina', ['mrkev', 'syr'], ['cokolada'], ['dzus', 'cokolada']], ['oběd', ['brambora', 'syr', 'okurka'], ['lizatko', 'cokolada'], ['zmrzlina', 'dzus']], ['svačina', ['hrozny', 'rohlik'], ['zmrzlina', 'lizatko'], ['cokolada']], ['večeře', ['chleba', 'syr', 'okurka'], ['dzus', 'cokolada'], ['lizatko']]];
 let G, stoji, sel, zbyva, den, jidel, volby;
-const zad = t => $('#zadani').innerHTML = `<span>${t}</span>`, zprava = t => $('#zprava').textContent = t, obr = k => `<img src="../../img/${J[k][0]}.webp" alt="" draggable="false">`, vec = k => `<button type="button" class="j" data-tah="${k}" aria-label="${k}">${obr(k)}</button>`, zeSk = (s, n) => Kapi.zamichej(Object.keys(J).filter(k => J[k][1] === s)).slice(0, n);
+const zad = Kapi.zad, zprava = Kapi.hlaska, obr = k => `<img src="../../img/${J[k][0]}.webp" alt="" draggable="false">`, vec = k => `<button type="button" class="j" data-tah="${k}" aria-label="${k}">${obr(k)}</button>`, zeSk = (s, n) => Kapi.zamichej(Object.keys(J).filter(k => J[k][1] === s)).slice(0, n);
 function nove() {
   stoji = false; sel = null; zprava(''); const L = G.uroven;
   if (L === 0) { const V = Kapi.zamichej([...zeSk('o', 3), ...zeSk('p', 2), ...zeSk('b', 2), ...zeSk('s', 2)]); zbyva = V.length; zad('Roztřiď jídlo do skupin.'); $('#stred').innerHTML = `<div id="skup">${Object.entries(SK).map(([k, s]) => `<button type="button" class="sk cil" data-k="${k}" style="--b:${s[1]}">${s[0]}<div></div></button>`).join('')}</div><div id="zasoba">${V.map(vec).join('')}</div>`; }
@@ -36,8 +36,8 @@ async function prubeh() {
   stoji = true; const beh = G.beh, dobre = den.map((d, i) => volby[i] === d[1]), B = []; dobre.forEach((d, i) => { const x = 40 + i * 152; if (!i) B.push([x, 150]); if (d) B.push([x + 40, 70], [x + 110, 84], [x + 151, 122]); else B.push([x + 26, 34], [x + 62, 186], [x + 151, 200]); });
   zad('Kolik má Buřtík přes den síly?'); $('#stred').innerHTML = `<svg id="energie" viewBox="0 0 830 270"><rect x="30" y="10" width="790" height="215" rx="14" fill="#fff"/><rect x="30" y="10" width="790" height="130" rx="14" fill="#dff5cf"/><path id="kr" fill="none" stroke="#ff8a1f" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>${den.map((d, i) => `<text x="${44 + i * 152}" y="254" font-size="22" font-weight="700" font-family="Andika,Trebuchet MS,sans-serif" fill="#12343a">${d[0]}</text>`).join('')}<text x="44" y="38" font-size="20" font-family="Andika,Trebuchet MS,sans-serif" fill="#2c5a33">plný síly</text><text x="44" y="216" font-size="20" font-family="Andika,Trebuchet MS,sans-serif" fill="#a33">unavený</text></svg>`;
   for (let i = 1; i <= B.length; i++) { $('#kr').setAttribute('d', 'M' + B.slice(0, i).map(b => b.join(' ')).join('L')); await Kapi.pockej(150); if (beh !== G.beh) return; }
-  const n = dobre.filter(Boolean).length; if (n === 5) { zprava('Síla vydržela celý den. Buřtík přeplaval rybník tam i zpátky!'); if (!G.bod()) { await Kapi.pockej(3200); if (beh === G.beh) nove(); } return; }
-  const c = dobre.indexOf(false); Kapi.zvuk('ne'); zprava(`Po ${['snídani', 'dopolední svačině', 'obědě', 'odpolední svačině', 'večeři'][c]} síla rychle spadla. Sladké nasytí jen na chvilku.`); await Kapi.pockej(4200); if (beh !== G.beh) return; jidel = c; volby = volby.map((v, i) => dobre[i] ? v : null); stoji = false; jidelnicek();
+  const n = dobre.filter(Boolean).length; if (n === 5) { zprava('Síla vydržela celý den. Buřtík přeplaval rybník tam i zpátky!'); if (!G.bod()) { await Kapi.dorec(3200); if (beh === G.beh) nove(); } return; }
+  const c = dobre.indexOf(false); Kapi.zvuk('ne'); zprava(`Po ${['snídani', 'dopolední svačině', 'obědě', 'odpolední svačině', 'večeři'][c]} síla rychle spadla. Sladké nasytí jen na chvilku.`); await Kapi.dorec(4200); if (beh !== G.beh) return; jidel = c; volby = volby.map((v, i) => dobre[i] ? v : null); stoji = false; jidelnicek();
 }
 function pust(el, kam) {
   if (stoji || el.classList.contains('pryc') || el.closest('#tal,#pit')) return false; const k = el.dataset.tah, s = J[k][1], c = kam.dataset.k;
@@ -45,7 +45,7 @@ function pust(el, kam) {
   else { if (kam.querySelector('.j')) return false; if (s !== c) { Kapi.zvuk('ne'); zprava(s === 's' ? (k === 'dzus' ? 'Na žízeň je nejlepší voda.' : 'Sladkosti nech na jindy, po obědě by Buřtík brzy dostal hlad.') : 'Tohle patří na jinou část talíře.'); return false; } kam.textContent = ''; kam.append(el); kam.classList.add('ma'); zprava(''); }
   el.classList.remove('sel'); sel = null; Kapi.zvuk('plop'); if (!--zbyva) hotovo(); return true;
 }
-async function hotovo() { stoji = true; const beh = G.beh; zprava(G.uroven ? 'To je barevný a vyvážený oběd. Dobrou chuť!' : 'Všechno je roztříděné.'); if (!G.bod()) { await Kapi.pockej(2400); if (beh === G.beh) nove(); } }
+async function hotovo() { stoji = true; const beh = G.beh; zprava(G.uroven ? 'To je barevný a vyvážený oběd. Dobrou chuť!' : 'Všechno je roztříděné.'); if (!G.bod()) { await Kapi.dorec(2400); if (beh === G.beh) nove(); } }
 const oznac = el => { sel = el; document.querySelectorAll('.j').forEach(v => v.classList.toggle('sel', v === el)); };
 $('#stred').addEventListener('pointerdown', e => { const v = e.target.closest('#zasoba .j'); if (v && !stoji) oznac(v); });
 $('#stred').addEventListener('click', e => { if (stoji) return; const n = e.target.closest('.nb'), c = e.target.closest('.cil'); if (n) { volby[jidel] = den[jidel][n.dataset.n]; Kapi.zvuk('plop'); jidel = [0, 1, 2, 3, 4].find(i => !volby[i]) ?? 5; return jidel > 4 ? prubeh() : jidelnicek(); } if (c && sel) pust(sel, c); });

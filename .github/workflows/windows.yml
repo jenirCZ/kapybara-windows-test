@@ -23,7 +23,14 @@ jobs:
           sleep 4
           node testy/vice.mjs "--prohlizec=${{ matrix.prohlizec }}" --hra=slovni-druhy --n=2,3,4 --co=tah "--od=.w[data-tah]" --kam=.ohrada --ven=vysledky
           node testy/vice.mjs "--prohlizec=${{ matrix.prohlizec }}" --hra=koralky,trh,naprogramuj,malovani,detektiv,svacina,hodiny --n=4 --ven=vysledky
-      - run: node testy/test.mjs --koren=Kapybara --ven=vysledky "--prohlizec=${{ matrix.prohlizec }}" ${{ matrix.dalsi }} --velikosti=1920x1080,1920x950,1366x650,1536x730,1280x720,3840x2160
+      - name: burtikuv hlas
+        shell: bash
+        run: |
+          python -m http.server 8124 --directory Kapybara > /dev/null 2>&1 &
+          sleep 4
+          node testy/prehrani.mjs --web=http://localhost:8124/ "--prohlizec=${{ matrix.prohlizec }}"
+      - if: always()
+        run: node testy/test.mjs --koren=Kapybara --ven=vysledky "--prohlizec=${{ matrix.prohlizec }}" ${{ matrix.dalsi }} --velikosti=1920x1080,1920x950,1366x650,1536x730,1280x720,3840x2160
         shell: bash
       - uses: actions/upload-artifact@v4
         if: always()

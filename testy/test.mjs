@@ -120,6 +120,26 @@ if (CO.includes('velikosti')) {
   const V = A.velikosti ? A.velikosti.split(',').map(v => v.split('x').map(Number)) : [[1920, 1080], [1920, 950], [3840, 2160], [1366, 650], [1280, 720], [1536, 730], [1093, 500], [1280, 800], [1024, 768], [768, 1024], [844, 390], [390, 844], [360, 640]];
   for (const [w, h] of V) { await okno(w, h); for (const p of STRANKY) { await jdi(p + '.html' + (A.dotaz > '' ? A.dotaz : '')); if (A.uroven && p.startsWith('hry/')) { await ev(`document.querySelectorAll('[data-u]')[${A.uroven}]?.click()`); await sl(300); if (A.akce) { await ev(A.akce); await sl(+A.po || 700); } } await zkontroluj(`${w}x${h} ${p}`); await foto(`${w}x${h}-${p.replaceAll('/', '-')}`); } } vypis('velikosti hotové');
 }
+/* hlas: odehraje hry, proklikne je i naslepo a vypíše věty, které nemají nahrávku (--seznam=cesta k hlas.json nebo vety.json), a zadání, která se nečtou */
+if (CO.includes('hlas')) {
+  const seznam = A.seznam ? JSON.parse(fs.readFileSync(A.seznam, 'utf8')) : await (await fetch(WEB + 'zvuk/hlas.json')).json(), naVety = t => (t.replace(/[„“*]/g, '').match(/[^.!?…]+[.!?…]*/g) || []).map(v => v.trim().replace(/\.+$/, '')).filter(Boolean), chybi = new Map(), tiche = new Map(); let vet = new Set();
+  await jdi('index.html'); await ev("localStorage.setItem('kapybara:ticho','false')"); await okno(1366, 650);
+  const skript = await c('Page.addScriptToEvaluateOnNewDocument', {source: `{const st=setTimeout.bind(window);window.setTimeout=(f,ms,...a)=>st(f,(ms||0)/6,...a);window.__r=[];window.__t=[];window.KapiSlysi=(t,j)=>__r.push([t,j]);window.print=()=>{};window.confirm=()=>true;
+    speechSynthesis.speak=u=>st(()=>u.onend&&u.onend(),5);HTMLMediaElement.prototype.play=function(){st(()=>this.onended&&this.onended(),5);return Promise.resolve()};
+    st(()=>{const z=()=>{for(const q of['#zadani','#zprava']){const e=document.querySelector(q);if(e&&e.textContent.trim().length>3)__t.push(q+' '+e.textContent.trim())}};new MutationObserver(z).observe(document,{childList:true,subtree:true,characterData:true})},0)}`});
+  for (const [id, [n, kod]] of Object.entries(HRY).filter(([h]) => !A.stranky || STRANKY.some(p => p.includes(h)))) {
+    const rek = new Set(), vid = new Set(), sber = async () => { const [r, t] = JSON.parse(await ev('JSON.stringify([__r.splice(0),__t.splice(0)])') || '[[],[]]'); r.forEach(([t, j]) => naVety(t).forEach(v => { rek.add(v); vet.add(v); if (!seznam[v]) chybi.set(v, id + ' ' + j); })); t.forEach(x => vid.add(x)); };
+    await jdi(`hry/${id}/index.html`, 300); const U = Math.max(1, await ev("document.querySelectorAll('[data-u]').length"));
+    for (let i = 0; i < U; i++) for (let k = 0; k < (+A.krat || 2); k++) {
+      const start = () => ev(`document.querySelector('[data-u="${i}"]')?.click()`); await start();
+      if (n && kod) for (let z = Date.now(); Date.now() - z < (+A.cas || 12000);) { await ev(`try{${kod}}catch{}`); await sl(60); await sber(); if (await ev(`!!${VYHRA}`)) break; }
+      await start(); for (let j = 0; j < (+A.kliku || 60); j++) { await ev(`{const b=[...document.querySelectorAll('.hraci button:not(:disabled),.hraci [data-tah]')].filter(b=>!/tisk|uloz|vlastni/.test(b.id+(b.dataset.c||'')));const x=b[Math.random()*b.length|0];try{x&&x.click();${`const t=[...document.querySelectorAll('[data-tah]')],m=[...document.querySelectorAll('.cil,.misto,.slot,.ohrada,.ko')];if(typeof pust==='function'&&t.length&&m.length&&pust.length===2)pust(t[Math.random()*t.length|0],m[Math.random()*m.length|0])`}}catch{};if(${VYHRA})document.querySelector('#vZnovu')?.click()}`); await sl(45); if (j % 10 === 9) await sber(); }
+    }
+    await sber(); const cte = [...vid].filter(x => !naVety(x.replace(/^#\S+ /, '')).some(v => rek.has(v))); if (cte.length) tiche.set(id, cte); vypis('hlas', id, 'vět', rek.size, cte.length ? 'nečte se ' + cte.length : '');
+  }
+  await c('Page.removeScriptToEvaluateOnNewDocument', {identifier: skript.identifier}); await jdi('index.html'); await ev("localStorage.setItem('kapybara:ticho','true')");
+  for (const [id, t] of tiche) vypis('NEČTE SE', id, '|', t.slice(0, 12).join(' | ')); for (const [v, kde] of chybi) vypis('BEZ NAHRÁVKY', kde, '|', v); vypis(`hlas: slyšeno ${vet.size} vět, bez nahrávky ${chybi.size}`); fs.writeFileSync(path.join(VEN, 'bez-nahravky.json'), JSON.stringify(Object.fromEntries(chybi), null, 1)); if (A.prisne && chybi.size) vada(`bez nahrávky ${chybi.size} vět`);
+}
 const hrane = Object.entries(HRY).filter(([h]) => !A.stranky || STRANKY.some(p => p.includes(h)));
 if (CO.includes('hry')) { await okno(1366, 650); for (const [id, [u, kod]] of hrane) { await jdi(`hry/${id}/index.html`); for (let i = 0; i < u; i++) { await ev(`document.querySelector('[data-u="${i}"]').click()`); const z = Date.now(); let ok = false; while (Date.now() - z < 90000) { await ev(kod); await sl(250); if (await ev(`!!${VYHRA}`)) { ok = true; break; } } if (ok) vypis('VÝHRA', id, 'úroveň', i + 1, Math.round((Date.now() - z) / 1000) + ' s'); else vada(`${id}: úroveň ${i + 1} se nedohrála`); } } }
 /* opravdové přetažení: [úroveň, co, kam, co musí po puštění platit] */

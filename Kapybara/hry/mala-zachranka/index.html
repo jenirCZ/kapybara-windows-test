@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=20">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=22">
 <style>
 body.hra{background:linear-gradient(#ffe1dc,#ffc2b8)}
 .hraci{display:grid;grid-template-rows:auto minmax(0,1fr);gap:1rem;padding:1rem 1.25rem;justify-items:center;align-items:center}
@@ -13,7 +13,7 @@ body.hra{background:linear-gradient(#ffe1dc,#ffc2b8)}
 @media(max-aspect-ratio:1/1){.hraci{padding:.75rem;gap:.6rem;align-content:space-evenly}.cisla #volby{grid-template-columns:1fr 1fr}.cislo{height:min(9.5rem,15vh);grid-template-columns:auto auto;gap:.2rem .6rem;padding:.5rem}.cislo small{grid-column:1/-1}.cislo img{height:min(3.6rem,7vh)}.cislo small{font-size:1.15rem}.cislo:last-child{grid-column:1/-1}#situace{padding:.6rem .9rem;gap:.7rem}#situace img{height:min(12vh,22vw)}}
 @media(max-height:500px){.hraci{gap:.5rem;padding:.5rem .9rem}#situace{padding:.4rem 1rem;font-size:1.25rem}#situace img{height:17vh}.cislo{height:36vh}.cislo img{height:11vh}.veta{min-height:44px;padding:.4rem 1rem .25rem}.veta i{width:2rem;height:2rem}#volby{gap:.45rem}#zprava{min-height:0}}
 </style></head><body><main class="hraci"><button id="situace" type="button"></button><div style="width:100%;display:grid;justify-items:center;gap:.6rem"><div id="volby"></div><div id="zprava" aria-live="polite"></div></div></main>
-<script src="../../js/kapi.js?v=20"></script>
+<script src="../../js/kapi.js?v=22"></script>
 <script>
 const $ = s => document.querySelector(s);
 const CISLA = [['150', 'hasiči', '#e2372b', 'doprava/hasici'], ['155', 'záchranka', '#1f7ac0', 'doprava/sanitka'], ['158', 'policie', '#1b4d8a', 'doprava/policie'], ['112', 'všechny složky', '#d97706', ''], ['', 'nikam nevolám, řeknu to dospělému', '#4d7c4f', '']];

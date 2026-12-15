@@ -148,7 +148,7 @@ const Kapi = (() => {
      Nové věty namluví `hlas/namluv.sh`. rekni() vrací příslib, který se splní po domluvení. */
   const HLAS = fetch(`${KOREN}zvuk/hlas.json${VERZE}`).then(r => r.ok ? r.json() : {}).catch(() => ({}));
   const prehravac = new Audio(); let rec = 0, mluvi = Promise.resolve();
-  const naVety = t => (t.match(/[^.!?…]+[.!?…]*/g) || []).map(v => v.trim().replace(/\.+$/, '')).filter(Boolean);
+  const naVety = t => (t.replace(/[„“*]/g, '').match(/[^.!?…]+[.!?…]*/g) || []).map(v => v.trim().replace(/\.+$/, '')).filter(Boolean);
   function umlkni() { rec++; prehravac.pause(); window.speechSynthesis?.cancel(); }
   function robot(text, jazyk) {
     if (!('speechSynthesis' in window)) return;
@@ -157,6 +157,7 @@ const Kapi = (() => {
     return new Promise(r => { u.onend = u.onerror = r; speechSynthesis.speak(u); });
   }
   async function prehraj(text, jazyk, moje) {
+    window.KapiSlysi?.(text, jazyk);   // jen pro test hlasu
     const seznam = await HLAS; if (moje !== rec) return;
     const casti = naVety(text).map(v => seznam[v] && `${KOREN}zvuk/${seznam[v]}.m4a`);
     if (!casti.length || casti.some(c => !c)) return robot(text, jazyk);
@@ -171,9 +172,22 @@ const Kapi = (() => {
   /* Když hraje víc dětí najednou, mluvit sám od sebe Buřtík nemůže (všichni by slyšeli všechno). Řekne jen to, na co někdo ťukne. */
   const nahlas = () => performance.now() - tuknuto < 500;
   let tuknuto = -1e9; if (CAST) document.addEventListener('click', e => { const b = e.target.closest('button,[role=button]'); if (b?.querySelector('[data-ik=zvuk]') || b?.id === 'zadani') tuknuto = performance.now(); }, true);
-  function rekni(text, jazyk = 'cs') { if (ticho || vicero() || CAST && !nahlas()) return Promise.resolve(); if (CAST) try { parent.Kapi_mluvi?.(window); } catch {} umlkni(); return mluvi = prehraj(text, jazyk, rec); }
+  function rekni(text, jazyk = 'cs') { if (ticho || vicero() || CAST && !nahlas()) return Promise.resolve(); if (CAST) try { parent.Kapi_mluvi?.(window); } catch {} umlkni(); return mluvi = prednes(Array.isArray(text) ? text : [[text, jazyk]], rec); }
+  /* text může být i řada [[věta, jazyk], …], třeba české zadání a po něm anglická věta */
+  async function prednes(casti, moje) { for (const [t, j = 'cs'] of casti) { if (moje !== rec) return; await prehraj(t, j, moje); } }
   /* počká, až Buřtík domluví, nejdéle však max ms */
   const domluv = (max = 7000) => ticho ? Promise.resolve() : Promise.race([mluvi, pockej(max)]);
+  /* počká aspoň ms, a když Buřtík ještě mluví, nechá ho domluvit */
+  const dorec = ms => Promise.all([pockej(ms), domluv(9000)]);
+  /* Zadání: napíše ho do #zadani a přečte. navic = co se má po něm ještě přečíst (text nebo [text, jazyk]), cti = jiné znění pro hlas.
+     Když se v jedné hře opakuje stejné zadání, samo se znovu nečte; ťuknutím na reproduktor ano. Hláška: totéž pro #zprava, jen bez opakování. */
+  let minuleZad = '', kolikata = 0;
+  function zad(t, navic, cti = t) {
+    const z = dok.querySelector('#zadani'), dal = navic ? [Array.isArray(navic) ? navic : [navic]] : [], vse = [[cti], ...dal], klic = kolikata + cti;
+    z.innerHTML = `<span>${t}</span>${ikona('zvuk')}`; z.onclick = () => rekni(vse);
+    const nove = klic !== minuleZad; minuleZad = klic; if (nove || dal.length) rekni(nove ? vse : dal);
+  }
+  function hlaska(t, cti = t) { const z = dok.querySelector('#zprava'); if (z) z.textContent = t; if (cti) rekni(cti); }
   if ('speechSynthesis' in window) speechSynthesis.getVoices();
 
   /* ---------- ikonky ovládání ---------- */
@@ -300,7 +314,7 @@ const Kapi = (() => {
       $('.postup').setAttribute('aria-label', `Hotovo ${hotovo} z ${api.kol}`);
       lista.querySelectorAll('[data-u]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.u === uroven));
     };
-    const spust = () => { hotovo = 0; api.kol = kolik(); document.querySelector('.vyhra')?.remove(); api.beh++; kresli(); start(api); };
+    const spust = () => { kolikata++; hotovo = 0; api.kol = kolik(); document.querySelector('.vyhra')?.remove(); api.beh++; kresli(); start(api); };
     const kolik = () => Array.isArray(kol) ? kol[uroven] : kol;      // kol může být pole: počet kol pro každou úroveň
     const api = {
       kol: kolik(), beh: 0,
@@ -358,5 +372,5 @@ const Kapi = (() => {
     dok.addEventListener('keydown', e => { if (okno && e.key === 'Escape') { zavri(); b.focus(); } });
   }
 
-  return {cast: CAST, svg, foto, nacti, ozij, vez, mandarinka, zvuk, rekni, domluv, tazeni, hra, konfety, ikona, ovladani, prepniZvuk, nahodne, vyber, zamichej, pockej, pamet, get ticho() { return ticho; }};
+  return {cast: CAST, svg, foto, nacti, ozij, vez, mandarinka, zvuk, rekni, domluv, dorec, zad, hlaska, tazeni, hra, konfety, ikona, ovladani, prepniZvuk, nahodne, vyber, zamichej, pockej, pamet, get ticho() { return ticho; }};
 })();

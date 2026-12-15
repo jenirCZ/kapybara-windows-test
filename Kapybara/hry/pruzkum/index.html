@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=20">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=22">
 <style>
 body.hra{background:linear-gradient(#d8f0ff,#a8d6f2)}
 .hraci{display:grid;grid-template:auto minmax(0,1fr) auto/1fr;gap:.6rem;padding:.75rem 1rem 1rem;justify-items:center;overflow:hidden}
@@ -16,7 +16,7 @@ body.hra{background:linear-gradient(#d8f0ff,#a8d6f2)}
 @media(max-aspect-ratio:1/1){.kdo img{width:min(9vh,18vw);height:min(9vh,18vw)}.kdo{font-size:1rem;padding:.3rem .1rem;overflow:hidden}#graf{gap:.3rem;grid-template-columns:1.7rem repeat(var(--n),minmax(0,1fr))}.pm{flex-direction:column-reverse}#tab{font-size:1rem}#tab td{padding:.2rem .45rem}}
 @media(max-height:500px){.hraci{padding:.35rem .7rem;gap:.25rem}.kdo{grid-auto-flow:column;align-items:center;padding:.1rem .6rem}.kdo img{width:11vh;height:11vh}.kdo:has(.pm) img{display:none}#dole{gap:.3rem .7rem}#dole .velke{min-height:44px;padding-block:.2rem}.pm button{width:44px;height:44px}#zprava{font-size:1rem;padding:.2rem .8rem}}
 </style></head><body><main class="hraci"><button id="zadani" type="button"></button><div id="graf"></div><div id="dole"></div></main>
-<script src="../../js/kapi.js?v=20"></script>
+<script src="../../js/kapi.js?v=22"></script>
 <script>
 const $ = s => document.querySelector(s);
 const B = ['#ff8a1f', '#34b3e4', '#7cc04b', '#f46f9b'];
@@ -35,7 +35,7 @@ function graf(klikaci) {
 /* při hlasování se překreslí jen sloupce, aby se psaní názvů nepřerušilo */
 function sloupce() { const V = vrch(); if (+$('#osa span:last-child').textContent !== Math.floor(V / (V > 20 ? 10 : V > 10 ? 5 : 2)) * (V > 20 ? 10 : V > 10 ? 5 : 2)) return graf(G.uroven ? 2 : 1); document.querySelectorAll('.slp').forEach((s, i) => { s.querySelector('i').style.height = hl[i] / V * 88 + '%'; if (!G.uroven) s.querySelector('b').textContent = hl[i]; }); }
 let jmena = ['ano', 'ne', 'nevím', 'jiné'];
-const soucet = () => hl.reduce((a, b) => a + b, 0), zad = t => { const z = $('#zadani'); z.hidden = false; $('#otazka')?.remove(); z.innerHTML = `<span>${t}</span>`; }, zprava = t => { const z = $('#zprava'); if (z) z.textContent = t; };
+const soucet = () => hl.reduce((a, b) => a + b, 0), zad = t => { $('#zadani').hidden = false; $('#otazka')?.remove(); Kapi.zad(t); }, zprava = Kapi.hlaska;
 function nove() {
   stoji = false; const L = G.uroven; cil = null;
   if (L === 0) { if (vlastni) { $('#zadani').hidden = true; if (!$('#otazka')) $('#zadani').insertAdjacentHTML('afterend', '<input id="otazka" maxlength="70" placeholder="Sem napiš vlastní otázku" aria-label="Vlastní otázka">'); } else zad(OTAZKY[o][0]); graf(1); $('#dole').innerHTML = `<p id="zprava" aria-live="polite">Hlasovalo: ${soucet()}</p><button type="button" class="velke svetle" data-c="zpet">Vzít hlas zpátky</button><button type="button" class="velke svetle" data-c="nula">Začít znovu</button><button type="button" class="velke" data-c="dalsi">Jiná otázka</button><button type="button" class="velke" data-c="vlastni">Vlastní otázka</button>`; return; }
@@ -47,16 +47,16 @@ function nove() {
 const carky = n => { const s = Array.from({length: Math.ceil(n / 5)}, (_, i) => { const k = Math.min(5, n - i * 5); return `<g transform="translate(${i * 34})">${Array.from({length: Math.min(4, k)}, (_, j) => `<path d="M${5 + j * 6} 3V23"/>`).join('')}${k === 5 ? '<path d="M1 19L27 7"/>' : ''}</g>`; }).join(''); return `<svg viewBox="0 0 70 26" width="70" height="26" style="width:4.4rem;height:auto;display:block" fill="none" stroke="#12343a" stroke-width="2.600" stroke-linecap="round" role="img" aria-label="${n}">${s}</svg>`; };
 function ukol(d) {
   const M = moz(), p = hl.map((h, i) => [h, i]).sort((a, b) => b[0] - a[0]), kolem = n => { const s = new Set([n]); while (s.size < 4) s.add(Math.max(0, n + Kapi.nahodne(-4, 4))); return [...s]; }, [a, b] = Kapi.zamichej([0, 1, 2, 3]), [v, m] = hl[a] > hl[b] ? [a, b] : [b, a], S = soucet();
-  return [[`Kolik dětí vybralo ${M[a][2]}?`, kolem(hl[a]), hl[a], `Sloupec sahá k číslu ${hl[a]}.`], ['Co vybralo nejvíc dětí?', M.map(x => x[1]), M[p[0][1]][1], 'Je to nejvyšší sloupec.'], ['Co vybralo nejméně dětí?', M.map(x => x[1]), M[p[3][1]][1], 'Je to nejnižší sloupec.'], [`O kolik dětí víc vybralo ${M[v][2]} než ${M[m][2]}?`, kolem(hl[v] - hl[m]), hl[v] - hl[m], `${hl[v]} − ${hl[m]} = ${hl[v] - hl[m]}`], ['Kolik dětí hlasovalo dohromady?', kolem(S), S, `${hl.join(' + ')} = ${S}`], [`Kolik dětí vybralo ${M[a][2]} nebo ${M[b][2]}?`, kolem(hl[a] + hl[b]), hl[a] + hl[b], `${hl[a]} + ${hl[b]} = ${hl[a] + hl[b]}`]][d];
+  return [[`Kolik dětí vybralo ${M[a][2]}?`, kolem(hl[a]), hl[a], `Sloupec sahá k číslu ${hl[a]}.`], ['Co vybralo nejvíc dětí?', M.map(x => x[1]), M[p[0][1]][1], 'Je to nejvyšší sloupec.'], ['Co vybralo nejméně dětí?', M.map(x => x[1]), M[p[3][1]][1], 'Je to nejnižší sloupec.'], [`O kolik dětí víc vybralo ${M[v][2]} než ${M[m][2]}?`, kolem(hl[v] - hl[m]), hl[v] - hl[m], `${hl[v]} − ${hl[m]} = ${hl[v] - hl[m]}`], ['Kolik dětí hlasovalo dohromady?', kolem(S), S, `${hl.join(' + ')} = ${S}`], [`Kolik dětí vybralo ${M[Math.min(a, b)][2]} nebo ${M[Math.max(a, b)][2]}?`, kolem(hl[a] + hl[b]), hl[a] + hl[b], `${hl[a]} + ${hl[b]} = ${hl[a] + hl[b]}`]][d];
 }
 document.querySelector('.hraci').addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b || stoji) return; const d = b.dataset;
-  if (d.i) { if (soucet() >= 160) return; hl[d.i]++; historie.push(+d.i); Kapi.zvuk('plop'); sloupce(); return zprava(`Hlasovalo: ${soucet()}`); }
+  if (d.i) { if (soucet() >= 160) return; hl[d.i]++; historie.push(+d.i); Kapi.zvuk('plop'); sloupce(); return zprava(`Hlasovalo: ${soucet()}`, ''); }
   if (d.p) { const i = +d.p; hl[i] = Math.max(0, Math.min(vrch(), hl[i] + +d.d)); Kapi.zvuk('klik'); sloupce(); return zprava(''); }
-  if (d.c === 'zpet') { if (historie.length) { hl[historie.pop()]--; Kapi.zvuk('klik'); sloupce(); zprava(`Hlasovalo: ${soucet()}`); } return; }
+  if (d.c === 'zpet') { if (historie.length) { hl[historie.pop()]--; Kapi.zvuk('klik'); sloupce(); zprava(`Hlasovalo: ${soucet()}`, ''); } return; }
   if (d.c === 'nula' || d.c === 'dalsi' || d.c === 'vlastni') { hl = [0, 0, 0, 0]; historie = []; if (d.c === 'dalsi') { if (!vlastni) o = (o + 1) % OTAZKY.length; vlastni = false; } if (d.c === 'vlastni') vlastni = true; Kapi.zvuk('klik'); nove(); if (d.c === 'vlastni') $('#otazka').focus(); return; }
-  const beh = G.beh; if (d.c === 'ok') { const i = hl.findIndex((h, i) => h !== cil[i]); if (i >= 0) { Kapi.zvuk('ne'); return zprava(`Podívej se na ${moz()[i][2]}. Sloupec je ${hl[i] < cil[i] ? 'moc nízký' : 'moc vysoký'}.`); } stoji = true; zprava('Graf sedí s tabulkou.'); if (!G.bod()) { await Kapi.pockej(1700); if (beh === G.beh) nove(); } return; }
-  if (d.v) { if (d.v !== String(u[2])) { b.disabled = true; Kapi.zvuk('ne'); return zprava('Podívej se do grafu ještě jednou.'); } stoji = true; zprava(`Ano. ${u[3]}`); if (!G.bod()) { await Kapi.pockej(2200); if (beh === G.beh) nove(); } }
+  const beh = G.beh; if (d.c === 'ok') { const i = hl.findIndex((h, i) => h !== cil[i]); if (i >= 0) { Kapi.zvuk('ne'); return zprava(`Podívej se na ${moz()[i][2]}. Sloupec je ${hl[i] < cil[i] ? 'moc nízký' : 'moc vysoký'}.`); } stoji = true; zprava('Graf sedí s tabulkou.'); if (!G.bod()) { await Kapi.dorec(1700); if (beh === G.beh) nove(); } return; }
+  if (d.v) { if (d.v !== String(u[2])) { b.disabled = true; Kapi.zvuk('ne'); return zprava('Podívej se do grafu ještě jednou.'); } stoji = true; zprava(`Ano. ${u[3]}`, /Je to/.test(u[3]) ? `Ano. ${u[3]}` : 'Ano, přesně tak.'); if (!G.bod()) { await Kapi.dorec(2200); if (beh === G.beh) nove(); } }
 });
 document.addEventListener('input', e => { if (e.target.dataset.j) jmena[e.target.dataset.j] = e.target.value; });
 Kapi.hra({id: 'pruzkum', nazev: 'Třídní průzkum', svet: 'skola', kol: [0, 6, 4], urovne: ['hlasování', 'čti graf', 'postav graf'], start(g) { G = g; hl = [0, 0, 0, 0]; historie = []; rada = []; o = 0; vlastni = false; nove(); }});

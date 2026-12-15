@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=20">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=22">
 <style>
 body.hra{background:linear-gradient(#2d3a66,#56679c)}.hraci{display:grid;grid-template:auto minmax(0,1fr) auto/1fr;gap:.6rem;padding:.75rem 1rem 1rem;justify-items:center;overflow:hidden}#zadani{border:0;background:#fff;border-radius:1.4rem;padding:.5rem 1.25rem;font:800 clamp(1.15rem,2.3vw,1.9rem)/1.2 var(--nadpis);display:flex;gap:.75rem;align-items:center;justify-content:center;color:var(--ink);text-wrap:balance}#zadani .ik{flex:none}#zprava{margin:0;background:#ffffffd8;border-radius:1.1rem;padding:.4rem 1.2rem;font:600 clamp(1.1rem,1.6vw,1.4rem)/1.35 var(--text);text-align:center;max-width:60rem}#zprava:empty{visibility:hidden}.od{border:0;border-radius:1.2rem;background:#fff;color:var(--ink);font:700 clamp(1.1rem,1.6vw,1.45rem)/1.25 var(--text);padding:.8rem 1.2rem;box-shadow:0 .3rem 0 #12343a40;min-height:3.4rem;text-align:left}.od.ano{background:#cdf5bf}.od.ne{opacity:.45}.od:disabled{cursor:default}
 #stred{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:1.5rem;align-items:center;justify-items:center;width:min(100%,78rem);min-height:0;height:100%}#hrad{width:100%;height:100%;max-height:26rem;min-height:0}
@@ -11,7 +11,7 @@ body.hra{background:linear-gradient(#2d3a66,#56679c)}.hraci{display:grid;grid-te
 @media(max-aspect-ratio:1/1){#stred{grid-template:minmax(0,1fr) auto/1fr;gap:.5rem}#hrad{max-height:26vh}}
 @media(max-height:500px){.hraci{padding:.35rem .7rem;gap:.25rem}#zprava{font-size:1rem;padding:.15rem .8rem}.od{padding:.35rem .9rem;min-height:44px;font-size:1.05rem}#dole .velke{min-height:44px;padding-block:.2rem}}@media(max-height:500px){#stred{gap:.8rem}.rec{gap:.4rem}#heslo{min-height:2.6rem;padding:.2rem .8rem;font-size:1.3rem}.dil{min-height:44px;padding:.1rem .7rem;font-size:1.05rem}#dily{gap:.35rem}.zpr{padding:.4rem 1rem;font-size:1.1rem}.rec .velke{min-height:44px;padding-block:.2rem}}
 </style></head><body><main class="hraci"><button id="zadani" type="button"></button><div id="stred"><svg id="hrad" viewBox="0 0 300 290" aria-hidden="true"></svg><div class="rec"></div></div><div id="dole"><p id="zprava" aria-live="polite"></p></div></main>
-<script src="../../js/kapi.js?v=20"></script>
+<script src="../../js/kapi.js?v=22"></script>
 <script>
 const $ = s => document.querySelector(s);
 /* díly hesla: dobré jsou náhodná slova, špatné se dají snadno uhodnout */
@@ -26,7 +26,7 @@ const ZPRAVY = [
 /* [údaj, 1 = jen pro rodinu, proč] */
 const UDAJE = [['adresa domů', 1, 'Adresu cizím lidem na internetu nepiš.'], ['oblíbené zvíře', 0, 'Podle oblíbeného zvířete tě nikdo nenajde.'], ['heslo do hry', 1, 'Heslo neříkej ani nejlepšímu kamarádovi.'], ['kreslený obrázek draka', 0, 'Obrázek draka o tobě nic nevyzradí.'], ['telefonní číslo', 1, 'Číslo dávej jen lidem, které osobně znáš.'], ['co mě baví ve škole', 0, 'Klidně, jen nepiš, do které školy chodíš.'], ['že jedeme na dovolenou a byt je prázdný', 1, 'Zloděj by měl radost. Pochlub se až po návratu.'], ['fotka kamarádky bez dovolení', 1, 'Nejdřív se zeptej. Na fotce je ona, proto rozhoduje ona.'], ['recept na bábovku', 0, 'Recept můžeš sdílet s celým světem.'], ['datum narození a celé jméno', 1, 'Z toho se dá o tobě zjistit hodně dalšího.']];
 let G, u, stoji, vybrano, dily, fronta = [];
-const zad = t => $('#zadani').innerHTML = `<span>${t}</span>`, zprava = t => $('#zprava').textContent = t, R = h => $('.rec').innerHTML = h;
+const zad = Kapi.zad, zprava = Kapi.hlaska, R = h => $('.rec').innerHTML = h;
 /* pevnost roste s každým splněným úkolem */
 function hrad(n = G.hotovo) {
   const f = n / G.kol, rad = Math.round(1 + f * 7), V = 24; let t = '<circle cx="250" cy="44" r="24" fill="#ffe9a6"/><path d="M0 262h300v28H0z" fill="#3c8a4d"/>';
@@ -40,10 +40,10 @@ function nove() {
   stoji = false; zprava(''); hrad(); const L = G.uroven;
   if (L === 0) { vybrano = []; dily = Kapi.zamichej([...Kapi.zamichej(SLOVA).slice(0, 5).map(s => [s]), ...Kapi.zamichej(SPATNE).slice(0, 4)]); zad('Slož silné heslo ze čtyř dílů, které nikdo neuhodne.'); R(`<div id="heslo"></div><div id="sila"><i></i></div><div id="dily">${dily.map((d, i) => `<button type="button" class="dil" data-d="${i}" aria-pressed="false">${d[0]}</button>`).join('')}</div><button type="button" class="velke" data-ok="1" style="justify-self:start">Zamknout bránu</button>`); return sila(); }
   if (!fronta.length) fronta = Kapi.zamichej(L === 1 ? ZPRAVY : UDAJE); u = fronta.pop();
-  if (L === 1) { zad('Pustíš zprávu dovnitř, nebo je to podvod?'); R(`<p class="zpr"><b>Od: ${u[0]}</b>${u[1]}</p><div class="dve"><button type="button" class="od" data-o="0">V pořádku</button><button type="button" class="od" data-o="1">Podvod</button></div>`); }
-  else { zad('Můžu to napsat na internet?'); R(`<p class="zpr vel">${u[0]}</p><div class="dve"><button type="button" class="od" data-o="0">Klidně, to nevadí</button><button type="button" class="od" data-o="1">Ne, to si nechám</button></div>`); }
+  if (L === 1) { zad('Pustíš zprávu dovnitř, nebo je to podvod?', u[1].replace(/ bal1k.*/, '.')); R(`<p class="zpr"><b>Od: ${u[0]}</b>${u[1]}</p><div class="dve"><button type="button" class="od" data-o="0">V pořádku</button><button type="button" class="od" data-o="1">Podvod</button></div>`); }
+  else { zad('Můžu to napsat na internet?', u[0] + '.'); R(`<p class="zpr vel">${u[0]}</p><div class="dve"><button type="button" class="od" data-o="0">Klidně, to nevadí</button><button type="button" class="od" data-o="1">Ne, to si nechám</button></div>`); }
 }
-async function dal(ms) { stoji = true; const beh = G.beh, konec = G.bod(); hrad(); if (!konec) { await Kapi.pockej(ms); if (beh === G.beh) nove(); } }
+async function dal(ms) { stoji = true; const beh = G.beh, konec = G.bod(); hrad(); if (!konec) { await Kapi.dorec(ms); if (beh === G.beh) nove(); } }
 $('#stred').onclick = e => {
   const b = e.target.closest('button'); if (!b || stoji || b.disabled) return; const d = b.dataset;
   if (d.d) { const i = +d.d; if (vybrano.includes(i)) vybrano = vybrano.filter(x => x !== i); else { if (vybrano.length >= 4) return zprava('Čtyři díly stačí. Nejdřív jeden vrať ťuknutím.'); vybrano.push(i); } b.setAttribute('aria-pressed', vybrano.includes(i)); Kapi.zvuk('klik'); zprava(''); return sila(); }

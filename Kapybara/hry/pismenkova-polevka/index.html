@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=20">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=22">
 <style>
 body.hra{background:linear-gradient(#fff0c9,#ffd9a0)}
 .hraci{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,30%) minmax(0,1fr);gap:1rem 1.5rem;padding:1rem 1.5rem 0}
@@ -16,7 +16,7 @@ body.hra{background:linear-gradient(#fff0c9,#ffd9a0)}
 @media(max-aspect-ratio:1/1){.hraci{grid-template:auto auto minmax(0,1fr)/1fr;padding:.75rem .75rem 0}#obraz{grid-row:auto;justify-self:center;grid-template-columns:auto auto;align-items:center;padding:.5rem 1.25rem}#obraz img{width:min(40vw,24vh)}#slovo{min-height:5rem}.okno,.pis{--p:min(6rem,14.5vw)}.okno{--p:min(6rem,14.5vw,calc((100vw - 2rem)/var(--n)*.9))}#slovo{gap:min(.6rem,1.2vw)}.slab .okno{--p:min(6rem,14.5vw)}}
 @media(max-height:500px){#slovo{min-height:4rem}.hraci{padding-top:.6rem;gap:.6rem 1.25rem}}
 </style></head><body><main class="hraci"><button id="obraz" type="button" aria-label="Přečíst slovo"></button><div id="slovo"></div><div id="hrnec"><div id="hladina"></div></div></main>
-<script src="../../js/kapi.js?v=20"></script>
+<script src="../../js/kapi.js?v=22"></script>
 <script>
 const $ = s => document.querySelector(s);
 /* [obrázek, slovo po slabikách, jak se řekne]; písmena se skládají velká tiskací */

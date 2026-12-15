@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=20">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=22">
 <style>
 body.hra{background:linear-gradient(#f5e6ff,#d5b8f0)}
 .hraci{display:grid;grid-template:auto minmax(0,1fr) auto/1fr;gap:.6rem;padding:.75rem 1rem 1rem;justify-items:center;overflow:hidden}
@@ -13,13 +13,13 @@ body.hra{background:linear-gradient(#f5e6ff,#d5b8f0)}
 @media(max-aspect-ratio:1/1){#stul{grid-template:minmax(0,1.2fr) auto/1fr;gap:.6rem}.tip i{width:1.5rem;height:1.5rem}.tip{padding:.4rem .6rem}}
 @media(max-height:500px){.hraci{padding:.35rem .7rem;gap:.25rem}#vysl{gap:.35rem}.rad>i{width:2rem;height:2rem}.rad>div{height:1.7rem}.tip{min-height:44px;padding:.2rem .8rem}.tip i{width:1.4rem;height:1.4rem}#zprava{font-size:1rem;padding:0}#dole{gap:.25rem .7rem}#dole .velke{min-height:44px;padding-block:.2rem}}
 </style></head><body><main class="hraci"><button id="zadani" type="button"></button><div id="stul"><svg id="pyt" viewBox="0 0 320 340" aria-hidden="true"></svg><div id="vysl"></div></div><div id="dole"></div></main>
-<script src="../../js/kapi.js?v=20"></script>
+<script src="../../js/kapi.js?v=22"></script>
 <script>
 const $ = s => document.querySelector(s);
 /* barva: [odstín, 4. pád jednotného čísla, 2. pád množného čísla] */
 const BARVY = {c: ['#e23b3b', 'červenou', 'červených'], m: ['#2f7fe0', 'modrou', 'modrých'], z: ['#ffc81f', 'žlutou', 'žlutých'], l: ['#3fae5a', 'zelenou', 'zelených']}, KLICE = Object.keys(BARVY);
 let G, pyt, u, stoji, poc, celkem, skryty, tahu;
-const zad = t => $('#zadani').innerHTML = `<span>${t}</span>`, zprava = t => $('#zprava').textContent = t, kulic = k => `<i style="--b:${BARVY[k][0]}"></i>`, druhy = () => [...new Set(u.barvy)];
+const zad = Kapi.zad, zprava = Kapi.hlaska, kulic = k => `<i style="--b:${BARVY[k][0]}"></i>`, druhy = () => [...new Set(u.barvy)];
 /* pytlík je průhledný, když se má vidět dovnitř */
 function kresli() {
   const M = [[110, 280], [160, 290], [210, 280], [85, 240], [135, 245], [185, 245], [235, 240], [110, 203], [160, 206], [210, 203], [135, 168], [185, 168]];
@@ -39,10 +39,10 @@ function nove() {
 }
 $('#dole').onclick = async e => {
   const b = e.target.closest('button'); if (!b || stoji) return; const beh = G.beh, L = G.uroven;
-  if (b.dataset.n) { stoji = true; if (!await tahej(+b.dataset.n)) return; stoji = false; document.querySelectorAll('.tip:not(.ne)').forEach(t => t.disabled = false); return zprava(celkem < 50 ? `Zatím ${celkem} tahů. Čím víc tahů, tím jistější odhad.` : `Už ${celkem} tahů. Který pytlík to je?`); }
+  if (b.dataset.n) { stoji = true; if (!await tahej(+b.dataset.n)) return; stoji = false; document.querySelectorAll('.tip:not(.ne)').forEach(t => t.disabled = false); return zprava(celkem < 50 ? `Zatím ${celkem} tahů. Čím víc tahů, tím jistější odhad.` : `Už ${celkem} tahů. Který pytlík to je?`, celkem < 50 ? 'Čím víc tahů, tím jistější odhad.' : 'Který pytlík to je?'); }
   if (b.dataset.t !== u.sp) { b.disabled = true; b.classList.add('ne'); Kapi.zvuk('ne'); return zprava(L === 2 ? 'Porovnej délku pruhů s počtem kuliček.' : L === 1 ? 'Podívej se, jak velká část kuliček má tuhle barvu.' : 'Podívej se do pytlíku. Kolik kuliček jaké barvy vidíš?'); }
-  stoji = true; b.classList.add('ano'); if (L === 2) { skryty = false; kresli(); zprava('Ano, je to on!'); } else { zprava('Dobrý tip. Zkusíme to.'); if (!await tahej(100)) return; zprava(L === 1 ? `Vyšlo ${poc[u.k]}. ${u.proc}` : u.proc); }
-  if (!G.bod()) { await Kapi.pockej(L === 2 ? 2000 : 3600); if (beh === G.beh) nove(); }
+  stoji = true; b.classList.add('ano'); if (L === 2) { skryty = false; kresli(); zprava('Ano, je to on!'); } else { zprava('Dobrý tip. Zkusíme to.', 'Zkusíme to.'); if (!await tahej(100)) return; zprava(L === 1 ? `Vyšlo ${poc[u.k]}. ${u.proc}` : u.proc, L === 1 ? 'Podívej se, kolikrát ta barva vyšla.' : u.proc); }
+  if (!G.bod()) { await Kapi.dorec(L === 2 ? 2000 : 3600); if (beh === G.beh) nove(); }
 };
 Kapi.hra({id: 'pytlik', nazev: 'Kouzelný pytlík', svet: 'skola', kol: [6, 4, 4], urovne: ['co vyjde?', 'ze sta tahů', 'tajný pytlík'], start(g) { G = g; nove(); }});
 </script></body></html>

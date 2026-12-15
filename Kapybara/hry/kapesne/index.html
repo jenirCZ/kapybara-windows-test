@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=20">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=22">
 <style>
 body.hra{background:linear-gradient(#fff3c9,#ffdd80)}.hraci{display:grid;grid-template:auto minmax(0,1fr) auto/1fr;gap:.6rem;padding:.75rem 1rem 1rem;justify-items:center;overflow:hidden}#zadani{border:0;background:#fff;border-radius:1.4rem;padding:.5rem 1.25rem;font:800 clamp(1.15rem,2.3vw,1.9rem)/1.2 var(--nadpis);display:flex;gap:.75rem;align-items:center;justify-content:center;color:var(--ink);text-wrap:balance}#zadani .ik{flex:none}#zprava{margin:0;background:#ffffffd8;border-radius:1.1rem;padding:.4rem 1.2rem;font:600 clamp(1.1rem,1.6vw,1.4rem)/1.35 var(--text);text-align:center;max-width:60rem}#zprava:empty{visibility:hidden}.od{border:0;border-radius:1.2rem;background:#fff;color:var(--ink);font:700 clamp(1.1rem,1.6vw,1.45rem)/1.25 var(--text);padding:.8rem 1.2rem;box-shadow:0 .3rem 0 #12343a40;min-height:3.4rem;text-align:left}.od.ano{background:#cdf5bf}.od.ne{opacity:.45}.od:disabled{cursor:default}
 #stred{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:1.5rem;align-items:center;width:min(100%,78rem);min-height:0;height:100%}
@@ -11,7 +11,7 @@ body.hra{background:linear-gradient(#fff3c9,#ffdd80)}.hraci{display:grid;grid-te
 @media(max-aspect-ratio:1/1){#stred{grid-template:auto auto/1fr;align-content:center;gap:.7rem}#ucet{padding:.6rem .8rem;gap:.4rem}.zpr img,.cil_ img{width:15vw;height:15vw}}
 @media(max-height:500px){.hraci{padding:.35rem .7rem;gap:.25rem}#zprava{font-size:1rem;padding:.15rem .8rem}.od{padding:.35rem .9rem;min-height:44px;font-size:1.05rem}#dole .velke{min-height:44px;padding-block:.2rem}}@media(max-height:500px){#stred{gap:.8rem}#ucet{gap:.3rem;padding:.4rem .9rem}.rec{gap:.35rem}.zpr{padding:.2rem 1rem;font-size:1.15rem}.zpr img{width:13vh;height:13vh}.pr>div{height:1rem}.cil_ img{height:13vh;width:13vh}}
 </style></head><body><main class="hraci"><button id="zadani" type="button"></button><div id="stred"><div id="ucet"></div><div class="rec"></div></div><p id="zprava" aria-live="polite"></p></main>
-<script src="../../js/kapi.js?v=20"></script>
+<script src="../../js/kapi.js?v=22"></script>
 <script>
 const $ = s => document.querySelector(s);
 const CILE = [['basketball', 'míč', 250], ['scooter', 'koloběžka', 330], ['skateboard', 'skateboard', 400]];
@@ -22,7 +22,7 @@ const NUTNE = [['zbozi/pastelky', 'Došly ti pastelky do výtvarky.', 45], ['gif
 /* přivýdělek: [obrázek, text, kolik] */
 const ZISKY = [['apple', 'Pomůžeš dědovi sklidit jablka?', 40], ['zvirata/pes', 'Sousedka hledá někoho, kdo jí vyvenčí psa.', 35], ['zbozi/medved', 'Na školním bazaru můžeš prodat staré hračky.', 50], ['odpad/lahev', 'Vrátíš za rodiče zálohované láhve?', 30]];
 let G, cil, dny, i, penize, radost, vydaje, stoji, u;
-const zad = t => $('#zadani').innerHTML = `<span>${t}</span>`, zprava = t => $('#zprava').textContent = t, obr = o => `<img src="../../img/${o}.webp" alt="" draggable="false">`, kc = n => `${n} Kč`;
+const zad = Kapi.zad, zprava = Kapi.hlaska, obr = o => `<img src="../../img/${o}.webp" alt="" draggable="false">`, kc = n => `${n} Kč`;
 function ucet() { const p = (n, v, m, b, t) => `<div class="pr"><span>${n}</span><div><i style="width:${Math.max(0, Math.min(100, v / m * 100))}%;--b:${b}"></i></div><span>${t}</span></div>`; $('#ucet').innerHTML = `<div class="cil_">${obr(cil[0])}<span>Šetřím na ${cil[1] === 'míč' ? 'míč' : cil[1] === 'koloběžka' ? 'koloběžku' : 'skateboard'}<br><b>${penize} / ${kc(cil[2])}</b></span></div>${p('Ušetřeno', penize, cil[2], '#3fae5a', kc(penize))}${p('Zábava', vydaje.z, 400, '#f46f9b', kc(vydaje.z))}${p('Nutné', vydaje.n, 400, '#4a90d9', kc(vydaje.n))}${p('Radost', radost, 6, '#ff8a1f', radost + ' / 6')}<div id="dny" style="--n:${dny.length}">${dny.map((_, j) => `<i class="${j < i ? 'ma' : ''}"></i>`).join('')}</div>`; }
 function nove() {
   cil = CILE[G.uroven]; penize = 0; radost = 3; vydaje = {z: 0, n: 0}; i = 0; const L = Kapi.zamichej(LAKADLA), N = Kapi.zamichej(NUTNE), Z = Kapi.zamichej(ZISKY);
@@ -30,19 +30,19 @@ function nove() {
   dny = [0, 1, 2, 3].flatMap(t => [['k'], ...Kapi.zamichej([['l', L.pop()], ...(t % 2 ? [['l', L.pop()]] : []), t < 3 ? ['n', N.pop()] : ['z', Z.pop()], ...(t < 2 ? [['z', Z.pop()]] : [])])]); ukaz();
 }
 function ukaz() {
-  stoji = false; ucet(); zprava(''); if (i >= dny.length) return konec(); const [d, x] = dny[i]; u = dny[i]; zad(`Týden ${dny.slice(0, i + 1).filter(q => q[0] === 'k').length} ze 4`);
+  stoji = false; ucet(); zprava(''); if (i >= dny.length) return konec(); const [d, x] = dny[i]; u = dny[i]; zad(`Týden ${dny.slice(0, i + 1).filter(q => q[0] === 'k').length} ze 4`, '', d === 'k' ? 'Dostáváš kapesné na tento týden.' : x[1]);
   if (d === 'k') $('.rec').innerHTML = `<p class="zpr">${obr('hry/kasicka')}Dostáváš kapesné na tento týden.</p><button type="button" class="od" data-p="150" data-t="k">Dám ho do kasičky<b>+150 Kč</b></button>`;
   if (d === 'l') $('.rec').innerHTML = `<p class="zpr">${obr(x[0])}${x[1]}</p>${[[...x[2], 2], [...x[3], 1], ['Nechám to být', 0, -1]].map(([t, c, r]) => `<button type="button" class="od" data-p="${-c}" data-r="${r}" data-t="z" ${c > penize ? 'disabled' : ''}>${t}<b>${c ? '−' + kc(c) : 'zdarma'}</b></button>`).join('')}`;
   if (d === 'n') $('.rec').innerHTML = `<p class="zpr">${obr(x[0])}${x[1]}</p><button type="button" class="od" data-p="${-x[2]}" data-t="n">Zaplatit<b>−${kc(x[2])}</b></button>`;
   if (d === 'z') $('.rec').innerHTML = `<p class="zpr">${obr(x[0])}${x[1]}</p><button type="button" class="od" data-p="${x[2]}" data-t="k">Ano, do toho<b>+${kc(x[2])}</b></button><button type="button" class="od" data-p="0" data-t="k">Dnes se mi nechce<b>0 Kč</b></button>`;
 }
 function konec() {
-  stoji = true; const ok = penize >= cil[2], rad = radost >= 2; zad('Měsíc je za tebou'); if (ok && rad) { $('.rec').innerHTML = `<p class="zpr">${obr(cil[0])}Máš ${kc(penize)} a ${cil[1]} je ${cil[1] === 'koloběžka' ? 'tvoje' : 'tvůj'}! ${vydaje.z ? `Za zábavu padlo ${kc(vydaje.z)}.` : 'A zábava byla úplně zadarmo.'}</p><button type="button" class="velke" data-koupit="1">Koupit ${cil[1] === 'koloběžka' ? 'koloběžku' : cil[1]}</button>`; return Kapi.zvuk('ok'); }
+  stoji = true; const ok = penize >= cil[2], rad = radost >= 2; zad('Měsíc je za tebou', '', ok && rad ? `Povedlo se! Máš dost peněz na ${cil[1] === 'koloběžka' ? 'koloběžku' : cil[1]}.` : ok ? 'Peníze máš, ale celý měsíc byl smutný. Zkus si dopřát aspoň levnou zábavu.' : `Peníze zatím nestačí. Nejvíc peněz odešlo na ${vydaje.z >= vydaje.n ? 'zábavu' : 'nutné věci'}. Kde by se dalo ušetřit?`); if (ok && rad) { $('.rec').innerHTML = `<p class="zpr">${obr(cil[0])}Máš ${kc(penize)} a ${cil[1]} je ${cil[1] === 'koloběžka' ? 'tvoje' : 'tvůj'}! ${vydaje.z ? `Za zábavu padlo ${kc(vydaje.z)}.` : 'A zábava byla úplně zadarmo.'}</p><button type="button" class="velke" data-koupit="1">Koupit ${cil[1] === 'koloběžka' ? 'koloběžku' : cil[1]}</button>`; return Kapi.zvuk('ok'); }
   Kapi.zvuk('ne'); $('.rec').innerHTML = `<p class="zpr">${obr(ok ? 'kapi/premysli' : cil[0])}${ok ? 'Peníze máš, ale celý měsíc byl smutný. Zkus si dopřát aspoň levnou zábavu.' : `Chybí ${kc(cil[2] - penize)}. Nejvíc peněz odešlo na ${vydaje.z >= vydaje.n ? 'zábavu' : 'nutné věci'}. Kde by se dalo ušetřit?`}</p><button type="button" class="velke" data-znovu="1">Zkusit nový měsíc</button>`;
 }
 $('.rec').onclick = async e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return; if (b.dataset.znovu) return G.znovu(); if (b.dataset.koupit) { b.disabled = true; return G.bod(); } if (stoji) return; stoji = true; const d = b.dataset, p = +d.p, beh = G.beh; penize += p; if (p < 0) vydaje[d.t] -= p; if (d.r) radost = Math.max(0, Math.min(6, radost + +d.r)); Kapi.zvuk(p > 0 ? 'ok' : 'klik'); b.classList.add('ano'); i++; ucet();
-  zprava(d.r === '2' ? 'To byla paráda! Ale v kasičce to je znát.' : d.r === '1' ? 'Levnější nápad a zábava je taky.' : d.r === '-1' ? 'Peníze zůstaly, radosti trochu ubylo.' : d.t === 'n' && penize < 0 ? 'Chybějící peníze ti půjčili rodiče. Z příštího kapesného je vrátíš.' : d.t === 'n' ? 'S nečekanými výdaji je dobré počítat předem.' : ''); await Kapi.pockej(d.r || d.t === 'n' ? 1500 : 700); if (beh === G.beh) ukaz();
+  zprava(d.r === '2' ? 'To byla paráda! Ale v kasičce to je znát.' : d.r === '1' ? 'Levnější nápad a zábava je taky.' : d.r === '-1' ? 'Peníze zůstaly, radosti trochu ubylo.' : d.t === 'n' && penize < 0 ? 'Chybějící peníze ti půjčili rodiče. Z příštího kapesného je vrátíš.' : d.t === 'n' ? 'S nečekanými výdaji je dobré počítat předem.' : ''); await (d.r || d.t === 'n' ? Kapi.dorec(1500) : Kapi.pockej(700)); if (beh === G.beh) ukaz();
 };
 Kapi.hra({id: 'kapesne', nazev: 'Kapesné na měsíc', svet: 'skola', kol: 1, urovne: ['na míč', 'na koloběžku', 'na skateboard'], start(g) { G = g; nove(); }});
 </script></body></html>

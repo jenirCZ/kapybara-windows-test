@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=20">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=22">
 <style>
 body.hra{background:linear-gradient(#e6f4ff,#bfe0f5)}
 .hraci{display:grid;grid-template:auto minmax(0,1fr) auto/1fr;gap:.6rem;padding:.75rem 1rem 1rem;justify-items:center;overflow:hidden}
@@ -11,7 +11,7 @@ body.hra{background:linear-gradient(#e6f4ff,#bfe0f5)}
 @media(max-height:500px){.hraci{padding:.35rem .7rem;gap:.25rem}#zprava{font-size:1rem;padding:0}#dole{gap:.2rem .7rem}#dole .velke{min-height:44px;padding-block:.2rem}#teplo{height:44px;width:50vw}}
 @media(max-aspect-ratio:1/1){#dole .velke{font-size:1.15rem;padding-inline:1rem;min-height:3.2rem}}
 </style></head><body><main class="hraci"><button id="zadani" type="button"></button><div id="misto" style="width:100%;min-height:0;display:grid;place-items:center"></div><div id="dole"></div></main>
-<script src="../../js/kapi.js?v=20"></script>
+<script src="../../js/kapi.js?v=22"></script>
 <script>
 const $ = s => document.querySelector(s);
 /* pokus: [co uděláme, teplota od, do, co se stane, jiné možnosti, proč] */
@@ -24,7 +24,7 @@ const POKUSY = [
 const VECI = [['apple-red', 1, 'V jablku je hodně vzduchu.'], ['zbozi/mic', 1, 'V míči je vzduch.'], ['zbozi/meloun', 1, 'Meloun plave, i když je velký a těžký.'], ['zbozi/brambora', 0, 'Brambora je těžší než stejné množství vody.'], ['zbozi/mrkev', 0, 'Mrkev je o trochu těžší než stejné množství vody.'], ['scissors', 0, 'Kov je mnohem těžší než voda.'], ['ice', 1, 'Led plave, protože je lehčí než voda. Proto plavou i ledovce.'], ['zbozi/hrozny', 0, 'Kulička hroznu je plná sladké šťávy, proto klesne.'], ['zbozi/citron', 1, 'Citron má tlustou kůru plnou vzduchu.'], ['zbozi/pomeranc', 1, 'Pomeranč plave. Když ho oloupeš, klesne ke dnu.'], ['magnet', 0, 'Magnet je z kovu, proto klesne.'], ['zbozi/okurka', 1, 'Okurka je o trochu lehčí než voda.']];
 const NASTAV = [['Nastav teplotu tak, aby voda zmrzla.', t => t <= -5, 'Pod 0 °C je z vody led.'], ['Nastav teplotu, při které se voda vaří.', t => t >= 100, 'Voda se vaří asi při 100 °C.'], ['Nastav teplotu příjemného koupání.', t => t >= 30 && t <= 40, 'Voda do vany má mít asi 37 °C.'], ['Nastav teplotu, při které led začne tát.', t => t >= 0 && t <= 4, 'Led taje při 0 °C.'], ['Nastav teplotu jako ve třídě.', t => t >= 18 && t <= 25, 'Ve třídě bývá asi 21 °C. Voda je při ní kapalná.'], ['Nastav zimní den, kdy se dá bruslit.', t => t <= -5, 'Aby byl led pevný, musí mrznout několik dní.']];
 let G, u, stoji, fronta = [], T = 20, led = 0, anim, posledni;
-const zad = t => $('#zadani').innerHTML = `<span>${t}</span>`, zprava = t => $('#zprava').textContent = t;
+const zad = Kapi.zad, zprava = Kapi.hlaska;
 /* nádoba: led = kolik vody je právě zmrzlé (0–1); vykresluje se podle teploty */
 function scena(cas = 0, para = 0) {
   const var_ = Math.max(0, Math.min(1, (T - 90) / 10)), hl = 250 + para * 110, b = []; for (let i = 0; i < 14; i++) { const f = (cas / 900 + i * .37) % 1; if (var_) b.push(`<circle cx="${250 + i * 137 % 220}" cy="${350 - f * (350 - hl - 8)}" r="${4 + i % 3 * 3}" fill="#fff" opacity="${var_ * .75}"/>`); }
@@ -45,16 +45,16 @@ function nove() {
   else if (L === 1) { zad('Bude to na vodě plavat, nebo klesne ke dnu?'); $('#misto').innerHTML = `<div id="nadrz"><img src="../../img/${u[0]}.webp" alt="" draggable="false"></div>`; $('#dole').innerHTML = '<p id="zprava" aria-live="polite"></p><button type="button" class="velke svetle" data-p="1">Bude plavat</button><button type="button" class="velke svetle" data-p="0">Klesne ke dnu</button>'; }
   else { T = 60; led = 0; nadoba(); zad(u[0]); $('#dole').innerHTML = '<p id="zprava" aria-live="polite">Posouvej teploměrem.</p><input id="teplo" type="range" min="-25" max="100" value="60" aria-label="Teplota"><button type="button" class="velke" data-h="1">Hotovo</button>'; smycka(performance.now()); }
 }
-async function dal(ms) { stoji = true; const beh = G.beh; if (!G.bod()) { await Kapi.pockej(ms); if (beh === G.beh) nove(); } }
+async function dal(ms) { stoji = true; const beh = G.beh; if (!G.bod()) { await Kapi.dorec(ms); if (beh === G.beh) nove(); } }
 $('#dole').addEventListener('input', e => { if (e.target.id === 'teplo' && !stoji) { T = +e.target.value; zprava(''); } });
 $('#dole').onclick = async e => {
   const b = e.target.closest('button'); if (!b || stoji) return; const beh = G.beh, ano = b.dataset.o === u[3] || b.dataset.p === String(u[1]);
-  if (b.dataset.h) { if (u[1](T)) { zprava(`Ano. ${u[2]}`); return dal(2600); } Kapi.zvuk('ne'); return zprava(`Teď je ${Math.round(T)} °C. To není ono.`.replace('-', '−')); }
+  if (b.dataset.h) { if (u[1](T)) { zprava(`Ano. ${u[2]}`); return dal(2600); } Kapi.zvuk('ne'); return zprava(`Teď je ${Math.round(T)} °C. To není ono.`.replace('-', '−'), 'To není ono. Zkus jinou teplotu.'); }
   /* i špatný tip je v pořádku, pokus ukáže, jak to je; úkol se ale ještě jednou vrátí */
-  stoji = true; document.querySelectorAll('#dole button').forEach(x => x.disabled = true); b.classList.add(ano ? 'ano' : 'ne'); zprava('Zkusíme to…');
+  stoji = true; document.querySelectorAll('#dole button').forEach(x => x.disabled = true); b.classList.add(ano ? 'ano' : 'ne'); zprava('Zkusíme to…', '');
   if (b.dataset.o) { const z = performance.now(), [od, do_] = [u[1], u[2]]; while (performance.now() - z < 3600) { const f = (performance.now() - z) / 3600; T = od + (do_ - od) * f; await Kapi.pockej(40); if (beh !== G.beh) return; } T = do_; await Kapi.pockej(900); }
   else { Kapi.zvuk('plop'); const i = $('#nadrz img'); i.style.top = u[1] ? '33%' : '84%'; await Kapi.pockej(1500); if (beh !== G.beh) return; if (u[1]) i.classList.add('houpe'); }
-  if (beh !== G.beh) return; zprava(`${ano ? 'Tvůj tip vyšel.' : 'Dopadlo to jinak než tvůj tip.'} ${b.dataset.o ? u[5] : u[2]}`); if (ano) return dal(3400); Kapi.zvuk('ne'); fronta.unshift(u); await Kapi.pockej(3800); if (beh === G.beh) nove();
+  if (beh !== G.beh) return; zprava(`${ano ? 'Tvůj tip vyšel.' : 'Dopadlo to jinak než tvůj tip.'} ${b.dataset.o ? u[5] : u[2]}`); if (ano) return dal(3400); Kapi.zvuk('ne'); fronta.unshift(u); await Kapi.dorec(3800); if (beh === G.beh) nove();
 };
 Kapi.hra({id: 'led-voda-para', nazev: 'Led, voda, pára', svet: 'skola', kol: [5, 6, 5], urovne: ['co se stane?', 'plave, neplave', 'nastav teplotu'], start(g) { G = g; fronta = []; nove(); }});
 </script></body></html>

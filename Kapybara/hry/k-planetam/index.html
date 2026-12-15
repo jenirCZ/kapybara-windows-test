@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=20">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=22">
 <style>
 body.hra{background:#0b1030}
 .hraci{display:grid;grid-template:auto minmax(0,1fr) auto/1fr;gap:.6rem;padding:.75rem 1rem 1rem;justify-items:center;overflow:hidden;background:radial-gradient(circle at 15% 25%,#fff 0 .08rem,#0000 .12rem),radial-gradient(circle at 72% 62%,#fff 0 .1rem,#0000 .14rem),radial-gradient(circle at 42% 78%,#ffe9a8 0 .08rem,#0000 .12rem),radial-gradient(circle at 88% 18%,#fff 0 .08rem,#0000 .12rem),linear-gradient(#131a47,#0b1030);background-size:17rem 13rem,23rem 19rem,29rem 23rem,19rem 17rem,auto}
@@ -15,7 +15,7 @@ body.hra{background:#0b1030}
 @media(max-aspect-ratio:1/1){#vyber{gap:1rem;display:grid;grid-template-columns:repeat(2,auto)}.pl img{width:min(22vh,36vw);height:min(22vh,36vw)}#letec{width:26vw}#rada{flex-wrap:wrap;height:60%;justify-content:center;gap:.6rem .5rem;align-content:center}#rada>img{height:24vw;margin:0}.slot{flex:0 0 20vw;margin-bottom:1rem}#zasoba{height:40%}.p img{width:15vw;height:15vw}}
 @media(max-height:500px){.hraci{padding:.35rem .7rem;gap:.25rem}#zprava{font-size:1rem}#dole .velke{min-height:44px;padding-block:.2rem}}
 </style></head><body><main class="hraci"><button id="zadani" type="button"></button><div id="plocha"></div><div id="dole"></div></main>
-<script src="../../js/kapi.js?v=20"></script>
+<script src="../../js/kapi.js?v=22"></script>
 <script>
 const $ = s => document.querySelector(s);
 /* planety v pořadí od Slunce: [název, hádanky, zajímavost] */
@@ -29,7 +29,7 @@ const PORADI = Object.keys(PL), obr = k => `<img src="../../img/planety/${k}.web
 /* den a noc: úhel našeho místa; 180 = přímo proti Slunci, Země se točí proti směru hodin */
 const CAS = [['poledne', 180, 'Otoč Zemi tak, aby u nás bylo poledne.', 'V poledne jsme natočení přímo ke Slunci.'], ['půlnoc', 0, 'Otoč Zemi tak, aby u nás byla půlnoc.', 'O půlnoci jsme na straně odvrácené od Slunce.'], ['ráno', 90, 'Otoč Zemi tak, aby u nás svítalo.', 'Ráno se otáčíme ze stínu do světla.'], ['večer', 270, 'Otoč Zemi tak, aby u nás zapadalo Slunce.', 'Večer se otáčíme ze světla do stínu.']];
 let G, u, stoji, fronta = [], uhel, sel, taham = null, chyb;
-const zad = t => $('#zadani').innerHTML = `<span>${t}</span>`, zprava = t => { const z = $('#zprava'); if (z) z.textContent = t; };
+const zad = Kapi.zad, zprava = Kapi.hlaska;
 function nove() {
   stoji = false; sel = null; chyb = 0; const L = G.uroven;
   if (L === 0) { if (!fronta.length) fronta = Kapi.zamichej(PORADI); u = fronta.pop(); zad(Kapi.vyber(PL[u][1])); $('#plocha').innerHTML = `<div id="vyber">${Kapi.zamichej([u, ...Kapi.zamichej(PORADI.filter(k => k !== u)).slice(0, 3)]).map(k => `<button type="button" class="pl" data-k="${k}">${obr(k)}<span>${PL[k][0]}</span></button>`).join('')}</div><img id="letec" src="../../img/kapi/astronaut.webp" alt="Buřtík astronaut">`; $('#dole').innerHTML = '<p id="zprava" aria-live="polite"></p>'; }
@@ -51,7 +51,7 @@ $('#plocha').addEventListener('pointerdown', e => { if (G.uroven === 2 && !stoji
 addEventListener('pointermove', e => { if (!taham || taham[0] !== e.pointerId || stoji) return; const [x, y] = zeme.stred(); uhel = ((Math.atan2(-(e.clientY - y), e.clientX - x) * 180 / Math.PI - taham[1]) % 360 + 360) % 360; zeme(); });
 for (const k of ['pointerup', 'pointercancel']) addEventListener(k, () => taham = null); addEventListener('resize', () => G && G.uroven === 2 && zeme());
 addEventListener('keydown', e => { const d = {ArrowLeft: 10, ArrowRight: -10}[e.key]; if (d && G.uroven === 2 && !stoji) { uhel = (uhel + d + 360) % 360; zeme(); } });
-async function dal(ms) { const beh = G.beh; stoji = true; if (!G.bod()) { await Kapi.pockej(ms); if (beh === G.beh) nove(); } }
+async function dal(ms) { const beh = G.beh; stoji = true; if (!G.bod()) { await Kapi.dorec(ms); if (beh === G.beh) nove(); } }
 $('#dole').onclick = () => { if (G.uroven !== 2 || stoji || !$('#ok')) return; if (rozdil(uhel, u[1]) <= 25) { uhel = u[1]; zeme(); zprava(u[3]); dal(2800); } else { Kapi.zvuk('ne'); zprava(u[1] % 180 ? (rozdil(uhel, u[1] + 180) < 45 ? 'Tady je to naopak. Šipka ukazuje, kterým směrem se Země točí.' : 'Domeček má stát na hranici světla a stínu.') : u[1] ? 'Domeček má být natočený přímo ke Slunci.' : 'Domeček má být na straně odvrácené od Slunce.'); } };
 $('#plocha').addEventListener('click', e => {
   const b = e.target.closest('.pl'), s = e.target.closest('.slot'); if (stoji) return; if (s && sel && G.uroven === 1) return pust(sel, s); if (!b || b.classList.contains('ne')) return; const k = b.dataset.k;
