@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=18">
+<style>
+body.hra{background:linear-gradient(#fff1d6,#ffdca8)}
+.hraci{display:grid;grid-template:minmax(0,1fr) auto auto/1fr;gap:.6rem;padding:.75rem 1rem 1rem;justify-items:center;align-items:center;overflow:hidden}
+#zadani{border:0;background:#fff;border-radius:1.4rem;padding:.5rem 1.25rem;font:800 clamp(1.15rem,2.3vw,1.9rem)/1.2 var(--nadpis);display:flex;gap:.75rem;align-items:center;justify-content:center;color:var(--ink);text-wrap:balance}#zadani .ik{flex:none}#zadani{max-width:62rem}
+.kniha_{position:relative;height:100%;max-height:100%;aspect-ratio:16/9;max-width:100%;border-radius:1.6rem;overflow:hidden;box-shadow:0 .5rem 0 #b9773f60;container-type:size;background:linear-gradient(#bfe9fb 0 55%,#8fd06f 55%)}.kniha_>*{position:absolute}.kniha_ img{object-fit:contain;object-position:50% 100%;animation:vejde .5s}@keyframes vejde{0%{transform:translateY(8%);opacity:0}}
+.kniha_.les{background:linear-gradient(#a5dcc0 0 50%,#4f9a4c 50%)}.kniha_.voda{background:linear-gradient(#bfe9fb 0 40%,#8fd06f 40% 52%,#3fa9c9 52%)}.kniha_.dest{background:linear-gradient(#7e93a8 0 55%,#5f9a5b 55%)}.kniha_.pokoj{background:linear-gradient(#ffe2b8 0 68%,#c98d55 68%)}.kniha_.oslava{background:linear-gradient(#ffd3e4 0 62%,#f3a0bd 62%)}.kniha_.cela{background:linear-gradient(90deg,#e9c48f,#f7e3c0 30% 70%,#e9c48f)}.kniha_.cela>img{inset:0;width:100%;height:100%;object-fit:contain}
+.kapka{width:.6cqw;height:7cqh;border-radius:1cqw;background:#cfe6f7;opacity:.8}.oblouk{inset:4% 8% auto;width:84%;height:80%}
+#dole{display:flex;gap:1rem;justify-content:center;align-items:center;min-height:4.4rem}.volba{border:0;border-radius:1.4rem;background:#fff;box-shadow:0 .35rem 0 #b9773f;padding:.5rem 1.2rem;display:flex;gap:.7rem;align-items:center;font:800 clamp(1.15rem,1.9vw,1.6rem)/1.15 var(--nadpis);color:var(--ink)}.volba img{width:min(15vh,9vw);height:min(15vh,9vw);object-fit:contain}
+#poradi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;width:min(100%,76rem);align-content:center;height:100%}.ob{border:0;padding:0;background:none;position:relative;border-radius:1.2rem}.ob .kniha_{width:100%;height:auto;border-radius:1rem;pointer-events:none}.ob b{position:absolute;left:50%;top:50%;translate:-50% -50%;z-index:3;width:4.5rem;height:4.5rem;border-radius:50%;background:var(--citron);display:grid;place-items:center;font:800 2.4rem/1 var(--nadpis)}.ob.ma{opacity:.65}
+@media(max-aspect-ratio:1/1){.hraci{grid-template:auto auto auto/1fr;align-content:center}.kniha_{width:100%;height:auto}#poradi{grid-template-columns:repeat(2,minmax(0,1fr));height:auto}#dole{flex-wrap:wrap}.volba img{width:17vw;height:17vw}.volba{flex-direction:column;padding:.5rem .8rem;width:43vw}}
+@media(max-height:500px){.hraci{padding:.35rem .7rem;gap:.3rem}#dole{min-height:44px}.volba{padding:.1rem 1rem}.volba img{height:13vh;width:13vh}#dole .velke{min-height:44px;padding-block:.2rem}}
+</style></head><body><main class="hraci"><div id="obraz" style="width:100%;height:100%;min-height:0;display:grid;place-items:center"></div><button id="zadani" type="button"></button><div id="dole"></div></main>
+<script src="../../js/kapi.js?v=18"></script>
+<script>
+const $ = s => document.querySelector(s);
+/* stránka: [text, prostředí, [obrázek, zleva %, zdola %, výška %], …]; obrázek pribeh/* vyplní celou stránku */
+const K = (p, x = 8, v = 62) => ['kapi/' + p, x, 4, v];
+const PRIBEHY = [{
+  uvod: [['Buřtík se ráno probudil. Mandarinka na hlavě nebyla!', 'pokoj', ['kapi/bez-udiv', 34, 3, 78]], ['Kam se jen ztratila? Buřtík ji šel hledat.', '', ['domovy/bouda', 66, 34, 40], ['kapi/bez-klid', 14, 4, 66]]],
+  otazka: 'Kam půjde nejdřív?', volby: [
+    {n: 'k rybníku', i: 'domovy/rybnik', s: [['U rybníka seděla žába.', 'voda', ['kapi/bez-klid', 6, 4, 62], ['zvirata/zaba', 58, 6, 52]], ['Žába řekla: Tvoje mandarinka plave ve vodě!', 'voda', ['zvirata/zaba', 8, 6, 46], ['kapi/mandarinka', 62, 12, 24]]], otazka: 'Jak ji dostane z vody?', volby: [
+      {n: 'skočí do vody', i: 'kapi/plave', s: [['Žbluňk! Buřtík skočil do vody a mandarinku vylovil.', 'voda', ['kapi/plave', 26, 2, 66]]]}, {n: 'poprosí kachnu', i: 'zvirata/kachna', s: [['Kachna pro mandarinku doplavala a podala mu ji.', 'voda', ['zvirata/kachna', 40, 4, 56], ['kapi/mandarinka', 68, 44, 18], ['kapi/bez-radost', 4, 4, 60]]]}]},
+    {n: 'do lesa', i: 'priroda/smrk', s: [['V lese potkal veverku.', 'les', ['priroda/smrk', 74, 30, 66], ['kapi/bez-klid', 6, 4, 62], ['priroda/veverka', 52, 5, 50]], ['Veverka si myslela, že mandarinka je velký oříšek.', 'les', ['priroda/veverka', 18, 5, 64], ['kapi/mandarinka', 54, 8, 28]]], otazka: 'Co udělá Buřtík?', volby: [
+      {n: 'hezky poprosí', i: 'kapi/ukazuje', s: [['Buřtík řekl prosím a veverka mandarinku hned vrátila.', 'les', ['kapi/bez-radost', 10, 4, 64], ['kapi/mandarinka', 46, 26, 20], ['priroda/veverka', 64, 5, 54]]]}, {n: 'vymění ji za jablko', i: 'apple-red', s: [['Veverka dostala jablko a Buřtík svoji mandarinku.', 'les', ['kapi/bez-radost', 8, 4, 64], ['apple-red', 50, 6, 24], ['priroda/veverka', 66, 5, 54]]]}]}],
+  konec: ['Mandarinka byla zase na svém místě. A to je konec.', '', ['planety/slunce', 76, 62, 30], ['kapi/radost', 30, 3, 76]]
+}, {
+  uvod: [['Buřtík šel na výlet. Svítilo sluníčko.', '', ['planety/slunce', 74, 62, 30], ['kapi/chodec', 24, 4, 68]], ['Najednou se zatáhlo a začalo pršet!', 'dest', ['kapi/udiv', 32, 4, 70]]],
+  otazka: 'Kam se schová?', volby: [
+    {n: 'do domečku', i: 'domovy/bouda', s: [['V domečku bydlel ježek.', 'dest', ['domovy/bouda', 52, 8, 80], ['zvirata/jezek', 64, 8, 34], ['kapi/klid', 8, 4, 62]], ['Ježek se moc bál bouřky.', 'pokoj', ['zvirata/jezek', 34, 6, 62]]], otazka: 'Jak mu Buřtík pomůže?', volby: [
+      {n: 'zazpívá mu', i: 'kapi/bubnuje', s: [['Buřtík zpíval tak nahlas, že hrom nebylo slyšet.', 'pokoj', ['kapi/bubnuje', 10, 4, 74], ['zvirata/jezek', 62, 6, 48]]]}, {n: 'obejme ho', i: 'zvirata/jezek', s: [['Au! Ježek píchal. Oba se tomu zasmáli.', 'pokoj', ['kapi/udiv', 16, 4, 70], ['zvirata/jezek', 48, 6, 52]]]}]},
+    {n: 'pod houbu', i: 'vlacek/houba', s: [['Pod houbou už seděla myš.', 'dest', ['vlacek/houba', 40, 4, 92], ['zvirata/mys', 50, 4, 34], ['kapi/klid', 6, 4, 58]], ['Pro dva tam bylo málo místa.', 'dest', ['vlacek/houba', 26, 4, 94], ['zvirata/mys', 42, 4, 34]]], otazka: 'Co teď?', volby: [
+      {n: 'přitulí se', i: 'zvirata/mys', s: [['Přitulili se k sobě a bylo jim teplo.', 'dest', ['vlacek/houba', 24, 4, 94], ['kapi/radost', 24, 3, 50], ['zvirata/mys', 52, 4, 34]]]}, {n: 'roztáhne deštník', i: 'satnik/destnik', s: [['Pod velký deštník se vešli oba.', 'dest', ['satnik/destnik', 24, 34, 64], ['kapi/radost', 20, 3, 56], ['zvirata/mys', 54, 4, 38]]]}]}],
+  konec: ['Déšť přestal a na nebi se ukázala duha. A to je konec.', 'duhova', ['kapi/radost', 32, 3, 70]]
+}, {
+  uvod: [['Liška měla narozeniny a pozvala Buřtíka na oslavu.', '', ['zvirata/liska', 56, 5, 62], ['balonek_', 80, 34, 40], ['kapi/radost', 10, 4, 64]], ['Buřtík ale neměl žádný dárek.', 'pokoj', ['kapi/premysli', 32, 4, 76]]],
+  otazka: 'Co jí přinese?', volby: [
+    {n: 'upeče dort', i: 'pribeh/dort4', s: [['Buřtík zamíchal těsto.', 'cela', ['pribeh/dort2']], ['Dal dort do trouby a čekal.', 'cela', ['pribeh/dort3']]], otazka: 'Čím dort ozdobí?', volby: [
+      {n: 'jahodami', i: 'zbozi/jahody', s: [['Dort s jahodami byl krásně červený.', 'oslava', ['zbozi/jahody', 60, 8, 44], ['kapi/radost', 14, 4, 70]]]}, {n: 'čokoládou', i: 'zbozi/cokolada', s: [['Čokoláda byla úplně všude. I na čumáku!', 'oslava', ['zbozi/cokolada', 60, 8, 48], ['kapi/udiv', 14, 4, 70]]]}]},
+    {n: 'natrhá květiny', i: 'priroda/jetel', s: [['Na louce rostl krásný jetel.', '', ['priroda/jetel', 48, 5, 50], ['priroda/jetel', 66, 8, 58], ['kapi/klid', 8, 4, 62]], ['Na největší květině seděla včela.', '', ['priroda/jetel', 34, 3, 70], ['zvirata/vcela', 44, 56, 36]]], otazka: 'Co udělá Buřtík?', volby: [
+      {n: 'počká, až odletí', i: 'zvirata/vcela', s: [['Včela dopila a vesele odletěla.', '', ['kapi/klid', 16, 4, 64], ['priroda/jetel', 56, 5, 46], ['zvirata/vcela', 76, 62, 28]]]}, {n: 'vybere si jinou', i: 'priroda/jetel', s: [['Vybral si jinou květinu. Včela mu zabzučela na pozdrav.', '', ['kapi/radost', 14, 4, 66], ['priroda/jetel', 50, 5, 44], ['zvirata/vcela', 72, 48, 34]]]}]}],
+  konec: ['Liška měla velkou radost a všichni tančili. A to je konec.', 'oslava', ['zvirata/liska', 56, 5, 66], ['balonek_', 2, 40, 44], ['balonek_', 84, 44, 40], ['kapi/radost', 20, 4, 70]]
+}];
+let G, P, uzel, cesta, rada, stoji, text, vyber_, poradi;
+const IMG = (o, styl = '') => `<img src="../../img/${o === 'balonek_' ? 'zbozi/balonek' : o}.webp" alt="" draggable="false" style="${styl}">`;
+const DUHA = `<svg class="oblouk" viewBox="0 0 200 100" preserveAspectRatio="none">${['#e2533f', '#ff8a1f', '#ffd23f', '#3fae5a', '#34a3e0', '#7a56c4'].map((b, i) => `<path d="M${8 + i * 7} 100A${92 - i * 7} ${92 - i * 7} 0 0 1 ${192 - i * 7} 100" fill="none" stroke="${b}" stroke-width="7.500"/>`).join('')}</svg>`;
+const stranka = s => `<div class="kniha_ ${s[1]}">${s[1] === 'duhova' ? DUHA : ''}${s.slice(2).map(([o, x, y, v]) => x === undefined ? IMG(o) : IMG(o, `left:${x}%;bottom:${y}%;height:${v}%;width:auto;max-width:none`)).join('')}${s[1] === 'dest' ? Array.from({length: 26}, (_, i) => `<i class="kapka" style="left:${i * 37 % 100}%;top:${i * 53 % 88}%"></i>`).join('') : ''}</div>`;
+const rekni_ = t => { text = t; $('#zadani').innerHTML = `<span>${t}</span>${Kapi.ikona('zvuk')}`; Kapi.rekni(t); };
+$('#zadani').onclick = () => Kapi.rekni(text);
+function nove() { stoji = false; P = PRIBEHY[G.uroven]; uzel = P; cesta = []; rada = [...P.uvod]; vyber_ = []; dalsi(); }
+/* ukáže další stránku; když stránky dojdou, nabídne volbu, konec, nebo skládání obrázků */
+function dalsi() {
+  if (rada.length) { const s = rada.shift(); cesta.push(s); $('#obraz').innerHTML = stranka(s); rekni_(s[0]); $('#dole').innerHTML = '<button type="button" class="velke" data-d="1">Dál</button>'; return; }
+  if (uzel?.volby) { rekni_(uzel.otazka); $('#dole').innerHTML = uzel.volby.map((v, i) => `<button type="button" class="volba" data-v="${i}">${IMG(v.i)}${v.n}</button>`).join(''); return; }
+  if (uzel) { uzel = null; rada = [P.konec]; return dalsi(); }
+  /* převyprávění: první stránka, první a poslední stránka zvolené cesty a konec */
+  vyber_ = [cesta[0], cesta[2], cesta[4], cesta[5]]; poradi = 0; $('#obraz').innerHTML = `<div id="poradi">${Kapi.zamichej([0, 1, 2, 3]).map(i => `<button type="button" class="ob" data-o="${i}" aria-label="obrázek z pohádky">${stranka(vyber_[i])}</button>`).join('')}</div>`; $('#dole').innerHTML = ''; rekni_('Jak to bylo? Ťukej na obrázky popořadě.');
+}
+document.querySelector('.hraci').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b || stoji) return; const d = b.dataset;
+  if (d.d) { Kapi.zvuk('klik'); return dalsi(); }
+  if (d.v) { Kapi.zvuk('plop'); uzel = uzel.volby[d.v]; rada = [...uzel.s]; return dalsi(); }
+  if (d.o && !b.classList.contains('ma')) { if (+d.o !== poradi) { Kapi.zvuk('ne'); return Kapi.rekni(poradi ? 'To bylo až potom.' : 'Takhle pohádka nezačala.'); } b.classList.add('ma'); b.insertAdjacentHTML('beforeend', `<b>${++poradi}</b>`); Kapi.zvuk('ok'); Kapi.rekni(vyber_[poradi - 1][0]); if (poradi === 4) { stoji = true; G.bod(); } }
+});
+Kapi.hra({id: 'jiny-konec', nazev: 'Pohádka s jiným koncem', svet: 'skolka', kol: 1, urovne: ['mandarinka', 'bouřka', 'oslava'], start(g) { G = g; nove(); }});
+</script></body></html>

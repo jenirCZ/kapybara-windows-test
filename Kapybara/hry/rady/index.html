@@ -40,7 +40,8 @@ function nove() {
   } while (!dobra(rada, L === 2 ? 999 : L ? 500 : 100) || textP(pravidlo) === minule || L === 2 && rada[1] <= rada[0]);
   minule = textP(pravidlo); skryte = [L ? 4 : R(1, 4)]; kresliVlak(); prijed();
   if (!L) {
-    const spravne = rada[skryte[0]], V = new Set([spravne]); while (V.size < 4) { const x = spravne + Kapi.vyber([-10, -3, -2, -1, 1, 2, 3, 10]); if (x >= 0 && !rada.includes(x)) V.add(x); }
+    const spravne = rada[skryte[0]], V = new Set([spravne]); /* nejdřív blízká čísla, a když jich u krátké řady zbude málo, vzdálenější */
+    for (const o of [...Kapi.zamichej([-10, -3, -2, -1, 1, 2, 3, 10]), 4, 5, 6, 7, 8, 9, 11, 12]) { const x = spravne + o; if (V.size < 4 && x >= 0 && !rada.includes(x)) V.add(x); }
     $('#deska').innerHTML = `<div class="radek">${[...V].sort((x, y) => x - y).map(x => `<button type="button" class="k volba" data-x="${x}">${x}</button>`).join('')}</div>`; rekni('Které číslo patří na prázdný vagon?');
   } else { rekni(L === 1 ? 'Najdi pravidlo. Co se stane s číslem na každém dalším vagonu?' : 'Tenhle vlak má pravidlo ze dvou kroků. Najdi je.'); kresliDesku(); }
 }

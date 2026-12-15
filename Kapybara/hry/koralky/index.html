@@ -41,10 +41,11 @@ function kresli(novy = -1) {
   $('#mista').innerHTML = Array.from({length: DELKA}, (_, i) => `<span class="mis ${rada[i] ? (i === novy ? 'novy' : '') : 'prazdne'} ${!rada[i] && i === dalsi ? 'ted' : ''}" data-i="${i}">${rada[i] ? KORALKY[rada[i]] : ''}</span>`).join(''); rozmisti();
 }
 function nove() {
-  stoji = false; nalada('klid'); vlastni = G.uroven === 3; const b = Kapi.zamichej(Object.keys(KORALKY));
+  stoji = false; nalada('klid'); vlastni = G.uroven === 3; let b = Kapi.zamichej(Object.keys(KORALKY));
   if (vlastni) { druhy = b; rada = []; dalsi = 0; }
   else {
-    let v; do v = Kapi.vyber(VZORY[G.uroven]) + '|' + b.slice(0, 3).join(); while (v === minule); minule = v;
+    /* barvy se musí míchat znovu při každém pokusu, jinak by se u jediného vzoru cyklus nikdy neukončil */
+    let v; do { b = Kapi.zamichej(b); v = Kapi.vyber(VZORY[G.uroven]) + '|' + b.slice(0, 3).join(); } while (v === minule); minule = v;
     vzor = [...v.split('|')[0]].map(c => b['ABC'.indexOf(c)]); druhy = Kapi.zamichej([...new Set(vzor)]);
     dalsi = Math.max(DELKA - 4, vzor.length * 2 - 1); rada = Array.from({length: dalsi}, (_, i) => vzor[i % vzor.length]);
   }
