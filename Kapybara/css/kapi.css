@@ -11,6 +11,8 @@
 /* Všechny rozměry jsou v rem. Na projektoru a velkém panelu se zvětší kořen a s ním celý web i hry:
    do 1540 px beze změny, Full HD 1,25×, 4K panel 2,5×. Při nízkém okně (telefon naležato) se naopak zmenší. */
 html{font-size:100%;font-size:max(100%,min(1.04vw,1.95vh));scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+/* Hry se promítají a čtou ze zadní lavice: na šířku se zvětší tak, aby základní písmo mělo asi 2,4 % výšky obrazu. */
+@media(min-width:900px) and (min-height:560px) and (min-aspect-ratio:1/1){html.ve-hre{font-size:max(100%,min(1.2vw,2.45vh))}}
 /* háček u ď v nadpisovém písmu přesahuje do mezery („Pojď si“), širší mezery to srovnají */
 *{word-spacing:.13em}
 body{margin:0;background:var(--pena);color:var(--ink);font:1.125rem/1.5 var(--text);overflow-x:clip}
@@ -203,3 +205,123 @@ body.hra{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highlig
    Buřtíkovo dýchání a drobný pohyb proto necháváme, vypne se jen velký pohyb (konfety řeší kapi.js, posouvání tady). */
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.mrak{animation:none}}
 @media print{.web nav,.pata,.filtr{display:none}body{background:#fff;font-size:.75rem}}
+
+/* ---- hry na projektoru a velkém panelu: větší text tam, kde je na to místo (telefonů se netýká) ---- */
+@media(min-width:900px) and (min-height:560px) and (min-aspect-ratio:1/1){
+  body.hra .od{font-size:min(1.75rem,2.3vw);padding:.75rem 1.4rem}body.hra #zprava{font-size:min(1.5rem,2vw)}body.hra .velke{font-size:1.5rem}
+  [data-hra=slovni-druhy] #veta{font-size:min(3.2rem,4vw);min-height:5.4rem}
+  [data-hra=slovni-druhy] .ohrada h2{font-size:min(2.1rem,calc(8vw/var(--s) + 1vw))}
+  [data-hra=slovni-druhy] .ohrada small{font-size:min(1.5rem,calc(5vw/var(--s) + .6vw))}
+  [data-hra=slovni-druhy] .ohrada b{font-size:min(2.2rem,calc(7vw/var(--s) + .9vw))}
+  [data-hra=slovni-druhy] .dr{font-size:1.3rem}
+  [data-hra=detektiv] .hraci{grid-template-columns:minmax(15rem,.6fr) minmax(0,1fr)}
+  [data-hra=detektiv] #pripad h2{font-size:2rem}
+  [data-hra=detektiv] #pripad ol{font-size:min(1.65rem,1.9vw)}
+  [data-hra=detektiv] #filtry{font-size:1.3rem}
+  [data-hra=detektiv] table{font-size:min(1.5rem,1.75vw)}
+  [data-hra=naprogramuj] #ukol{font-size:1.5rem;line-height:1.35}
+  [data-hra=naprogramuj] .panel h2{font-size:1.7rem}
+  [data-hra=naprogramuj] #kolik{font-size:1.35rem}
+  [data-hra=naprogramuj] .slot b{font-size:1.3rem}
+  [data-hra=oprav-robota] #ukol{font-size:1.4rem;line-height:1.3}
+  [data-hra=oprav-robota] #kolik{font-size:1.35rem}
+  [data-hra=oprav-robota] .slot b{font-size:1.3rem}
+  [data-hra=oprav-robota] #blok{font-size:1.4rem}
+  [data-hra=kostky] #pryc{font-size:1.3rem}
+  [data-hra=malovani] .na{font-size:1.35rem}
+  [data-hra=word-pond] .te{font-size:1.35rem}
+  [data-hra=word-pond] #zadani{font-size:2.2rem}
+  [data-hra=trh] .pen{font-size:1.9rem}
+  [data-hra=trh] .pen small{font-size:1.2rem}
+  [data-hra=trh] .soucet{font-size:2rem}
+  [data-hra=trh] .soucet small{font-size:1.3rem}
+  [data-hra=trh] #pult .hlas{font-size:1.6rem}
+  [data-hra=vahy] #cisla span{font-size:1.5rem}
+  [data-hra=rady] .radek>span{font-size:1.45rem}
+  [data-hra=zuby-zupy] .hraci{align-content:center;grid-template-rows:auto auto auto;gap:4vh}
+  [data-hra=zuby-zupy] #slovo{font-size:min(17vh,13vw)}
+  [data-hra=zuby-zupy] .v{font-size:min(9.5vh,6vw)}
+  [data-hra=zuby-zupy] #rada{font-size:1.7rem}
+  [data-hra=zahony] #bMapa{font-size:1.4rem}
+  [data-hra=zahony] #klavesy button{font-size:2.1rem}
+  [data-hra=pizzerie] .rada>span:not(.zl){font-size:1.5rem}
+  [data-hra=pizzerie] #zadani{font-size:min(2.3rem,2.8vw)}
+  [data-hra=pod-hladinou] #ukol{font-size:min(2.3rem,2.9vw)}
+  [data-hra=pod-hladinou] #ted{font-size:3.2rem}
+  [data-hra=pod-hladinou] #zprava{font-size:1.5rem}
+  [data-hra=ctu-a-delam] #text{font-size:min(1.95rem,2.3vw);line-height:1.3}
+  [data-hra=na-kole] .vec{font-size:min(1.35rem,1.6vw)}
+  [data-hra=kdo-tu-bydli] .v{font-size:min(1.4rem,1.7vw)}
+  [data-hra=kdo-tu-bydli] .slot{font-size:min(1.4rem,1.7vw)}
+  [data-hra=kdo-tu-bydli] .mo{font-size:1.9rem}
+  [data-hra=k-planetam] .pl{font-size:2rem}
+  [data-hra=k-planetam] .p{font-size:1.4rem}
+  [data-hra=k-planetam] .slot{font-size:1.5rem}
+  [data-hra=vyprava-do-tela] .v{font-size:min(1.25rem,1.5vw);width:min(23vh,17vw)}
+  [data-hra=vyprava-do-tela] .org{font-size:1.7rem}
+  [data-hra=dva-brehy] .breh small{font-size:1.8rem}
+  [data-hra=dva-brehy] #pravidlo{font-size:1.7rem}
+  [data-hra=nenapal-me] .letak{font-size:min(2.5rem,3.1vw)}
+  [data-hra=nenapal-me] .zp{font-size:min(2.5rem,3.1vw);max-width:64rem}
+  [data-hra=nenapal-me] .od{font-size:min(1.9rem,2.4vw)}
+  [data-hra=nenapal-me] #stred{width:min(100%,74rem)}
+  [data-hra=kapesne] #ucet{font-size:min(1.55rem,1.8vw)}
+  [data-hra=kapesne] .pr{grid-template-columns:7.6rem minmax(0,1fr) 5.6rem}
+  [data-hra=kapesne] .zpr{font-size:min(2.1rem,2.6vw)}
+  [data-hra=pevnost] .dil{font-size:min(1.9rem,2.3vw)}
+  [data-hra=pevnost] .zpr{font-size:min(2.1rem,2.5vw)}
+  [data-hra=pevnost] .zpr.vel{font-size:min(2.6rem,3.2vw)}
+  [data-hra=pevnost] #heslo{font-size:min(2.3rem,2.6vw)}
+  [data-hra=at-the-shop] #seznam{font-size:1.8rem}
+  [data-hra=at-the-shop] #seznam img{width:4rem;height:4rem}
+  [data-hra=at-the-shop] .sl{font-size:min(2.3rem,2.8vw);padding:.8rem 1.3rem}
+  [data-hra=led-voda-para] .od{font-size:min(1.8rem,2.2vw)}
+  [data-hra=michani-barev] .tb{font-size:1.35rem}
+  [data-hra=talir] .sk{font-size:min(1.7rem,2vw)}
+  [data-hra=talir] #tal .cil{font-size:1.3rem}
+  [data-hra=talir] #pit{font-size:1.4rem}
+  [data-hra=talir] .jid{font-size:min(1.6rem,1.9vw)}
+  [data-hra=pribehove-kostky] #psani small{font-size:1.35rem}
+  [data-hra=pribehove-kostky] textarea{font-size:1.5rem}
+  [data-hra=rozbal-krychli] #zprava{font-size:1.5rem}
+  [data-hra=animak] #vpravo .velke{font-size:1.35rem}
+  [data-hra=animak] label.ry{font-size:1.3rem}
+  [data-hra=animak] .sn b{font-size:1.3rem}
+}
+
+/* ---- víc hráčů na jedné obrazovce (js/vice.js) ---- */
+.hraci-b{flex:none;display:inline-flex;align-items:center;gap:.4rem;min-height:3rem;min-width:3rem;justify-content:center;border:0;border-radius:99rem;padding:0 .8rem;background:#fff;color:var(--hlubina);box-shadow:0 .25rem 0 #0c5a6040}.hraci-b:active{transform:translateY(.1875rem)}.hraci-b b{font:800 1.5rem/1 var(--nadpis);padding-top:.25rem}.hraci-b[hidden]{display:none}
+.kolik-hracu{position:fixed;z-index:30;right:.875rem;margin-top:.6rem;background:#fff;border-radius:1.75rem;padding:1.25rem 1.4rem 1.1rem;display:grid;gap:.9rem;box-shadow:0 .6rem 2.2rem #0006;max-width:calc(100vw - 1.75rem)}
+.kolik-hracu h2{font-size:1.6rem}.kolik-hracu p{font-size:1.15rem;line-height:1.3}.kolik-hracu>div{display:grid;grid-template-columns:repeat(4,1fr);gap:.7rem}
+.kolik-hracu button{border:.25rem solid transparent;border-radius:1.25rem;background:var(--pena);padding:.7rem .7rem .4rem;display:grid;gap:.4rem;justify-items:center}.kolik-hracu button b{font:800 2rem/1 var(--nadpis)}.kolik-hracu button[aria-pressed=true]{border-color:var(--hlubina);background:var(--citron)}.kolik-hracu button:disabled{opacity:.35;cursor:default}
+.kolik-hracu span{display:flex;gap:.2rem;width:6.4rem;height:4rem;max-width:100%;border-radius:.5rem;background:var(--ink);padding:.25rem}.kolik-hracu i{flex:1;border-radius:.3rem;background:#8fd67a}.kolik-hracu i:nth-child(2){background:#ffb066}.kolik-hracu i:nth-child(3){background:#ffe06a}.kolik-hracu i:nth-child(4){background:#c9b6ff}
+.je-vice .hraci{visibility:hidden}.je-vice .lista .postup{display:none}
+.vice{position:fixed;inset:0;z-index:4;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:.5rem;background:var(--ink)}
+.cast-ram{position:relative;overflow:hidden;background:var(--c)}.cast-ram iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;display:block}
+.vice .vrstva{position:absolute;inset:0;touch-action:none;-webkit-user-select:none;user-select:none}
+.lista.cast{flex-wrap:nowrap;background:var(--c);color:var(--ink);padding:.3rem .7rem;gap:.5rem}.lista.cast img{width:2.4rem;height:2.4rem;object-fit:contain;flex:none}.lista.cast h1{font-size:1.25rem;flex:0 1 auto;margin-right:auto}.lista.cast .postup{order:0;margin:0}.lista.cast .postup i{background:#12343a30;width:.8rem;height:.8rem}.lista.cast .postup i.ma{background:var(--ink)}
+.v-casti .k-stisk{filter:brightness(.92)}.v-casti .vyhra{position:fixed}.v-casti #dvaH{display:none}
+/* drobné úpravy her pro úzkou část */
+.v-casti [data-hra=naprogramuj] #mapa{width:min(100%,46vh)}.v-casti [data-hra=oprav-robota] #mapa{width:min(100%,34vh)}
+.v-casti [data-hra=vahy] #cisla{display:grid;grid-template-columns:repeat(5,1fr)}.v-casti [data-hra=vahy] #cisla span{grid-column:1/-1;justify-content:center}.v-casti [data-hra=vahy] #cisla button{min-width:3.4rem}
+.v-casti [data-hra=detektiv] td img{width:1.6rem;height:1.6rem}.v-casti [data-hra=detektiv] #pripad .velke{min-height:2.9rem;padding-block:.3rem;font-size:1.15rem}.v-casti [data-hra=detektiv] #filtry{font-size:1rem;line-height:1.2}
+.v-casti [data-hra=slovni-druhy] .ohrada h2{font-size:1.2rem}.v-casti [data-hra=slovni-druhy] .ohrada b{font-size:1.25rem}.v-casti [data-hra=slovni-druhy] #veta{font-size:1.45rem}
+@media(max-width:600px){[data-hra=motyl] #miska{flex-wrap:wrap;justify-content:center;gap:.5rem .7rem;padding:.6rem .8rem;max-width:100%}[data-hra=motyl] #miska .sk{width:min(4.2rem,13.5vw)}}
+.v-casti [data-hra=ctu-a-delam] #pokoj{width:min(100%,50vh)}.v-casti [data-hra=ctu-a-delam] .strana{gap:.4rem;padding:.6rem .9rem}.v-casti [data-hra=ctu-a-delam] #text{font-size:1.12rem;line-height:1.3}.v-casti [data-hra=ctu-a-delam] #bedna{min-height:0;padding:.3rem}.v-casti [data-hra=ctu-a-delam] #ok{min-height:2.9rem;padding-block:.3rem}.v-casti [data-hra=ctu-a-delam] #zprava{font-size:1rem;line-height:1.2}
+@media(max-aspect-ratio:1/1){.v-casti [data-hra=detektiv] #pripad{padding:.45rem .7rem;gap:.15rem}.v-casti [data-hra=detektiv] #pripad h2{font-size:1.2rem}.v-casti [data-hra=detektiv] #pripad h2 img{height:1.8rem;width:1.8rem}.v-casti [data-hra=detektiv] #pripad ol{font-size:.95rem;line-height:1.25}
+  .v-casti [data-hra=detektiv] td button,.v-casti [data-hra=detektiv] th button{min-height:2rem;padding-block:0}.v-casti [data-hra=detektiv] td:first-child button{flex-direction:row;gap:.2rem}.v-casti [data-hra=detektiv] td img{width:1.4rem;height:1.4rem}.v-casti [data-hra=detektiv] #filtry{font-size:.9rem;min-height:2.3rem}.v-casti [data-hra=detektiv] #zprava{min-height:0}}
+.v-casti [data-hra=rady] #deska{padding:.5rem;gap:.4rem}.v-casti [data-hra=rady] .k:not(.volba){height:2.75rem}.v-casti [data-hra=rady] .radek>span{font-size:1rem}.v-casti [data-hra=rady] .radek .velke{min-height:2.9rem;padding-block:.3rem}
+.v-casti [data-hra=slovni-druhy] #druhy{display:none}.v-casti [data-hra=slovni-druhy] .w{min-height:2.75rem}.v-casti [data-hra=slovni-druhy] #zprava{font-size:1.05rem;line-height:1.25}.v-casti [data-hra=slovni-druhy] .ohrada{padding:.45rem}
+.v-casti [data-hra=k-planetam] .slot{flex-basis:min(20vw,14vh)}.v-casti [data-hra=k-planetam] #rada>img{height:min(24vw,16vh)}.v-casti [data-hra=k-planetam] .p img{width:min(15vw,9vh);height:min(15vw,9vh)}.v-casti [data-hra=k-planetam] .slot .p img{width:100%;height:100%}
+@media(min-width:440px){.v-casti [data-hra=kde-je-kapi] #plocha{--w:min(100vw - 3rem,calc((100vh - 24rem)*1.33))}}
+@media(min-aspect-ratio:1/1){.v-casti [data-hra=zahony] .hraci{--b:min(calc((100vh - 8rem)/var(--max)),calc(46vw/var(--max)));padding:.75rem;gap:1rem}.v-casti [data-hra=zahony] #klavesy{gap:.3rem}.v-casti [data-hra=zahony] #klavesy button{min-width:2.7rem;padding-inline:0}}
+.v-casti [data-hra=na-kole] #veci{grid-template-columns:repeat(3,minmax(0,1fr))}
+.v-casti [data-hra=na-kole] .vec{font-size:.85rem;line-height:1.05;padding:.2rem .1rem}.v-casti [data-hra=na-kole] .vec img{width:6.6vh;height:6.6vh}
+/* malý telefon na výšku */
+@media(max-width:430px) and (max-height:720px){
+  [data-hra=animak] .hraci{gap:.5rem;align-content:start;padding:.5rem .75rem}[data-hra=animak] .bv,[data-hra=animak] .tl{width:2.75rem;height:2.75rem}[data-hra=animak] #barvy{gap:.3rem}[data-hra=animak] #c{width:min(100cqw,40vh)}[data-hra=animak] #vpravo .velke{min-height:2.75rem;padding:.2rem .7rem;font-size:1rem}[data-hra=animak] #dole{gap:.1rem}
+  [data-hra=svacina] #krabicka{width:min(62vw,calc(24vh*1.35));padding:.4rem;gap:.35rem}[data-hra=svacina] #stul{--v:min(calc((100vw - 5rem)/4),8.4vh);gap:.35rem}[data-hra=svacina] #dole .velke{min-height:2.75rem;padding-block:.2rem}[data-hra=svacina] .hraci{gap:.45rem;padding:.5rem .75rem}
+  [data-hra=word-pond] #tun{--v:min(34vw,14.5vh);gap:.3rem 1rem}[data-hra=word-pond] .hraci{padding:.5rem;gap:.4rem}[data-hra=word-pond] .te{font-size:.95rem;padding-inline:.6rem}
+  [data-hra=rady] #deska{padding:.5rem;gap:.4rem}[data-hra=rady] .k:not(.volba){height:2.75rem}[data-hra=rady] .radek>span{font-size:1rem}
+  [data-hra=ctu-a-delam] #pokoj{width:min(100%,44vh)}[data-hra=ctu-a-delam] .strana{gap:.35rem;padding:.5rem .8rem}[data-hra=ctu-a-delam] #text{font-size:1.05rem;line-height:1.25}[data-hra=ctu-a-delam] #bedna{min-height:0;padding:.25rem}[data-hra=ctu-a-delam] #ok{min-height:2.75rem;padding-block:.2rem}[data-hra=ctu-a-delam] #zprava{font-size:.95rem;line-height:1.15}
+}

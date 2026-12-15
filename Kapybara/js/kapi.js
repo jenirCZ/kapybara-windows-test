@@ -11,10 +11,12 @@
      Kapi.rekni('text', 'cs'|'en')– řekne text Buřtíkovým hlasem (viz hlas/namluv.sh)
      Kapi.domluv()                – počká, až domluví
      Kapi.hra({id, nazev, kol, svet, urovne, start}) – lišta, postup, výhra
+     Kapi.cast                    – číslo hráče, když hra běží jen v části obrazovky (2 až 4 hráči, viz vice.js), jinak 0
      Kapi.tazeni({cil, pust})     – přetahování všeho, co má data-tah (myš, prst, víc dětí najednou)
      Kapi.nahodne(a,b), Kapi.vyber(pole), Kapi.zamichej(pole), Kapi.pockej(ms)
    ===================================================================== */
 const Kapi = (() => {
+  const dotaz = new URLSearchParams(location.search), CAST = Math.min(4, +dotaz.get('hrac') || 0);
 
   /* ---------- maskot ---------- */
   const OCI = {
@@ -116,9 +118,10 @@ const Kapi = (() => {
   const vyber = p => p[nahodne(0, p.length - 1)];
   const zamichej = p => { p = [...p]; for (let i = p.length - 1; i > 0; i--) { const j = nahodne(0, i); [p[i], p[j]] = [p[j], p[i]]; } return p; };
   const pockej = ms => new Promise(r => setTimeout(r, ms));
+  const zde = new Map();                                  // při hře více dětí si každá část pamatuje své jen do konce hry
   const pamet = {
-    cti(k, v) { try { return JSON.parse(localStorage.getItem('kapybara:' + k)) ?? v; } catch { return v; } },
-    uloz(k, v) { try { localStorage.setItem('kapybara:' + k, JSON.stringify(v)); } catch {} }
+    cti(k, v) { if (CAST && zde.has(k)) return zde.get(k); if (CAST && !['ticho', 'slovni-druhy', 'word-pond'].includes(k)) return v; try { return JSON.parse(localStorage.getItem('kapybara:' + k)) ?? v; } catch { return v; } },
+    uloz(k, v) { if (CAST) return void zde.set(k, v); try { localStorage.setItem('kapybara:' + k, JSON.stringify(v)); } catch {} }
   };
 
   /* ---------- zvuky a řeč ---------- */
@@ -137,7 +140,7 @@ const Kapi = (() => {
     vyhra:() => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => ton(f, i * .12, .24, 'triangle', .16))
   };
   function zvuk(n) {
-    if (ticho) return;
+    if (ticho || vicero()) return;
     try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); ZVUKY[n]?.(); } catch {}
   }
   /* Řeč: nahrané věty Buřtíkova hlasu jsou ve zvuk/, seznam je zvuk/hlas.json (věta → soubor).
@@ -165,7 +168,10 @@ const Kapi = (() => {
       await konec; if (moje !== rec) return;
     }
   }
-  function rekni(text, jazyk = 'cs') { if (ticho) return Promise.resolve(); umlkni(); return mluvi = prehraj(text, jazyk, rec); }
+  /* Když hraje víc dětí najednou, mluvit sám od sebe Buřtík nemůže (všichni by slyšeli všechno). Řekne jen to, na co někdo ťukne. */
+  const nahlas = () => performance.now() - tuknuto < 500;
+  let tuknuto = -1e9; if (CAST) document.addEventListener('click', e => { const b = e.target.closest('button,[role=button]'); if (b?.querySelector('[data-ik=zvuk]') || b?.id === 'zadani') tuknuto = performance.now(); }, true);
+  function rekni(text, jazyk = 'cs') { if (ticho || vicero() || CAST && !nahlas()) return Promise.resolve(); if (CAST) try { parent.Kapi_mluvi?.(window); } catch {} umlkni(); return mluvi = prehraj(text, jazyk, rec); }
   /* počká, až Buřtík domluví, nejdéle však max ms */
   const domluv = (max = 7000) => ticho ? Promise.resolve() : Promise.race([mluvi, pockej(max)]);
   if ('speechSynthesis' in window) speechSynthesis.getVoices();
@@ -177,9 +183,10 @@ const Kapi = (() => {
     ticho:'<path d="M4 9.500v5h3.500L12 18V6L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5"/>',
     cela: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
     okno: '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',
+    hraci:'<circle cx="8" cy="7.500" r="3"/><path d="M2.500 19q0-6 5.500-6t5.500 6M15.500 4.700a3 3 0 0 1 0 5.600M17 13.300q4.500.700 4.500 5.700"/>',
     znovu:'<path d="M19 12a7 7 0 1 1-2.200-5.100M19 3.500V8h-4.500"/>'
   };
-  const ikona = n => `<svg class="ik" viewBox="0 0 24 24" aria-hidden="true">${IK[n]}</svg>`;
+  const ikona = n => `<svg class="ik" viewBox="0 0 24 24" data-ik="${n}" aria-hidden="true">${IK[n]}</svg>`;
   /* ---------- tlačítka Ztlumit a Celá obrazovka (vpravo nahoře na webu i ve hrách) ---------- */
   const dok = document, koren = dok.documentElement;
   const naCelou = koren.requestFullscreen || koren.webkitRequestFullscreen;          // iPhone to neumí, tlačítko se tam neukáže
@@ -191,7 +198,7 @@ const Kapi = (() => {
   const ovladani = () => `<div class="ovladani">${tlacitka()}</div>`;
   const obnov = () => dok.querySelectorAll('.ovladani').forEach(o => o.innerHTML = tlacitka());
   function zvetsi() { try { const p = naCelou.call(koren, {navigationUI: 'hide'}); if (p) p.catch(() => {}); } catch {} }
-  function prepniZvuk() { ticho = !ticho; pamet.uloz('ticho', ticho); if (ticho) umlkni(); else zvuk('ok'); obnov(); }
+  function prepniZvuk() { ticho = !ticho; pamet.uloz('ticho', ticho); if (ticho) umlkni(); else zvuk('ok'); obnov(); if (vicero()) KapiVice.ticho(ticho); }
   function prepniCelou() { if (jeCela()) { relace.uloz(false); (dok.exitFullscreen || dok.webkitExitFullscreen).call(dok); } else { relace.uloz(true); zvetsi(); } }
   /* Prohlížeč při přechodu na jinou stránku celou obrazovku sám ukončí. Pamatujeme si ji a vrátíme při prvním ťuknutí. */
   let odchazim = false; addEventListener('pagehide', () => odchazim = true); addEventListener('pageshow', () => odchazim = false);
@@ -256,16 +263,36 @@ const Kapi = (() => {
     document.body.append(b); setTimeout(() => b.remove(), 4200);
   }
 
+  /* ---------- víc hráčů na jedné obrazovce (dělení a dotyky dělá vice.js) ---------- */
+  const SPOLECNE = ['bubny', 'dychej', 'kapi-cvici', 'pohybova-kostka', 'poslechni', 'listen', 'zvukove-pexeso', 'pruzkum', 'jiny-konec', 'pribehove-kostky', 'animak'];  // hraje celá třída společně, poslouchá se nebo se píše
+  let viceNactene; const vicero = () => !!viceNactene && typeof KapiVice !== 'undefined' && KapiVice.pocet() > 0;
+  const nactiVice = () => viceNactene ||= new Promise((ok, ne) => { const s = dok.createElement('script'); s.src = `${KOREN}js/vice.js${VERZE}`; s.onload = ok; s.onerror = ne; dok.head.append(s); });
+  const nejvic = () => innerHeight < 500 ? 1 : Math.max(1, Math.min(4, Math.floor(innerWidth / 300)));
+  /* v části: synteticky poslané prsty neumí prohlížeč „chytit“, pamatuje si je vice.js */
+  function pripravCast(api) {
+    const prsty = new Map(), P = Element.prototype;
+    P.setPointerCapture = function (i) { prsty.set(i, this); }; P.releasePointerCapture = i => { prsty.set(i, null); }; P.hasPointerCapture = function (i) { return prsty.get(i) === this; };
+    window.KapiCast = {prsty, umlkni, uroven: u => api.nastavUroven(u), znovu: () => api.znovu(), ticho: t => { ticho = t; if (t) umlkni(); }};
+  }
+
   function hra({id, nazev, kol = 8, svet = 'skolka', urovne = [], zadani = '', start}) {
-    document.body.classList.add('hra'); nacti('pohar');
+    document.documentElement.classList.add('ve-hre'); document.body.dataset.hra = id; document.body.classList.add('hra'); nacti('pohar');
     document.title = nazev + ' – Kapybara';
-    let hotovo = 0, uroven = Math.min(pamet.cti('uroven:' + id, 0), Math.max(0, urovne.length - 1));
+    let hotovo = 0, uroven = Math.min(CAST ? +dotaz.get('u') || 0 : pamet.cti('uroven:' + id, 0), Math.max(0, urovne.length - 1));
+    const spolu = !CAST && !SPOLECNE.includes(id);
     const lista = document.createElement('header'); lista.className = 'lista';
     lista.innerHTML = `<a class="kul" href="../../${svet}.html" aria-label="Zpátky na výběr her">${ikona('zpet')}</a>
       <h1>${nazev}</h1>
       ${urovne.length ? `<div class="urovne" role="group" aria-label="Obtížnost">${urovne.map((u, i) => `<button type="button" data-u="${i}">${u}</button>`).join('')}</div>` : ''}
       <div class="postup" role="img" aria-label="Postup"></div>
+      ${spolu ? `<button class="hraci-b" type="button" id="bZnovu" hidden aria-label="Nová hra pro všechny" title="Nová hra pro všechny">${ikona('znovu')}</button>
+      <button class="hraci-b" type="button" id="bHraci" aria-haspopup="true" aria-expanded="false" aria-label="Počet hráčů" title="Počet hráčů">${ikona('hraci')}<b>1</b></button>` : ''}
       ${ovladani()}`;
+    if (CAST) {
+      const [zv, jm, barva] = [['zaba', 'Žába', '#8fd67a'], ['liska', 'Liška', '#ffb066'], ['kachna', 'Kachna', '#ffe06a'], ['mys', 'Myška', '#c9b6ff']][CAST - 1];
+      koren.classList.add('v-casti'); lista.className = 'lista cast'; lista.style.setProperty('--c', barva);
+      lista.innerHTML = `<img src="${KOREN}img/zvirata/${zv}.webp" alt=""><h1>${jm}</h1><div class="postup" role="img" aria-label="Postup"></div>`;
+    }
     document.body.prepend(lista);
     const $ = s => lista.querySelector(s);
     const kresli = () => {
@@ -280,13 +307,16 @@ const Kapi = (() => {
       get uroven() { return uroven; }, get hotovo() { return hotovo; },
       /* zavolej po správně splněném kole; vrací true, když hra skončila */
       bod() {
+        if (vicero()) return false;
         hotovo++; kresli(); zvuk('ok');
         if (hotovo < api.kol) return false;
         const v = pamet.cti('hotovo', {}); v[id] = (v[id] || 0) + 1; pamet.uloz('hotovo', v);
         const beh = api.beh; setTimeout(async () => { await domluv(); if (beh === api.beh) vyhra(); }, 900); return true;
       },
-      nastavUroven(u) { uroven = u; pamet.uloz('uroven:' + id, u); spust(); }, znovu: spust
+      nastavUroven(u) { uroven = u; pamet.uloz('uroven:' + id, u); if (vicero()) { kresli(); KapiVice.uroven(u); } else spust(); }, znovu: spust
     };
+    if (CAST) pripravCast(api);
+    if (spolu) pocetHracu(lista, () => uroven, api);
     function vyhra() {
       zvuk('vyhra'); konfety(); rekni('Hotovo! Buřtík má z tebe radost.');
       const d = document.createElement('div'); d.className = 'vyhra'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Hotovo');
@@ -294,7 +324,7 @@ const Kapi = (() => {
       d.innerHTML = `<div>${foto('pohar')}<h2>Hotovo!</h2><p>Buřtík má z tebe radost.</p>
         ${dalsi ? `<button class="velke" type="button" id="vDalsi">Zkusit těžší: ${urovne[uroven + 1]}</button>` : ''}
         <button class="velke ${dalsi ? 'svetle' : ''}" type="button" id="vZnovu">Hrát znovu</button>
-        <a class="velke svetle" href="../../${svet}.html">Jiná hra</a></div>`;
+        ${CAST ? '' : `<a class="velke svetle" href="../../${svet}.html">Jiná hra</a>`}</div>`;
       document.body.append(d);
       d.querySelector('#vZnovu').onclick = spust;
       if (dalsi) d.querySelector('#vDalsi').onclick = () => api.nastavUroven(uroven + 1);
@@ -302,9 +332,31 @@ const Kapi = (() => {
     }
     lista.onclick = e => { const b = e.target.closest('[data-u]'); if (b) { zvuk('klik'); api.nastavUroven(+b.dataset.u); } };
     spust();
-    if (zadani) setTimeout(() => rekni(zadani), 300);
+    if (zadani && !CAST) setTimeout(() => rekni(zadani), 300);
     return api;
   }
 
-  return {svg, foto, nacti, ozij, vez, mandarinka, zvuk, rekni, domluv, tazeni, hra, konfety, ikona, ovladani, prepniZvuk, nahodne, vyber, zamichej, pockej, pamet, get ticho() { return ticho; }};
+  /* tlačítko Počet hráčů v liště */
+  function pocetHracu(lista, uroven, api) {
+    const b = lista.querySelector('#bHraci'), z = lista.querySelector('#bZnovu'); let pocet = 1, okno;
+    const zavri = () => { okno?.remove(); okno = null; b.setAttribute('aria-expanded', false); };
+    const ukaz = () => { b.hidden = nejvic() < 2 && pocet === 1; }; ukaz(); addEventListener('resize', () => { ukaz(); zavri(); });
+    async function nastav(n) {
+      zavri(); if (n === pocet && n === 1) return; umlkni();
+      if (n > 1) { try { await nactiVice(); } catch { viceNactene = null; return; } window.Kapi_mluvi = w => KapiVice.mluvi(w); api.beh++; dok.querySelector('.vyhra')?.remove(); dok.body.classList.add('je-vice'); KapiVice.otevri(n, uroven()); }
+      else { KapiVice.zavri(); dok.body.classList.remove('je-vice'); }
+      pocet = n; b.querySelector('b').textContent = n; z.hidden = n === 1; if (n === 1) api.znovu(); else KapiVice.rozmer();
+    }
+    z.onclick = () => { zvuk('klik'); KapiVice.znovu(); };
+    b.onclick = () => {
+      if (okno) return zavri(); const max = nejvic(); okno = dok.createElement('div'); okno.className = 'kolik-hracu'; okno.setAttribute('role', 'dialog'); okno.setAttribute('aria-label', 'Počet hráčů');
+      okno.innerHTML = `<h2>Kolik dětí bude hrát?</h2><div>${[1, 2, 3, 4].map(n => `<button type="button" data-n="${n}" aria-pressed="${n === pocet}" ${n > max ? 'disabled' : ''}><span>${'<i></i>'.repeat(n)}</span><b>${n}</b></button>`).join('')}</div><p>${max < 4 ? `Na tuhle obrazovku se vejdou nejvýš ${max === 1 ? 'jeden hráč' : max + ' hráči'}.` : 'Každý hraje ve své části obrazovky, všichni najednou.'}</p>`;
+      dok.body.append(okno); b.setAttribute('aria-expanded', true); okno.style.top = lista.offsetHeight + 'px';
+      okno.onclick = e => { const t = e.target.closest('[data-n]'); if (t) nastav(+t.dataset.n); }; okno.querySelector('[aria-pressed=true]').focus();
+    };
+    dok.addEventListener('pointerdown', e => { if (okno && !okno.contains(e.target) && !b.contains(e.target)) zavri(); }, true);
+    dok.addEventListener('keydown', e => { if (okno && e.key === 'Escape') { zavri(); b.focus(); } });
+  }
+
+  return {cast: CAST, svg, foto, nacti, ozij, vez, mandarinka, zvuk, rekni, domluv, tazeni, hra, konfety, ikona, ovladani, prepniZvuk, nahodne, vyber, zamichej, pockej, pamet, get ticho() { return ticho; }};
 })();

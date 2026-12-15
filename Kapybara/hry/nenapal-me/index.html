@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=18">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=20">
 <style>
 body.hra{background:linear-gradient(#ffe9e0,#ffc3ad)}.hraci{display:grid;grid-template:auto minmax(0,1fr) auto/1fr;gap:.6rem;padding:.75rem 1rem 1rem;justify-items:center;overflow:hidden}#zadani{border:0;background:#fff;border-radius:1.4rem;padding:.5rem 1.25rem;font:800 clamp(1.15rem,2.3vw,1.9rem)/1.2 var(--nadpis);display:flex;gap:.75rem;align-items:center;justify-content:center;color:var(--ink);text-wrap:balance}#zadani .ik{flex:none}#zprava{margin:0;background:#ffffffd8;border-radius:1.1rem;padding:.4rem 1.2rem;font:600 clamp(1.1rem,1.6vw,1.4rem)/1.35 var(--text);text-align:center;max-width:60rem}#zprava:empty{visibility:hidden}.od{border:0;border-radius:1.2rem;background:#fff;color:var(--ink);font:700 clamp(1.1rem,1.6vw,1.45rem)/1.25 var(--text);padding:.8rem 1.2rem;box-shadow:0 .3rem 0 #12343a40;min-height:3.4rem;text-align:left}.od.ano{background:#cdf5bf}.od.ne{opacity:.45}.od:disabled{cursor:default}
 #stred{width:min(100%,62rem);min-height:0;display:grid;align-content:center;gap:1rem;justify-items:center}
@@ -9,7 +9,7 @@ body.hra{background:linear-gradient(#ffe9e0,#ffc3ad)}.hraci{display:grid;grid-te
 #volby{display:flex;flex-wrap:wrap;gap:.8rem;justify-content:center}#volby.sl{display:grid;width:100%}#dole{display:grid;justify-items:center;gap:.5rem}
 @media(max-height:500px){.hraci{padding:.35rem .7rem;gap:.25rem}#zprava{font-size:1rem;padding:.15rem .8rem}.od{padding:.35rem .9rem;min-height:44px;font-size:1.05rem}#dole .velke{min-height:44px;padding-block:.2rem}}@media(max-height:500px){.letak{padding:.3rem 1rem;font-size:1.15rem;line-height:1.5}.zp{padding:.4rem 1rem;font-size:1.15rem}#stred{gap:.4rem}#volby.sl{gap:.35rem}}@media(max-aspect-ratio:1/1){.letak{padding:.8rem;font-size:1.2rem;line-height:1.6}#volby:not(.sl){display:grid;width:100%}}
 </style></head><body><main class="hraci"><button id="zadani" type="button"></button><div id="stred"></div><p id="zprava" aria-live="polite"></p></main>
-<script src="../../js/kapi.js?v=18"></script>
+<script src="../../js/kapi.js?v=20"></script>
 <script>
 const $ = s => document.querySelector(s);
 /* reklama po částech; část s vysvětlením je trik, ostatní jsou obyčejné údaje */

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=18">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=20">
 <style>
 body.hra{background:linear-gradient(#ffe7c2,#ffd08f)}
 .hraci{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1.7fr) minmax(0,1fr);gap:1rem;padding:.75rem 1rem 1rem;align-items:center;justify-items:center}
@@ -12,7 +12,7 @@ body.hra{background:linear-gradient(#ffe7c2,#ffd08f)}
 @media(max-aspect-ratio:1/1){.hraci{grid-template:auto minmax(0,1fr) auto/1fr}#police{--v:min(calc((100vw - 5rem)/4),13vh);gap:.6rem}#batoh{width:min(60vw,34vh)}}
 @media(max-height:500px){.hraci{padding:.4rem .8rem;gap:.5rem}#police{--v:min(calc((100vh - 8.5rem)/2),calc((100vw - 8rem)*.6/4));gap:.5rem}.vec{border-bottom-width:.3rem}#batoh{width:min(100%,calc(100vh - 13.5rem))}#uvnitr,#uvnitr span{min-height:0;height:2.8rem}#uvnitr span{width:2.8rem}}
 </style></head><body><main class="hraci"><button id="zadani" type="button"></button><div id="police"></div><div id="batoh"><img src="../../img/zbozi/batoh.webp" alt="Batoh" draggable="false"><div id="uvnitr"></div></div></main>
-<script src="../../js/kapi.js?v=18"></script>
+<script src="../../js/kapi.js?v=20"></script>
 <script>
 const $ = s => document.querySelector(s);
 const VECI = {jablko: 'apple-red', banan: 'zbozi/banan', hruska: 'zbozi/hruska', mrkev: 'zbozi/mrkev', rohlik: 'zbozi/rohlik', syr: 'zbozi/syr', dzus: 'zbozi/dzus', cepice: 'satnik/cepice', ksiltovka: 'satnik/ksiltovka', bryle: 'satnik/bryle', plastenka: 'satnik/plastenka', holinky: 'satnik/holinky', destnik: 'satnik/destnik', sandaly: 'satnik/sandaly', snehule: 'satnik/snehule', svetr: 'satnik/svetr', sala: 'satnik/sala', rukavice: 'satnik/rukavice', kniha: 'zbozi/kniha', pastelky: 'zbozi/pastelky', mic: 'zbozi/mic', medved: 'zbozi/medved', auticko: 'zbozi/auticko', sluchatka: 'zbozi/sluchatka', nuzky: 'scissors'};

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=18">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=20">
 <style>
 body.hra{background:linear-gradient(#d9d2ff,#a99cf0)}
 .hraci{display:grid;grid-template:auto minmax(0,1fr)/1fr;gap:.8rem;padding:.75rem 1rem 1rem;justify-items:center;align-items:center;overflow:hidden}
@@ -13,7 +13,7 @@ body.hra{background:linear-gradient(#d9d2ff,#a99cf0)}
 @media(max-aspect-ratio:1/1){#pole{--s:var(--p);--r:var(--q);gap:.7rem;--v:min(calc((100vh - 15rem)/var(--r) - .7rem),calc((100vw - 2rem)/var(--s) - .7rem))}}
 @media(max-height:500px){.hraci{padding:.35rem .7rem;gap:.4rem}#pole{gap:.5rem;--v:min(calc((100vh - 8.2rem)/var(--r) - .5rem),calc((100vw - 2rem)/var(--s) - .5rem))}}
 </style></head><body><main class="hraci"><button id="zadani" type="button"></button><div id="pole"></div><div id="bezzvuku" hidden><span>Tahle hra se hraje ušima.</span><button type="button" class="velke">Zapnout zvuk</button></div></main>
-<script src="../../js/kapi.js?v=18"></script>
+<script src="../../js/kapi.js?v=20"></script>
 <script>
 const $ = s => document.querySelector(s);
 /* kdo vydává zvuk: [obrázek, věta po nalezení] */

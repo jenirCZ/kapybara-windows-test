@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=18">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=20">
 <style>
 body.hra{background:#1f9aa0}
 .hraci{display:grid;padding:.8rem 1rem 1rem;gap:1rem;overflow:hidden}.dva{grid-template-columns:1fr 1fr}
@@ -15,7 +15,7 @@ body.hra{background:#1f9aa0}
 @media(max-aspect-ratio:1/1){.dva{grid-template-columns:1fr;grid-template-rows:1fr 1fr;gap:.4rem}.dva .hrac{gap:.4rem}.dva .hrac:first-child{rotate:180deg}.dva .draha{height:11vh}.dva .zelva svg{max-height:9vh}.dva .cisla{grid-template-columns:repeat(6,minmax(0,1fr));gap:.4rem;width:100%}.dva .cisla button{height:min(4.5rem,6.5vh)}}
 @media(max-height:500px){.hraci{padding:.5rem .8rem;gap:.8rem}.hrac{gap:.4rem}.draha{height:19vh;border-width:.2rem}.zelva svg{max-height:8.6vh}.priklad{font-size:2.1rem}.cisla{grid-template-columns:repeat(6,minmax(0,1fr));gap:.4rem;width:100%}.cisla button{height:min(3.4rem,17vh);font-size:1.5rem}}
 </style></head><body><main class="hraci"></main>
-<script src="../../js/kapi.js?v=18"></script>
+<script src="../../js/kapi.js?v=20"></script>
 <script>
 const $ = s => document.querySelector(s);
 /* Závod proti svému minulému času. Příklad, který nešel, se vrátí o dva příklady později a v dalších závodech přijde častěji. */
@@ -34,7 +34,7 @@ const tezky = (p, o) => { if (dva) return; const T = Kapi.pamet.cti(pamatuj('tez
 function uvod() {
   clearInterval(tik); konec = true; minule = Kapi.pamet.cti(pamatuj('casy'), null); $('.hraci').classList.remove('dva');
   const t = minule ? 'Světlá želva popluje tak rychle jako ty minule.' : 'Deset příkladů. Kdo dobře počítá, rychle plave.';
-  $('.hraci').innerHTML = `<section id="uvod"><img src="../../img/kapi/plave.webp" alt="Buřtík plave"><p>${t}</p><div><button class="velke" id="jeden" type="button">Jeden hráč</button><button class="velke svetle" id="dvaH" type="button">Dva hráči</button></div></section>`; Kapi.rekni(t);
+  $('.hraci').innerHTML = `<section id="uvod"><img src="../../img/kapi/plave.webp" alt="Buřtík plave"><p>${t}</p><div><button class="velke" id="jeden" type="button">${Kapi.cast ? 'Začít' : 'Jeden hráč'}</button><button class="velke svetle" id="dvaH" type="button">Dva hráči</button></div></section>`; Kapi.rekni(t);
   $('#jeden').onclick = () => zavod(false); $('#dvaH').onclick = () => zavod(true);
 }
 function zavod(d) {

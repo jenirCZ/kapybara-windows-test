@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=18">
+<title>Kapybara</title><meta name="author" content="Mgr. Jan Liška"><link rel="icon" href="../../img/kapi/ikona.png"><link rel="stylesheet" href="../../css/kapi.css?v=20">
 <style>
 body.hra{background:linear-gradient(#dfe7f5,#b4c3e2)}
 .hraci{display:grid;grid-template:minmax(0,1fr) auto/auto minmax(0,1fr) auto;gap:.7rem 1rem;padding:.75rem 1rem 1rem;align-items:center;justify-items:center;overflow:hidden}
@@ -12,7 +12,7 @@ label.ry{display:grid;font:700 1rem/1.2 var(--text);justify-items:center}label.r
 @media(max-aspect-ratio:1/1){.hraci{grid-template:auto auto auto auto/1fr;align-content:center;gap:.6rem}#platno{grid-column:1;height:auto;container-type:inline-size}#c{width:100cqw}#barvy{display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem}.bv,.tl{width:2.9rem;height:2.9rem}#vpravo{display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem}#dole{flex-direction:column;gap:.3rem}#pas{width:100%}.sn{width:5.6rem}}
 @media(max-height:500px){.hraci{padding:.3rem .6rem;gap:.3rem .7rem}#barvy{grid-template-columns:repeat(3,auto);gap:.3rem}.bv,.tl{width:44px;height:44px}#vpravo{gap:.3rem}#vpravo .velke,#dole .velke{min-height:44px;padding:.1rem .8rem;font-size:1rem}.sn{width:4.4rem}#pas{padding:.25rem}}
 </style></head><body><main class="hraci"><div id="barvy"></div><div id="platno"><canvas id="c" width="960" height="600" aria-label="Plátno na kreslení"></canvas></div><div id="vpravo"><button type="button" class="velke" id="hraj">Přehrát</button><button type="button" class="velke svetle" id="zpet">Krok zpět</button><button type="button" class="velke svetle" id="kopie">Kopie obrázku</button><button type="button" class="velke svetle" id="smaz">Smazat obrázek</button><button type="button" class="velke svetle" id="uloz">Uložit video</button></div><div id="dole"><div id="pas"></div><label class="ry">rychlost<input type="range" id="rych" min="2" max="12" value="6"></label></div></main>
-<script src="../../js/kapi.js?v=18"></script>
+<script src="../../js/kapi.js?v=20"></script>
 <script>
 const $ = s => document.querySelector(s);
 const BARVY = ['#1d1d1f', '#e2382f', '#ff8a1f', '#ffd23f', '#3fae5a', '#2f7fe0', '#8a55c4', '#9b5b2c'], SIRKY = [8, 18, 40], W = 960, H = 600, MAX = 40;
