@@ -28,6 +28,7 @@ jobs:
         run: |
           python -m http.server 8124 --directory Kapybara > /dev/null 2>&1 &
           sleep 4
+          node testy/tablet.mjs --web=http://localhost:8124/ "--prohlizec=${{ matrix.prohlizec }}"
           node testy/prehrani.mjs --web=http://localhost:8124/ "--prohlizec=${{ matrix.prohlizec }}"
       - if: always()
         run: node testy/test.mjs --koren=Kapybara --ven=vysledky "--prohlizec=${{ matrix.prohlizec }}" ${{ matrix.dalsi }} --velikosti=1920x1080,1920x950,1366x650,1536x730,1280x720,3840x2160

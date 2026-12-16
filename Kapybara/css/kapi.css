@@ -325,3 +325,6 @@ body.hra{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highlig
   [data-hra=rady] #deska{padding:.5rem;gap:.4rem}[data-hra=rady] .k:not(.volba){height:2.75rem}[data-hra=rady] .radek>span{font-size:1rem}
   [data-hra=ctu-a-delam] #pokoj{width:min(100%,44vh)}[data-hra=ctu-a-delam] .strana{gap:.35rem;padding:.5rem .8rem}[data-hra=ctu-a-delam] #text{font-size:1.05rem;line-height:1.25}[data-hra=ctu-a-delam] #bedna{min-height:0;padding:.25rem}[data-hra=ctu-a-delam] #ok{min-height:2.75rem;padding-block:.2rem}[data-hra=ctu-a-delam] #zprava{font-size:.95rem;line-height:1.15}
 }
+
+/* hra otevřená v rámu nad webem */
+.ram{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:1000;background:#bfe9e0;visibility:visible}.ma-hru{overflow:hidden}.ma-hru body>:not(.ram){visibility:hidden}

@@ -125,12 +125,16 @@ const Kapi = (() => {
   };
 
   /* ---------- zvuky a řeč ---------- */
-  let ctx, ticho = pamet.cti('ticho', false);
+  /* Tablety pustí zvuk, až když se dítě stránky dotkne, a to na každé stránce znovu. Hra proto běží v rámu nad webem
+     (viz „hra nad webem“) a mluví přehrávačem webu, který povolilo už ťuknutí na její obrázek. */
+  const nad = (() => { try { return parent !== window && parent.KapiZvuk ? parent : null; } catch { return null; } })(), RAM = nad?.KapiRam || null;
+  const Z = window.KapiZvuk = nad ? nad.KapiZvuk : {prehravac: new Audio(), ctx: null, okno: window};
+  let ticho = pamet.cti('ticho', false);
   const ton = (f, t, d, typ = 'sine', v = .16, f2) => {
-    const o = ctx.createOscillator(), g = ctx.createGain(), z = ctx.currentTime + t;
+    const o = Z.ctx.createOscillator(), g = Z.ctx.createGain(), z = Z.ctx.currentTime + t;
     o.type = typ; o.frequency.setValueAtTime(f, z); if (f2) o.frequency.exponentialRampToValueAtTime(f2, z + d);
     g.gain.setValueAtTime(.0001, z); g.gain.exponentialRampToValueAtTime(v, z + .015); g.gain.exponentialRampToValueAtTime(.0001, z + d);
-    o.connect(g).connect(ctx.destination); o.start(z); o.stop(z + d + .03);
+    o.connect(g).connect(Z.ctx.destination); o.start(z); o.stop(z + d + .03);
   };
   const ZVUKY = {
     klik: () => ton(520, 0, .07, 'triangle', .1),
@@ -139,15 +143,16 @@ const Kapi = (() => {
     ne:   () => { ton(250, 0, .18, 'sine', .16, 190); },
     vyhra:() => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => ton(f, i * .12, .24, 'triangle', .16))
   };
+  const pripravTony = () => { const w = Z.okno || window; Z.ctx = Z.ctx || new (w.AudioContext || w.webkitAudioContext)(); Z.ctx.resume(); };
   function zvuk(n) {
     if (ticho || vicero()) return;
-    try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); ZVUKY[n]?.(); } catch {}
+    try { pripravTony(); ZVUKY[n]?.(); } catch {}
   }
   /* Řeč: nahrané věty Buřtíkova hlasu jsou ve zvuk/, seznam je zvuk/hlas.json (věta → soubor).
      Text se rozdělí na věty; když některá nahraná není, přečte celý text hlas zařízení.
      Nové věty namluví `hlas/namluv.sh`. rekni() vrací příslib, který se splní po domluvení. */
   const HLAS = fetch(`${KOREN}zvuk/hlas.json${VERZE}`).then(r => r.ok ? r.json() : {}).catch(() => ({}));
-  const prehravac = new Audio(); let rec = 0, mluvi = Promise.resolve();
+  const prehravac = Z.prehravac; let rec = 0, odlozeno = null, rada = [], mluvi = Promise.resolve();
   const naVety = t => (t.replace(/[„“*]/g, '').match(/[^.!?…]+[.!?…]*/g) || []).map(v => v.trim().replace(/\.+$/, '')).filter(Boolean);
   function umlkni() { rec++; prehravac.pause(); window.speechSynthesis?.cancel(); }
   function robot(text, jazyk) {
@@ -165,7 +170,7 @@ const Kapi = (() => {
     for (const c of casti) {
       const konec = new Promise(r => prehravac.onended = prehravac.onpause = prehravac.onerror = r);
       prehravac.src = c;
-      try { await prehravac.play(); } catch (e) { return moje === rec && e.name === 'NotSupportedError' ? robot(text, jazyk) : undefined; }
+      try { await prehravac.play(); } catch (e) { if (moje !== rec) return; if (e.name === 'NotAllowedError') { odlozeno = {moje, casti: rada}; rec++; return; } return e.name === 'NotSupportedError' ? robot(text, jazyk) : undefined; }
       await konec; if (moje !== rec) return;
     }
   }
@@ -174,7 +179,10 @@ const Kapi = (() => {
   let tuknuto = -1e9; if (CAST) document.addEventListener('click', e => { const b = e.target.closest('button,[role=button]'); if (b?.querySelector('[data-ik=zvuk]') || b?.id === 'zadani') tuknuto = performance.now(); }, true);
   function rekni(text, jazyk = 'cs') { if (ticho || vicero() || CAST && !nahlas()) return Promise.resolve(); if (CAST) try { parent.Kapi_mluvi?.(window); } catch {} umlkni(); return mluvi = prednes(Array.isArray(text) ? text : [[text, jazyk]], rec); }
   /* text může být i řada [[věta, jazyk], …], třeba české zadání a po něm anglická věta */
-  async function prednes(casti, moje) { for (const [t, j = 'cs'] of casti) { if (moje !== rec) return; await prehraj(t, j, moje); } }
+  async function prednes(casti, moje) { rada = casti; for (const [t, j = 'cs'] of casti) { if (moje !== rec) return; await prehraj(t, j, moje); } }
+  /* Hra otevřená přímo z odkazu ještě mluvit nesmí: co nešlo říct hned, řekne se při prvním dotyku kdekoli na obrazovce. */
+  const dorekni = () => { const o = odlozeno; odlozeno = null; if (!o || ticho || vicero() || o.moje !== rec - 1) return; prehravac.play().catch(() => {}); rec++; mluvi = prednes(o.casti, rec); };
+  if (!CAST) for (const u of ['touchend', 'click', 'keydown']) document.addEventListener(u, dorekni, true);
   /* počká, až Buřtík domluví, nejdéle však max ms */
   const domluv = (max = 7000) => ticho ? Promise.resolve() : Promise.race([mluvi, pockej(max)]);
   /* počká aspoň ms, a když Buřtík ještě mluví, nechá ho domluvit */
@@ -203,17 +211,17 @@ const Kapi = (() => {
   const ikona = n => `<svg class="ik" viewBox="0 0 24 24" data-ik="${n}" aria-hidden="true">${IK[n]}</svg>`;
   /* ---------- tlačítka Ztlumit a Celá obrazovka (vpravo nahoře na webu i ve hrách) ---------- */
   const dok = document, koren = dok.documentElement;
-  const naCelou = koren.requestFullscreen || koren.webkitRequestFullscreen;          // iPhone to neumí, tlačítko se tam neukáže
-  const jeCela = () => !!(dok.fullscreenElement || dok.webkitFullscreenElement);
+  const vrch = RAM ? nad.document : dok, naCelou = koren.requestFullscreen || koren.webkitRequestFullscreen;          // iPhone to neumí, tlačítko se tam neukáže
+  const jeCela = () => !!(vrch.fullscreenElement || vrch.webkitFullscreenElement);
   const relace = {cti: () => { try { return sessionStorage.getItem('kapybara:cela') === '1'; } catch { return false; } }, uloz: v => { try { sessionStorage.setItem('kapybara:cela', v ? '1' : '0'); } catch {} }};
   const ovladac = (co, ik, popis) => `<button class="kul ovl" type="button" data-ovl="${co}" aria-label="${popis}" title="${popis}">${ikona(ik)}</button>`;
   const tlacitka = () => (ticho ? ovladac('zvuk', 'ticho', 'Zapnout zvuk') : ovladac('zvuk', 'zvuk', 'Ztlumit'))
     + (naCelou ? (jeCela() ? ovladac('cela', 'okno', 'Ukončit celou obrazovku') : ovladac('cela', 'cela', 'Celá obrazovka')) : '');
   const ovladani = () => `<div class="ovladani">${tlacitka()}</div>`;
   const obnov = () => dok.querySelectorAll('.ovladani').forEach(o => o.innerHTML = tlacitka());
-  function zvetsi() { try { const p = naCelou.call(koren, {navigationUI: 'hide'}); if (p) p.catch(() => {}); } catch {} }
+  function zvetsi() { try { const p = naCelou.call(vrch.documentElement, {navigationUI: 'hide'}); if (p) p.catch(() => {}); } catch {} }
   function prepniZvuk() { ticho = !ticho; pamet.uloz('ticho', ticho); if (ticho) umlkni(); else zvuk('ok'); obnov(); if (vicero()) KapiVice.ticho(ticho); }
-  function prepniCelou() { if (jeCela()) { relace.uloz(false); (dok.exitFullscreen || dok.webkitExitFullscreen).call(dok); } else { relace.uloz(true); zvetsi(); } }
+  function prepniCelou() { if (jeCela()) { relace.uloz(false); (vrch.exitFullscreen || vrch.webkitExitFullscreen).call(vrch); } else { relace.uloz(true); zvetsi(); } }
   /* Prohlížeč při přechodu na jinou stránku celou obrazovku sám ukončí. Pamatujeme si ji a vrátíme při prvním ťuknutí. */
   let odchazim = false; addEventListener('pagehide', () => odchazim = true); addEventListener('pageshow', () => odchazim = false);
   dok.addEventListener('click', e => {
@@ -222,10 +230,36 @@ const Kapi = (() => {
     if (e.target.closest('a[href]')) { odchazim = true; setTimeout(() => odchazim = false, 5000); return; }
     if (naCelou && relace.cti() && !jeCela()) zvetsi();
   });
-  for (const u of ['fullscreenchange', 'webkitfullscreenchange']) dok.addEventListener(u, () => { obnov(); if (!jeCela()) setTimeout(() => { if (!odchazim && !jeCela()) relace.uloz(false); }, 300); });
+  const konecRamu = new AbortController(); if (RAM) addEventListener('pagehide', () => konecRamu.abort());
+  for (const u of ['fullscreenchange', 'webkitfullscreenchange']) vrch.addEventListener(u, () => { obnov(); if (!jeCela()) setTimeout(() => { if (!odchazim && !jeCela()) relace.uloz(false); }, 300); }, {signal: konecRamu.signal});
   /* dlouhý stisk na dotykovém panelu by otevřel nabídku prohlížeče a přerušil hru */
   dok.addEventListener('contextmenu', e => { if (dok.body.classList.contains('hra') || e.target.closest('img')) e.preventDefault(); });
   dok.addEventListener('dragstart', e => e.preventDefault());
+
+  /* ---------- hra nad webem ----------
+     Odkaz na hru stránku neopustí: hra se otevře v rámu přes ni, adresa dostane #hra-<id> a tlačítko Zpět rám zavře. */
+  const TICHO_WAV = 'data:audio/wav;base64,' + btoa('RIFF\xb4\x01\0\0WAVEfmt \x10\0\0\0\x01\0\x01\0@\x1f\0\0@\x1f\0\0\x01\0\x08\0data\x90\x01\0\0' + '\x80'.repeat(400));
+  let ram = null, titulek = '';
+  const hraZAdresy = () => location.hash.match(/^#hra-([a-z0-9-]+)$/)?.[1];
+  function srovnejRam() {
+    const id = hraZAdresy(); if (id === ram?.dataset.id) return;
+    if (ram) { ram.remove(); ram = null; Object.assign(prehravac, {onended: null, onpause: null, onerror: null}); umlkni(); koren.classList.remove('ma-hru'); dok.title = titulek; ticho = pamet.cti('ticho', false); obnov(); }
+    if (!id) return;
+    umlkni(); titulek = dok.title; ram = dok.createElement('iframe'); ram.className = 'ram'; ram.dataset.id = id; ram.title = 'Hra'; ram.allow = 'autoplay; fullscreen'; ram.allowFullscreen = true;
+    ram.onload = () => { try { if (ram) dok.title = ram.contentDocument.title; ram?.contentWindow.focus(); } catch {} };
+    ram.src = `${KOREN}hry/${id}/index.html`; koren.classList.add('ma-hru'); dok.body.append(ram);
+  }
+  if (!nad && !/\/hry\//.test(location.pathname)) {
+    window.KapiRam = {zavri() { if (history.state?.hra) history.back(); else { history.replaceState(null, '', location.pathname + location.search); srovnejRam(); } }};
+    dok.addEventListener('click', e => {
+      const a = e.target.closest('a[href]'), id = a && a.origin === location.origin && a.pathname.match(/\/hry\/([a-z0-9-]+)\/(index\.html)?$/)?.[1];
+      if (!id || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return; e.preventDefault();
+      umlkni(); prehravac.src = TICHO_WAV; prehravac.play().catch(() => {}); try { pripravTony(); } catch {}      // tímhle ťuknutím se zvuk povolí i pro hru
+      history.pushState({hra: id}, '', '#hra-' + id); srovnejRam();
+    });
+    addEventListener('popstate', srovnejRam); addEventListener('hashchange', srovnejRam); dok.body ? srovnejRam() : addEventListener('DOMContentLoaded', srovnejRam);
+  }
+  if (RAM) dok.addEventListener('click', e => { const a = e.target.closest('a[href]'); if (a && /\.html$/.test(a.pathname) && !/\/hry\//.test(a.pathname)) { e.preventDefault(); umlkni(); RAM.zavri(); } });
 
   /* ---------- přetahování ----------
      Táhne se vše s atributem data-tah, pouští se na prvky podle selektoru cil (stačí trefit se poblízku).
