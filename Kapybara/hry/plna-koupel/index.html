@@ -9,61 +9,73 @@ body.hra{background:linear-gradient(#bfe9b0,#8fd67a)}
 .zv{width:min(7rem,calc(var(--z)*1.35));height:min(7rem,calc(var(--z)*1.35));border:0;background:none;padding:0}.zv img{width:100%;height:100%;object-fit:contain;pointer-events:none;display:block}
 #lavka{align-self:center;display:grid;grid-template-columns:auto auto;gap:.3rem .9rem;background:repeating-linear-gradient(#d69c62 0 2.6rem,#c48a50 2.6rem 2.8rem);border-radius:1.5rem;padding:.75rem;box-shadow:0 .5rem 0 #7a4a2560}
 .bunka{width:var(--z);height:var(--z);border-radius:1.1rem;background:#fff5}.bunka.sam img{animation:houpe .7s ease-in-out infinite}#lavka.l .bunka.l,#lavka.p .bunka.p{box-shadow:0 0 0 .25rem var(--citron)}
-.volba{justify-self:center;border:0;background:#fff;border-radius:1.6rem;min-width:min(11rem,28vw);min-height:5rem;padding:.4rem 1rem;box-shadow:0 .4rem 0 #0c5a6050;display:flex;align-items:center;justify-content:center;gap:.5rem}.volba:active{transform:translateY(.25rem)}.volba img{height:4.2rem;pointer-events:none}.volba.mimo{opacity:.4}
-#stejne{visibility:hidden;min-width:5.5rem;font:800 3rem/1 var(--nadpis)}#otazka{position:absolute}
+.volby{justify-self:center;display:flex;gap:.7rem;min-width:0}.volba{border:0;background:#fff;border-radius:1.4rem;min-width:min(9rem,20vw);min-height:4.6rem;padding:.4rem .9rem;box-shadow:0 .4rem 0 #0c5a6050;display:flex;align-items:center;justify-content:center;gap:.6rem;font:800 clamp(1.25rem,2vw,1.9rem)/1 var(--nadpis);color:var(--ink)}.volba:active{transform:translateY(.25rem)}.volba.mimo{opacity:.4}.volba.ano{background:var(--citron);box-shadow:0 0 0 .3rem #fff}.volba svg{height:2.9rem;flex:none}
+.prostred{justify-self:center;align-self:center}.cislo{justify-self:center;font:800 clamp(2.6rem,5vw,4.4rem)/1 var(--nadpis);color:var(--ink);background:#fff;border-radius:1.4rem;min-width:5.5rem;padding:.5rem 1rem .25rem;text-align:center}
+#znak{align-self:center;display:grid;place-items:center;width:clamp(5rem,11vw,10rem);aspect-ratio:1;border-radius:1.8rem;border:.35rem dashed #12343a90;background:#ffffffb0;color:#12343a70}#znak.ma{border-style:solid;border-color:var(--citron);background:#fff;color:var(--ink)}#znak svg,.zn svg{width:68%;display:block}
+#znaky{grid-column:1/-1;justify-self:center;display:flex;gap:1rem}.zn{border:0;background:var(--citron);color:var(--ink);border-radius:1.4rem;width:clamp(4.6rem,8vw,7rem);height:clamp(4.2rem,11vh,5.8rem);display:grid;place-items:center;box-shadow:0 .4rem 0 #0c5a6050;padding:0}.zn svg{width:auto;height:66%}.zn.mimo{opacity:.4}
 #zadani{grid-column:1/-1;justify-self:center;border:0;background:#fff;border-radius:1.4rem;padding:.5rem 1.25rem;font:800 clamp(1.2rem,2.4vw,1.9rem)/1.15 var(--nadpis);display:flex;gap:.75rem;align-items:center;color:var(--ink)}#zadani .ik{flex:none}
 .hraci{grid-template-rows:auto minmax(0,1fr) auto}
-#tabulka{grid-column:1/-1;justify-self:center;display:flex;gap:.75rem;align-items:center}#tabulka[hidden]{display:none}
+#tabulka{grid-column:1/-1;justify-self:center;display:flex;gap:.75rem;align-items:center}#tabulka[hidden],#znaky[hidden]{display:none}
 #carky{border:.5rem solid #c98a50;background:#1f5a43;border-radius:1.2rem;width:min(26rem,52vw);height:5.6rem;display:flex;align-items:center;justify-content:center;gap:.9rem}#carky i{width:.55rem;height:3.4rem;border-radius:1rem;background:#fff;transform:rotate(5deg)}
-@media(max-aspect-ratio:1/1){.tunka{align-self:center;height:min(100%,78vw);border-radius:40%;padding:4%}.zv{width:var(--z);height:var(--z)}}
-@media(max-width:600px){.tunka{height:min(100%,125vw)}.hraci{gap:.6rem .4rem;padding:.6rem}.volba{min-height:4rem;min-width:0;width:100%}.volba img{height:3.2rem}#stejne{min-width:0}#lavka{gap:.25rem .3rem;padding:.4rem}#tabulka{width:100%;gap:.4rem}#tabulka .velke{padding:.5rem .8rem .375rem;font-size:1.125rem}#carky{height:4.6rem;flex:1;gap:.55rem}#carky i{height:2.8rem}}
+@media(max-width:900px){.volby{gap:.4rem}.volba{min-width:0;padding:.4rem .6rem;gap:.35rem;font-size:1.2rem}.volba svg{height:2.2rem}}
+@media(max-aspect-ratio:1/1){.volby{flex-direction:column;align-self:start;width:100%;gap:.5rem}.volba{width:100%;min-height:3.6rem;min-width:0}.tunka{align-self:center;height:min(100%,78vw);border-radius:40%;padding:4%}.zv{width:var(--z);height:var(--z)}}
+@media(max-width:600px){.tunka{height:min(100%,125vw)}.hraci{gap:.6rem .4rem;padding:.6rem}.volba{padding:.3rem .5rem;gap:.4rem}.volba svg{height:2.2rem}.cislo{min-width:4rem}#lavka{gap:.25rem .3rem;padding:.4rem}#tabulka{width:100%;gap:.4rem}#tabulka .velke{padding:.5rem .8rem .375rem;font-size:1.125rem}#carky{height:4.6rem;flex:1;gap:.55rem}#carky i{height:2.8rem}}
 </style></head><body><main class="hraci"><button id="zadani" type="button"></button>
 <div class="tunka" id="tL"></div><div id="lavka"></div><div class="tunka" id="tP"></div>
-<button class="volba" type="button" data-v="l"></button><button class="volba" type="button" id="stejne" data-v="s" aria-label="Je jich stejně">=</button><button class="volba" type="button" data-v="p"></button>
+<div class="volby" id="vL"></div><div class="prostred" id="vS"></div><div class="volby" id="vP"></div><div id="znaky" hidden></div>
 <div id="tabulka" hidden><button id="carky" type="button" aria-label="Přidat čárku"></button><button class="velke svetle" id="smaz" type="button" aria-label="Smazat čárku">−</button><button class="velke" id="ok" type="button">Hotovo</button></div></main>
 <script src="../../js/kapi.js?v=22"></script>
 <script>
 const $ = s => document.querySelector(s);
 const ZVIRATA = ['zaba', 'kachna', 'ryba', 'motyl', 'vcela', 'jezek', 'mys', 'kralik'];
-const OTAZKY = {vic: 'Kde je jich víc?', min: 'Kde je jich míň?', stejne: 'Je jich stejně, nebo je někde víc?'};
+const OTAZKY = ['Kde je jich víc a kde míň?', 'Kde je jich víc, kde míň, nebo je jich stejně?', 'Kde je jich víc, kde míň, nebo je jich stejně?', 'Které znaménko sem patří?'];
 const ANO = {vic: 'Ano! Tady je jich víc.', min: 'Ano! Tady je jich míň.', stejne: 'Ano! Je jich stejně.'};
-let G, n, z, otazka, spravne, stoji, carek, pocitat, napoveda, odlozene;
-const obr = k => `<img src="../../img/zvirata/${k}.webp" alt="" draggable="false">`;
+const CISLA = ['nula', 'jedna', 'dva', 'tři', 'čtyři', 'pět', 'šest', 'sedm', 'osm', 'devět'], velke = t => t[0].toLocaleUpperCase('cs') + t.slice(1);
+/* obrázky na tlačítkách, aby jim rozuměly i děti, které nečtou: sloupek z pěti puntíků, ze dvou, dva stejné */
+const puntiky = sl => `<svg viewBox="0 0 ${sl.length * 26} 62" aria-hidden="true">${sl.map((n, i) => Array.from({length: n}, (_, j) => `<circle cx="${13 + i * 26 + (n > 3 ? (j % 2 ? 6.5 : -6.5) : 0)}" cy="${54 - (n > 3 ? (j >> 1) * 15 + (j % 2 ? 7 : 0) : j * 16)}" r="6.500" fill="#e2533f"/>`).join('')).join('')}</svg>`;
+const POPIS = {vic: ['víc', [5]], min: ['míň', [2]], stejne: ['stejně', [3, 3]]}, ZNAKY = {'<': 'M76 20L26 50L76 80', '=': 'M24 36H76M24 64H76', '>': 'M24 20L74 50L24 80'}, znak = k => `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${ZNAKY[k]}" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+let G, n, z, spravne, stoji, carek, pocitat, napoveda, odlozene, urceno;
+const obr = k => `<img src="../../img/zvirata/${k}.webp" alt="" draggable="false">`, volba = (s, k) => `<button class="volba" type="button" data-s="${s}" data-k="${k}">${puntiky(POPIS[k][1])}${POPIS[k][0]}</button>`;
 function nove() {
-  const L = G.uroven, max = [4, 6, 6][L]; stoji = false; odlozene = {l: 0, p: 0};
-  otazka = L === 0 ? 'vic' : Kapi.vyber(['vic', 'min']); const stejne = L === 2 && Math.random() < .35;
-  do n = {l: Kapi.nahodne(1, max), p: Kapi.nahodne(1, max)}; while (stejne ? n.l !== n.p || n.l < 2 : n.l === n.p);
-  spravne = stejne ? 's' : (n.l > n.p) === (otazka === 'vic') ? 'l' : 'p';
+  const L = G.uroven, Z = L === 3, max = [5, 6, 6, 9][L], stejne = L > 0 && Math.random() < (Z ? .25 : .35); stoji = false; pocitat = false; odlozene = {l: 0, p: 0}; urceno = {};
+  do n = {l: Kapi.nahodne(1, max), p: Kapi.nahodne(1, max)}; while (stejne ? n.l !== n.p || n.l < 2 : n.l === n.p || n.l + '-' + n.p === nove.minule); nove.minule = n.l + '-' + n.p;
+  spravne = {l: n.l === n.p ? 'stejne' : n.l > n.p ? 'vic' : 'min', p: n.l === n.p ? 'stejne' : n.p > n.l ? 'vic' : 'min', znak: n.l === n.p ? '=' : n.l > n.p ? '>' : '<'};
   const [a, b] = Kapi.zamichej(ZVIRATA); z = {l: a, p: b};
   for (const k of ['l', 'p']) {
-    $(k === 'l' ? '#tL' : '#tP').innerHTML = Array.from({length: n[k]}, () => `<button class="zv" type="button" data-tah="${k}" aria-label="Zvířátko">${obr(z[k])}</button>`).join('');
-    const v = $(`[data-v=${k}]`); v.innerHTML = obr(z[k]); v.setAttribute('aria-label', k === 'l' ? 'Vlevo' : 'Vpravo');
+    $(k === 'l' ? '#tL' : '#tP').innerHTML = Array.from({length: n[k]}, () => Z ? `<span class="zv">${obr(z[k])}</span>` : `<button class="zv" type="button" data-tah="${k}" aria-label="Zvířátko">${obr(z[k])}</button>`).join('');
+    const v = $(k === 'l' ? '#vL' : '#vP'); v.className = Z ? 'cislo' : 'volby'; v.innerHTML = Z ? n[k] : volba(k, 'vic') + volba(k, 'min');
   }
-  document.querySelectorAll('.volba').forEach(v => { v.hidden = false; v.style.display = ''; v.classList.remove('mimo'); }); $('#stejne').style.visibility = L === 2 ? 'visible' : 'hidden';
-  document.querySelectorAll('.tunka').forEach(t => t.classList.remove('sviti')); $('#tabulka').hidden = true; $('#lavka').className = '';
-  $('.hraci').style.setProperty('--n', Math.max(n.l, n.p)); $('#lavka').innerHTML = Array.from({length: Math.max(n.l, n.p)}, () => '<span class="bunka l"></span><span class="bunka p"></span>').join('');
-  zadej(OTAZKY[otazka]); Kapi.rekni('Udělej ze zvířátek dvojice. ' + OTAZKY[otazka]); ukaz();
+  $('#vS').innerHTML = L === 1 || L === 2 ? volba('s', 'stejne') : ''; $('#znaky').hidden = !Z; $('#znaky').innerHTML = Z ? Object.keys(ZNAKY).map(k => `<button type="button" class="zn" data-tah="${k}" aria-label="${{'<': 'menší než', '=': 'rovná se', '>': 'větší než'}[k]}">${znak(k)}</button>`).join('') : '';
+  document.querySelectorAll('.tunka').forEach(t => t.classList.remove('sviti')); $('#tabulka').hidden = true;
+  const r = Z ? 5 : Math.max(n.l, n.p); $('.hraci').style.setProperty('--n', r); const stred = $('#lavka,#znak'); stred.id = Z ? 'znak' : 'lavka'; stred.className = 'stred'; stred.innerHTML = Z ? '<b style="font:800 3rem/1 var(--nadpis)">?</b>' : Array.from({length: r}, () => '<span class="bunka l"></span><span class="bunka p"></span>').join('');
+  Kapi.zad(OTAZKY[L], '', Z ? 'Které znaménko sem patří?' : 'Udělej ze zvířátek dvojice. ' + OTAZKY[L]); clearTimeout(napoveda); if (!Z) ukaz();
 }
-const zadej = t => $('#zadani').innerHTML = `<span>${t}</span>${Kapi.ikona('zvuk')}`;
-$('#zadani').onclick = () => Kapi.rekni(pocitat && stoji ? 'Udělej za každé zvířátko jednu čárku.' : 'Udělej ze zvířátek dvojice. ' + OTAZKY[otazka]);
 /* zvířátko přejde na lávku, vždycky na další volné místo ve svém sloupci */
 function naLavku(el) {
+  if (el.dataset.tah in ZNAKY) return zkusZnak(el);
   const k = el.dataset.tah, b = document.querySelectorAll('.bunka.' + k)[odlozene[k]++]; if (!b) return false;
   b.innerHTML = obr(z[k]); el.remove(); Kapi.zvuk('plop'); clearTimeout(napoveda); oznacSamotne(); return true;
 }
 function oznacSamotne() { if (odlozene.l < n.l || odlozene.p < n.p) return; const L = document.querySelectorAll('.bunka.l'), P = document.querySelectorAll('.bunka.p'); L.forEach((x, i) => { x.classList.toggle('sam', !P[i].innerHTML); P[i].classList.toggle('sam', !x.innerHTML); }); }
-const T = Kapi.tazeni({cil: '#lavka', smi: () => !stoji, pust: naLavku});
+const T = Kapi.tazeni({cil: '.stred', smi: () => !stoji, pust: naLavku});
 function ukaz() { clearTimeout(napoveda); napoveda = setTimeout(() => { if (!stoji && !odlozene.l && !odlozene.p && !document.querySelector('.vyhra')) { T.ukaz($('.zv'), $('#lavka')); ukaz(); } }, 6000); }
-document.querySelectorAll('.volba').forEach(v => v.onclick = async () => {
-  if (stoji) return;
-  if (v.dataset.v !== spravne) { Kapi.zvuk('ne'); v.classList.add('mimo', 'zatres'); Kapi.rekni('Udělej dvojice a podívej se, kdo zůstal sám.'); setTimeout(() => v.classList.remove('zatres'), 400); return; }
-  stoji = true; clearTimeout(napoveda); [...document.querySelectorAll('.zv')].forEach(naLavku);
-  const k = spravne === 's' ? 'l' : spravne; if (spravne !== 's') { $(k === 'l' ? '#tL' : '#tP').classList.add('sviti'); $('#lavka').classList.add(k); }
-  pocitat = G.uroven === 2; const beh = G.beh; Kapi.zvuk('ok');
-  if (!pocitat) { Kapi.rekni(ANO[otazka]); return dal(); }
-  carek = 0; kresliCarky(); document.querySelectorAll('.volba').forEach(x => x.style.display = 'none'); $('#tabulka').hidden = false; $('#lavka').className = k; cilCarek = n[k];
-  zadej('Udělej za každé zvířátko jednu čárku.'); Kapi.rekni(`${ANO[spravne === 's' ? 'stejne' : otazka]} Udělej za každé zvířátko jednu čárku.`);
+const zatres = el => { Kapi.zvuk('ne'); el.classList.add('mimo', 'zatres'); setTimeout(() => el.classList.remove('zatres'), 400); };
+/* u každé tůňky se zvlášť určí, jestli je v ní zvířátek víc, nebo míň; stejný počet patří oběma */
+document.querySelector('.hraci').addEventListener('click', e => {
+  const b = e.target.closest('.volba'); if (!b || stoji || b.classList.contains('ano')) return; const {s, k} = b.dataset;
+  if (k !== spravne[s === 's' ? 'l' : s]) { zatres(b); Kapi.rekni('Udělej dvojice a podívej se, kdo zůstal sám.'); return; }
+  clearTimeout(napoveda); b.classList.remove('mimo'); b.classList.add('ano'); document.querySelectorAll(`.volba[data-s="${s}"]:not(.ano)`).forEach(x => x.style.visibility = 'hidden'); Kapi.zvuk('plop');
+  for (const t of s === 's' ? ['l', 'p'] : [s]) { urceno[t] = 1; if (k !== 'min') $(t === 'l' ? '#tL' : '#tP').classList.add('sviti'); }
+  if (!urceno.l || !urceno.p) return Kapi.rekni(ANO[k]);
+  stoji = true; [...document.querySelectorAll('button.zv')].forEach(naLavku); pocitat = G.uroven === 2; if (!pocitat) { Kapi.rekni(ANO[k]); return dal(); }
+  const v = n.p > n.l ? 'p' : 'l'; carek = 0; cilCarek = n[v]; kresliCarky(); for (const q of ['#vL', '#vS', '#vP']) $(q).innerHTML = ''; $('#tabulka').hidden = false; $('#lavka').classList.add(v); Kapi.zad('Udělej za každé zvířátko jednu čárku.', '', `${ANO[k]} Udělej za každé zvířátko jednu čárku.`);
 });
+/* znaménko se přetáhne doprostřed, nebo se na něj ťukne */
+function zkusZnak(el) {
+  if (stoji || el.classList.contains('mimo')) return false; const k = el.dataset.tah;
+  if (k !== spravne.znak) { zatres(el); Kapi.rekni(spravne.znak === '=' ? 'Spočítej zvířátka na obou stranách.' : k === '=' ? 'Není jich stejně. Znaménko se otevírá k většímu číslu.' : 'Znaménko se otevírá k většímu číslu.'); return false; }
+  stoji = true; const m = $('#znak'); m.innerHTML = znak(k); m.classList.add('ma'); if (k !== '=') $(k === '>' ? '#tL' : '#tP').classList.add('sviti'); Kapi.rekni(`${velke(CISLA[n.l])} ${k === '=' ? 'se rovná' : k === '<' ? 'je menší než' : 'je větší než'} ${CISLA[n.p]}.`); dal(); return true;
+}
 let cilCarek = 0;
 async function dal() { const beh = G.beh; pocitat = false; if (!G.bod()) { await Kapi.pockej(1400); await Kapi.domluv(); if (beh === G.beh) nove(); } }
 const kresliCarky = () => { $('#carky').innerHTML = '<i></i>'.repeat(carek); $('#ok').disabled = !carek; };
@@ -74,5 +86,5 @@ $('#ok').onclick = () => {
   if (carek !== cilCarek) { Kapi.zvuk('ne'); $('#carky').classList.add('zatres'); setTimeout(() => $('#carky').classList.remove('zatres'), 400); Kapi.rekni(carek < cilCarek ? 'Ještě nějaká čárka chybí.' : 'Čárek je moc. Jednu smaž.'); return; }
   Kapi.rekni('Krásně!'); dal();
 };
-Kapi.hra({id: 'plna-koupel', nazev: 'Kde je víc?', svet: 'skolka', kol: 6, urovne: ['víc', 'víc, nebo míň', 's čárkami'], start(g) { G = g; pocitat = false; nove(); }});
+Kapi.hra({id: 'plna-koupel', nazev: 'Kde je víc?', svet: 'skolka', kol: 6, urovne: ['víc a míň', 'i stejně', 's čárkami', 'znaménka'], start(g) { G = g; pocitat = false; nove(); }});
 </script></body></html>

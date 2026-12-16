@@ -35,7 +35,7 @@ const HRY = {
   'dva-brehy': [3, `if(!stoji)odpoved(w.mekke)`],
   trh: [3, `if(!stoji){let z=cena;for(const m of [...U.mince].reverse())while(z>=m){$('[data-dej="'+m+'"]').click();z-=m}$('#plat').click()}`],
   naprogramuj: [3, `if(!bezi&&!${VYHRA}){const R=[['p2','n2','n2p2','pn2l','n3p3'],['p4','n4p4','n4p4','n4p4d4l2','p2d2l2d2p4n4'],['p2n2p2n2','n1p2n2p3n2','n6p2d2p2n2p2','p4n2l4n4p4d2p2n2','n4p2d4p4n2l2n2p2n2']][G.uroven][G.hotovo];prog=[];for(const [,k,n] of R.matchAll(/(.)(\\d?)/g)){if(M.x)prog.push({k,n:+n||1});else for(let i=0;i<(+n||1);i++)prog.push({k,n:1})}kresliProg();$('#jed').click()}`],
-  'plna-koupel': [3, `if(!stoji)$('[data-v='+spravne+']').click();else if(pocitat){while(carek<cilCarek)$('#carky').click();$('#ok').click()}`],
+  'plna-koupel': [4, `if(!stoji){if(G.uroven===3)zkusZnak(document.querySelector('.zn[data-tah="'+spravne.znak+'"]'));else if(spravne.l==='stejne')$('.volba[data-k=stejne]').click();else{const b=$('.volba[data-s='+(urceno.l?'p':'l')+'][data-k='+spravne[urceno.l?'p':'l']+']');b.click()}}else if(pocitat){while(carek<cilCarek)$('#carky').click();$('#ok').click()}`],
   koralky: [4, `if(!stoji){if(vlastni&&dalsi>2)$('#dal').click();else navlekni(vlastni?document.querySelectorAll('.zk')[dalsi%2]:$('[data-tah='+vzor[dalsi%vzor.length]+']'),$('.mis.ted'))}`],
   houpacka: [3, `if(!stoji)pust($(G.uroven?'.cis:nth-child('+(celek-zname)+')':'.vkosi'))`],
   'pismenkova-polevka': [3, `if(!stoji){const o=$('.okno:not(.plne)');if(o)pust($('.pis[data-tah="'+dily[+o.dataset.i]+'"]'),o)}`],

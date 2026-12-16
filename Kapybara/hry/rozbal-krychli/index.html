@@ -27,7 +27,7 @@ const ma = (T, x, y) => T.findIndex(c => c[0] === x && c[1] === y);
 function prevaluj(T) {
   const st = Array(T.length).fill(null), otec = [], poradi = [0]; st[0] = {d: 'D', n: 'N', v: 'V'}; const op = {D: 'H', H: 'D', N: 'S', S: 'N', V: 'Z', Z: 'V'};
   for (const i of poradi) for (const [dx, dy] of SMERY) { const j = ma(T, T[i][0] + dx, T[i][1] + dy); if (j < 0 || st[j]) continue; const {d, n, v} = st[i]; st[j] = dx === 1 ? {d: v, n, v: op[d]} : dx === -1 ? {d: op[v], n, v: d} : dy === -1 ? {d: n, n: op[d], v} : {d: op[n], n: d, v}; otec[j] = [i, dx, dy]; poradi.push(j); }
-  return {steny: st.map(s => s.d), otec, poradi};
+  return {steny: st.map(s => s?.d), otec, poradi};
 }
 const slozi = T => new Set(prevaluj(T).steny).size === 6;
 const norma = T => { const a = Math.min(...T.map(c => c[0])), b = Math.min(...T.map(c => c[1])); return T.map(([x, y]) => [x - a, y - b]).sort((p, q) => p[1] - q[1] || p[0] - q[0]); };
